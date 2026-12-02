@@ -1,0 +1,6 @@
+{
+  "name": "Government Hospital",
+  "description": "Emergency coordination and hospital operations platform for Government Hospital Institute of Medical Sciences & Hospital (GH).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

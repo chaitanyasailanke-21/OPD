@@ -1,0 +1,38 @@
+{
+    "intercept": -1.8,
+    "thresholds": {
+        "l1": 0.80,
+        "l2": 0.60,
+        "borderlineHigh": 0.60,
+        "borderlineLow": 0.25,
+        "l3": 0.10
+    },
+    "coefficients": {
+        "spO2Norm": 2.1,
+        "systolicNorm": 1.9,
+        "pulseNorm": 1.3,
+        "tempNorm": 0.9,
+        "ageRisk": 0.8,
+        "tagSeverity": 1.6,
+        "missingCriticalVitals": 0.5,
+        "knownConditionsRisk": 0.7,
+        "medicationRisk": 0.6
+    },
+    "featureLabels": {
+        "spO2Norm": "Oxygen saturation low",
+        "systolicNorm": "Blood pressure critically low",
+        "pulseNorm": "Heart rate abnormal",
+        "tempNorm": "Body temperature abnormal",
+        "ageRisk": "Age-related vulnerability",
+        "tagSeverity": "Symptom severity",
+        "missingCriticalVitals": "Missing critical vital signs",
+        "knownConditionsRisk": "High-risk known medical conditions",
+        "medicationRisk": "High-risk medications present"
+    },
+    "costMatrix": {
+        "underTriageEmergency": 20,
+        "underTriageOther": 3,
+        "abstain": 1.5,
+        "overTriage": 1
+    }
+}

@@ -1,0 +1,415 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Set up database schema and SQLAlchemy models": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032346559
+      },
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032359000
+      },
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796033020854
+      }
+    ],
+    "2. Create Pydantic schemas for API validation": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032346685
+      },
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032359374
+      },
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796033021134
+      }
+    ],
+    "3.1 Create conversion script skeleton in `backend/scripts/convert_sytora_to_sqlite.py`": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032346852
+      },
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796033028782
+      },
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796033464252
+      }
+    ],
+    "3.3 Implement CUI2Vec embedding conversion": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032346971
+      },
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796033468139
+      },
+      {
+        "executionId": "f3e85efb-fdb7-4265-894d-f990a01edc2c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796033838154
+      }
+    ],
+    "4. Checkpoint - Verify data layer setup": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032347084
+      },
+      {
+        "executionId": "f3e85efb-fdb7-4265-894d-f990a01edc2c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796033843830
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034367508
+      }
+    ],
+    "5.1 Create embedding loader class in `backend/app/services/embedding_loader.py`": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032347198
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034372277
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034559870
+      }
+    ],
+    "5.2 Implement semantic similarity computation": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032347306
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034372573
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034560225
+      }
+    ],
+    "6.1 Create prediction service in `backend/app/services/prediction_service.py`": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032347420
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034564104
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034662963
+      }
+    ],
+    "6.3 Implement confidence filtering and ranking": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032347537
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034666818
+      }
+    ],
+    "7. Checkpoint - Verify prediction engine works": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032347651
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034670936
+      }
+    ],
+    "9.1 Create API router in `backend/app/api/diagnostic.py`": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032347769
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034675182
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034719992
+      }
+    ],
+    "9.2 Register diagnostic router in main API aggregator": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032347876
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034723987
+      }
+    ],
+    "10. Checkpoint - Verify backend API complete": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032347984
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034728201
+      }
+    ],
+    "11. Add TypeScript types for diagnostic predictions": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032348083
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034733464
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034791966
+      }
+    ],
+    "12.1 Create DiagnosticAssistant component in `src/components/common/DiagnosticAssistant.tsx`": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032348192
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034797103
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034830790
+      }
+    ],
+    "12.2 Create PredictionCard subcomponent": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032348313
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034797460
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034831060
+      }
+    ],
+    "13. Integrate DiagnosticAssistant into PatientDrawer": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032348423
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796035139457
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796035176892
+      }
+    ],
+    "14. Add CSS styling for diagnostic components": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032348528
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796035139835
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796035177057
+      }
+    ],
+    "15. Checkpoint - Verify frontend integration": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032348644
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796035180887
+      }
+    ],
+    "16. Add UMLS licensing documentation": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032348741
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796035186673
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796035250936
+      }
+    ],
+    "17. Add environment configuration": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032348850
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796035186938
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796035250769
+      }
+    ],
+    "18.1 Run full conversion pipeline with real Sytora data": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032348965
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796035255642
+      }
+    ],
+    "18.2 End-to-end testing": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032349070
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796035259498
+      }
+    ],
+    "19. Final checkpoint - Complete feature validation": [
+      {
+        "executionId": "42e79478-3d95-452a-94e1-cf807091b36c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796032349180
+      },
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796035264541
+      }
+    ],
+    "3. Implement data conversion script": [
+      {
+        "executionId": "f3e85efb-fdb7-4265-894d-f990a01edc2c",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796033838295
+      }
+    ],
+    "5. Implement CUI2Vec embedding loader": [
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034560335
+      }
+    ],
+    "6. Implement Multinomial Naive Bayes prediction algorithm": [
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034667017
+      }
+    ],
+    "9. Implement diagnostic API endpoints": [
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034724175
+      }
+    ],
+    "12. Implement DiagnosticAssistant frontend component": [
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796034831246
+      }
+    ],
+    "18. Final integration testing and validation": [
+      {
+        "executionId": "4366c64f-c78a-4e1a-b05d-a9b1d85d967e",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796035259797
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Arundathi Hospital",
+  "description": "Emergency coordination and hospital operations platform for Arundathi Institute of Medical Sciences & Hospital (AIMS).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

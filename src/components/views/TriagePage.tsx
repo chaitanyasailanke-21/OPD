@@ -1,0 +1,1285 @@
+import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Stethoscope,
+  AlertTriangle,
+  ShieldCheck,
+  ShieldAlert,
+  Sparkles,
+  Clock,
+  CheckCircle2,
+  Building2,
+  Flag,
+  FileText,
+  Pill,
+  HeartPulse,
+  Thermometer,
+  RefreshCw,
+} from 'lucide-react';
+import { useHospital } from '../../context/HospitalContext';
+import { useC5Data } from '../../context/C5DataContext';
+import {
+  FullTriageEvaluation,
+  RawVitalInputs,
+  runTriagePipeline,
+  SYMPTOM_LEXICON,
+  SymptomTagId,
+} from '../../services/triageEngine';
+import { fetchGeminiExtraSymptomTags } from '../../services/triageApi';
+import { AcuityPriority, Patient, VitalSigns } from '../../types';
+import { PriorityBadge, TRIAGE_LEVEL_META } from '../ui/Badge';
+import { EmptyState } from '../ui/EmptyState';
+import { PageErrorAlert } from '../common/PageErrorAlert';
+
+interface PresetCase {
+  label: string;
+  name: string;
+  age: string;
+  gender: 'Female' | 'Male' | 'Other';
+  knownConditions: string[];
+  currentMedicines: string[];
+  chiefComplaint: string;
+  vitals: Record<keyof RawVitalInputs, string>;
+}
+
+const KNOWN_CONDITION_OPTIONS = [
+  'Coronary Artery Disease',
+  'Atrial Fibrillation',
+  'Asthma / COPD',
+  'Diabetes',
+  'Hypertension',
+  'Chronic Kidney Disease',
+  'Immunocompromised',
+  'Pregnancy',
+];
+
+const MEDICINE_OPTIONS = [
+  'Warfarin',
+  'Apixaban',
+  'Aspirin',
+  'Insulin',
+  'Metformin',
+  'Metoprolol',
+  'Prednisone',
+];
+
+const PRESET_CASES: PresetCase[] = [
+  {
+    label: 'GI Bleed + Warfarin (Risk Escalation)',
+    name: 'Raghavendra Rao',
+    age: '76',
+    gender: 'Male',
+    knownConditions: ['Atrial Fibrillation', 'Chronic Kidney Disease'],
+    currentMedicines: ['Warfarin'],
+    chiefComplaint: 'I passed black tarry stools twice this morning and feel very dizzy',
+    vitals: {
+      heartRate: '96',
+      bloodPressureSys: '102',
+      bloodPressureDia: '66',
+      spO2: '96',
+      respiratoryRate: '20',
+      temperatureC: '37.0',
+      gcs: '15',
+    },
+  },
+  {
+    label: '96°C & Zero Vitals (Sanitize + Abstain)',
+    name: 'Meenakshi Iyer',
+    age: '42',
+    gender: 'Female',
+    knownConditions: [],
+    currentMedicines: [],
+    chiefComplaint: 'Mild sore throat and chills since yesterday evening',
+    vitals: {
+      heartRate: '0',
+      bloodPressureSys: '118',
+      bloodPressureDia: '76',
+      spO2: '0',
+      respiratoryRate: '16',
+      temperatureC: '96',
+      gcs: '15',
+    },
+  },
+  {
+    label: 'Chest Pain + Hypoxia (Hard Rule Floor)',
+    name: 'Vikram Singhania',
+    age: '56',
+    gender: 'Male',
+    knownConditions: ['Hypertension'],
+    currentMedicines: ['Aspirin'],
+    chiefComplaint: 'Crushing chest pain radiating to left jaw with shortness of breath for 45 minutes',
+    vitals: {
+      heartRate: '114',
+      bloodPressureSys: '92',
+      bloodPressureDia: '60',
+      spO2: '89',
+      respiratoryRate: '24',
+      temperatureC: '36.8',
+      gcs: '15',
+    },
+  },
+  {
+    label: 'Minor Ankle Sprain (Ambulatory)',
+    name: 'Neha Chawla',
+    age: '31',
+    gender: 'Female',
+    knownConditions: [],
+    currentMedicines: [],
+    chiefComplaint: 'Minor abrasion and ankle sprain while walking downstairs',
+    vitals: {
+      heartRate: '72',
+      bloodPressureSys: '116',
+      bloodPressureDia: '74',
+      spO2: '99',
+      respiratoryRate: '14',
+      temperatureC: '36.6',
+      gcs: '15',
+    },
+  },
+];
+
+function parseListItems(chips: string[], freeText: string): string[] {
+  const extra = freeText
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+  return Array.from(new Set([...chips, ...extra]));
+}
+
+export const TriagePage: React.FC = () => {
+  const {
+    submitNewTriageCase,
+    reviewTriage,
+    activeRole,
+    auditLogs,
+    patients,
+    setSelectedPatientId,
+  } = useHospital();
+  const { recordC5TriageAndQueue, runAndAlertMedicineCheck } = useC5Data();
+
+  // Step 1: Nurse Intake State
+  const [name, setName] = useState('Govind Nambiar');
+  const [ageInput, setAgeInput] = useState('64');
+  const [gender, setGender] = useState<'Female' | 'Male' | 'Other'>('Male');
+  const [manualDepartment, setManualDepartment] = useState<Patient['department'] | 'Auto'>('Auto');
+  const [chiefComplaint, setChiefComplaint] = useState(
+    'Severe squeezing chest pain with lightheadedness for 30 minutes',
+  );
+
+  const [selectedConditions, setSelectedConditions] = useState<string[]>(['Hypertension']);
+  const [customConditionsText, setCustomConditionsText] = useState('');
+  const [selectedMedicines, setSelectedMedicines] = useState<string[]>(['Metoprolol']);
+  const [customMedicinesText, setCustomMedicinesText] = useState('');
+
+  // Raw vital inputs as strings so '0', empty, and '96' °C are faithfully passed to Step 2 sanitization
+  const [heartRateInput, setHeartRateInput] = useState('115');
+  const [bpSysInput, setBpSysInput] = useState('94');
+  const [bpDiaInput, setBpDiaInput] = useState('62');
+  const [spO2Input, setSpO2Input] = useState('89');
+  const [respRateInput, setRespRateInput] = useState('25');
+  const [tempInput, setTempInput] = useState('37.2');
+  const [gcsInput, setGcsInput] = useState('15');
+
+  // Step 4: Optional Gemini tag enrichment state
+  const [geminiExtraTags, setGeminiExtraTags] = useState<SymptomTagId[]>([]);
+  const [geminiAvailable, setGeminiAvailable] = useState(false);
+  const [geminiLoading, setGeminiLoading] = useState(false);
+  const [geminiNote, setGeminiNote] = useState<string>(
+    'Local fixed symptom lexicon active. Click "Check Gemini Tags" to run optional server-side symptom enrichment.',
+  );
+
+  // Step 7: Nurse Accept / Override state (both saved with reason)
+  const [decisionReason, setDecisionReason] = useState('');
+  const [adminAuditReason, setAdminAuditReason] = useState('');
+  const [decisionError, setDecisionError] = useState<string | null>(null);
+  const [showOverridePanel, setShowOverridePanel] = useState(false);
+  const [overridePriority, setOverridePriority] = useState<AcuityPriority>(2);
+  const [medicineCheckResult, setMedicineCheckResult] = useState<
+    ReturnType<typeof runAndAlertMedicineCheck> | null
+  >(null);
+  const [savedRecord, setSavedRecord] = useState<{
+    patientId: string;
+    decision: 'Accepted' | 'Overridden';
+    priority: AcuityPriority;
+    department: Patient['department'];
+    reason: string;
+    abstained: boolean;
+  } | null>(null);
+
+  const knownConditions = useMemo(
+    () => parseListItems(selectedConditions, customConditionsText),
+    [selectedConditions, customConditionsText],
+  );
+
+  const currentMedicines = useMemo(
+    () => parseListItems(selectedMedicines, customMedicinesText),
+    [selectedMedicines, customMedicinesText],
+  );
+
+  const parsedAge = useMemo(() => {
+    const trimmed = ageInput.trim();
+    if (!trimmed) return 0;
+    const n = Number(trimmed);
+    return Number.isFinite(n) && n >= 0 ? n : 0;
+  }, [ageInput]);
+
+  const rawVitals: RawVitalInputs = useMemo(
+    () => ({
+      heartRate: heartRateInput,
+      bloodPressureSys: bpSysInput,
+      bloodPressureDia: bpDiaInput,
+      spO2: spO2Input,
+      respiratoryRate: respRateInput,
+      temperatureC: tempInput,
+      gcs: gcsInput,
+    }),
+    [heartRateInput, bpSysInput, bpDiaInput, spO2Input, respRateInput, tempInput, gcsInput],
+  );
+
+  const { evalResult, evalLatencyMs } = useMemo(() => {
+    const start = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const res = runTriagePipeline({
+      age: parsedAge,
+      sex: gender,
+      vitals: rawVitals,
+      complaintText: chiefComplaint,
+      knownConditions,
+      currentMedicines,
+      geminiExtraTags,
+      geminiAvailable,
+    });
+    const end = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    return {
+      evalResult: res,
+      evalLatencyMs: Math.max(1, Math.round(end - start)),
+    };
+  }, [
+    parsedAge,
+    gender,
+    rawVitals,
+    chiefComplaint,
+    knownConditions,
+    currentMedicines,
+    geminiExtraTags,
+    geminiAvailable,
+  ]);
+
+  const effectiveDepartment: Patient['department'] =
+    manualDepartment === 'Auto' ? evalResult.suggestedDepartment : manualDepartment;
+
+  const lexiconLookup = useMemo(() => {
+    const map = new Map<SymptomTagId, { label: string; redFlag: boolean }>();
+    for (const entry of SYMPTOM_LEXICON) {
+      map.set(entry.id, { label: entry.label, redFlag: entry.redFlag });
+    }
+    return map;
+  }, []);
+
+  const toggleChip = (list: string[], setList: React.Dispatch<React.SetStateAction<string[]>>, value: string) => {
+    setList(prev => (prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]));
+    setSavedRecord(null);
+  };
+
+  const loadPreset = (preset: PresetCase) => {
+    setName(preset.name);
+    setAgeInput(preset.age);
+    setGender(preset.gender);
+    setSelectedConditions(preset.knownConditions);
+    setCustomConditionsText('');
+    setSelectedMedicines(preset.currentMedicines);
+    setCustomMedicinesText('');
+    setChiefComplaint(preset.chiefComplaint);
+    setHeartRateInput(preset.vitals.heartRate);
+    setBpSysInput(preset.vitals.bloodPressureSys);
+    setBpDiaInput(preset.vitals.bloodPressureDia);
+    setSpO2Input(preset.vitals.spO2);
+    setRespRateInput(preset.vitals.respiratoryRate);
+    setTempInput(preset.vitals.temperatureC);
+    setGcsInput(preset.vitals.gcs);
+    setManualDepartment('Auto');
+    setGeminiExtraTags([]);
+    setGeminiAvailable(false);
+    setGeminiNote('Local fixed symptom lexicon active for this case.');
+    setDecisionReason('');
+    setDecisionError(null);
+    setShowOverridePanel(false);
+    setSavedRecord(null);
+  };
+
+  const handleRunGeminiTagging = async () => {
+    setGeminiLoading(true);
+    const res = await fetchGeminiExtraSymptomTags({
+      complaintText: chiefComplaint,
+      knownConditions,
+      currentMedicines,
+    });
+    setGeminiLoading(false);
+    setGeminiAvailable(res.available);
+    setGeminiExtraTags(res.extraTags);
+    if (res.available) {
+      setGeminiNote(
+        res.extraTags.length > 0
+          ? `Gemini (${res.model}) added ${res.extraTags.length} tag(s) from the fixed lexicon on top of the local baseline.`
+          : `Gemini (${res.model}) checked the fixed lexicon — no extra tags needed beyond the local baseline.`,
+      );
+    } else {
+      setGeminiNote(res.reason || 'Gemini unavailable — local symptom lexicon baseline used.');
+    }
+  };
+
+  const buildPatientVitalPayload = (): VitalSigns => {
+    const s = evalResult.sanitization.sanitizedVitals;
+    return {
+      heartRate: s.heartRate ?? 0,
+      bloodPressureSys: s.bloodPressureSys ?? 0,
+      bloodPressureDia: s.bloodPressureDia ?? 0,
+      spO2: s.spO2 ?? 0,
+      respiratoryRate: s.respiratoryRate ?? 0,
+      temperatureC: s.temperatureC ?? 0,
+      gcs: s.gcs,
+    };
+  };
+
+  const handleRunMedicineCheck = () => {
+    const res = runAndAlertMedicineCheck({
+      patientId: savedRecord?.patientId || `pt-draft-${name.trim().toLowerCase().replace(/\s+/g, '-') || 'patient'}`,
+      patientName: name.trim() || 'Draft Patient',
+      medicines: currentMedicines,
+      conditions: knownConditions,
+      complaintText: chiefComplaint,
+      createAlertOnIssue: true,
+    });
+    setMedicineCheckResult(res);
+  };
+
+  const handleSaveDecision = (mode: 'confirm' | 'override') => {
+    const trimmedReason = decisionReason.trim();
+    if (!trimmedReason) {
+      setDecisionError('Please enter a reason before saving (required for both accept and override).');
+      return;
+    }
+    if (!name.trim()) {
+      setDecisionError('Please enter the patient name before saving.');
+      return;
+    }
+    if (activeRole === 'Admin' && adminAuditReason.trim().length < 5) {
+      setDecisionError('Admin clinical audit justification (min 5 characters) is required before saving.');
+      return;
+    }
+    setDecisionError(null);
+
+    const chosenPriority: AcuityPriority =
+      mode === 'override' ? overridePriority : evalResult.recommendedPriority;
+
+    const c5Res = recordC5TriageAndQueue({
+      patientName: name.trim(),
+      age: parsedAge,
+      sex: gender,
+      conditions: knownConditions,
+      medications: currentMedicines,
+      vitalsRaw: rawVitals,
+      complaintText: chiefComplaint.trim() || 'No verbal complaint recorded',
+      evaluation: evalResult,
+      department: effectiveDepartment,
+      finalLevel: chosenPriority,
+      overridden: mode === 'override',
+      decisionReason: trimmedReason,
+      latencyMs: evalLatencyMs,
+      adminAuditReason: activeRole === 'Admin' ? adminAuditReason.trim() : undefined,
+    });
+    if (!c5Res.ok) {
+      setDecisionError(c5Res.error);
+      return;
+    }
+
+    if (savedRecord?.patientId) {
+      reviewTriage(savedRecord.patientId, mode, chosenPriority, trimmedReason);
+      setSavedRecord({
+        patientId: savedRecord.patientId,
+        decision: mode === 'confirm' ? 'Accepted' : 'Overridden',
+        priority: chosenPriority,
+        department: effectiveDepartment,
+        reason: trimmedReason,
+        abstained: evalResult.abstained,
+      });
+    } else {
+      const pid = submitNewTriageCase({
+        name: name.trim(),
+        age: parsedAge,
+        gender,
+        department: effectiveDepartment,
+        chiefComplaint: chiefComplaint.trim() || 'No verbal complaint recorded',
+        vitals: buildPatientVitalPayload(),
+        knownConditions,
+        currentMedicines,
+        fullEvaluation: evalResult,
+        decision: mode,
+        overridePriority: mode === 'override' ? overridePriority : undefined,
+        decisionReason: trimmedReason,
+      });
+      setSavedRecord({
+        patientId: pid,
+        decision: mode === 'confirm' ? 'Accepted' : 'Overridden',
+        priority: chosenPriority,
+        department: effectiveDepartment,
+        reason: trimmedReason,
+        abstained: evalResult.abstained,
+      });
+    }
+
+    if (mode === 'override') {
+      setShowOverridePanel(false);
+    }
+  };
+
+  const triageLogs = auditLogs.filter(
+    a =>
+      a.actionType === 'Triage Recommendation' ||
+      a.actionType === 'Clinician Confirmation' ||
+      a.actionType === 'Clinician Override' ||
+      a.actionType === 'Triage Accepted' ||
+      a.actionType === 'Triage Overridden',
+  );
+
+  const savedPatientObj = savedRecord
+    ? patients.find(p => p.id === savedRecord.patientId)
+    : undefined;
+
+  return (
+    <div className="space-y-5">
+      {/* Page Header */}
+      <div className="bg-surface p-4 rounded-xl border border-border shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <Stethoscope className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+            <h2 className="text-base font-bold text-text">Nurse Triage Console — Single-Patient Assessment</h2>
+          </div>
+          <p className="text-xs text-text-muted mt-0.5">
+            Vitals sanitization, deterministic hard-rule floor, local + optional Gemini fixed-lexicon tagging, monotonic risk scoring, and safety abstention.
+          </p>
+        </div>
+
+        <div className="bg-surface-muted border border-border px-3 py-1.5 rounded-lg text-xs flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0" />
+          <span className="text-text-muted font-medium">
+            Advisory only: Nurse / clinician decision and reason are always saved as the final record.
+          </span>
+        </div>
+      </div>
+
+      {/* Preset Test Scenarios */}
+      <div className="bg-surface p-3.5 rounded-xl border border-border shadow-xs">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block mb-2">
+          Load Clinical Scenario Presets (Demo Data)
+        </span>
+        <div className="flex flex-wrap gap-2">
+          {PRESET_CASES.map((preset, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => loadPreset(preset)}
+              className="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold bg-surface-muted hover:bg-primary/10 hover:text-primary text-text border border-border transition-colors"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Main Two-Column Console */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Left Column: Step 1 Structured Intake (7 Cols) */}
+        <div className="lg:col-span-7 bg-surface rounded-xl border border-border p-5 shadow-xs space-y-4">
+          <div className="pb-2 border-b border-border flex items-center justify-between">
+            <h3 className="text-sm font-bold text-text">1. Patient Intake, History & Vitals</h3>
+            <span className="text-xs text-text-muted">Live sanitization & scoring</span>
+          </div>
+
+          <div className="space-y-4 text-xs">
+            {/* Demographics */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label htmlFor="triage-name" className="block text-text font-semibold mb-1">
+                  Patient Full Name
+                </label>
+                <input
+                  id="triage-name"
+                  type="text"
+                  value={name}
+                  onChange={e => {
+                    setName(e.target.value);
+                    setSavedRecord(null);
+                  }}
+                  className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="triage-age" className="block text-text font-semibold mb-1">
+                  Age (Years)
+                </label>
+                <input
+                  id="triage-age"
+                  type="text"
+                  inputMode="numeric"
+                  value={ageInput}
+                  onChange={e => {
+                    setAgeInput(e.target.value);
+                    setSavedRecord(null);
+                  }}
+                  className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="triage-sex" className="block text-text font-semibold mb-1">
+                  Sex
+                </label>
+                <select
+                  id="triage-sex"
+                  value={gender}
+                  onChange={e => {
+                    setGender(e.target.value as 'Female' | 'Male' | 'Other');
+                    setSavedRecord(null);
+                  }}
+                  className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
+                >
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Complaint in patient's own words */}
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <label htmlFor="triage-complaint" className="text-text font-semibold">
+                  Complaint (in the patient&apos;s words)
+                </label>
+                <button
+                  type="button"
+                  onClick={handleRunGeminiTagging}
+                  disabled={geminiLoading || chiefComplaint.trim().length < 3}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold bg-surface-muted text-primary border border-border hover:bg-primary/10 disabled:opacity-50 transition-colors"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${geminiLoading ? 'animate-spin' : ''}`} />
+                  <span>{geminiLoading ? 'Checking Gemini...' : 'Check Gemini Tags'}</span>
+                </button>
+              </div>
+              <textarea
+                id="triage-complaint"
+                rows={3}
+                value={chiefComplaint}
+                onChange={e => {
+                  setChiefComplaint(e.target.value);
+                  setGeminiExtraTags([]);
+                  setSavedRecord(null);
+                }}
+                placeholder="Type what the patient says is wrong, in their own words..."
+                className="w-full min-h-[88px] px-3 py-2.5 bg-surface-muted border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
+              />
+            </div>
+
+            {/* Known Conditions */}
+            <div>
+              <label htmlFor="triage-conditions" className="block text-text font-semibold mb-1.5">
+                Known Conditions
+              </label>
+              <div className="flex flex-wrap gap-2 mb-2">
+                {KNOWN_CONDITION_OPTIONS.map(cond => {
+                  const active = selectedConditions.includes(cond);
+                  return (
+                    <button
+                      key={cond}
+                      type="button"
+                      onClick={() => toggleChip(selectedConditions, setSelectedConditions, cond)}
+                      className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
+                        active
+                          ? 'bg-primary text-primary-contrast border-primary'
+                          : 'bg-surface-muted text-text border-border hover:bg-surface'
+                      }`}
+                    >
+                      {cond}
+                    </button>
+                  );
+                })}
+              </div>
+              <input
+                id="triage-conditions"
+                type="text"
+                value={customConditionsText}
+                onChange={e => {
+                  setCustomConditionsText(e.target.value);
+                  setSavedRecord(null);
+                }}
+                placeholder="Add other conditions (comma-separated, e.g. Stroke history, Cirrhosis)"
+                className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
+              />
+            </div>
+
+            {/* Current Medicines + Nurse Medicine Check */}
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <label htmlFor="triage-medicines" className="flex items-center gap-1.5 text-text font-semibold">
+                  <Pill className="w-4 h-4 text-accent" />
+                  <span>Current Medicines</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={handleRunMedicineCheck}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold bg-surface-muted text-text border border-border hover:bg-surface transition-colors"
+                >
+                  <ShieldCheck className="w-4 h-4 text-accent" />
+                  <span>Run Medicine Check</span>
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2 mb-2">
+                {MEDICINE_OPTIONS.map(med => {
+                  const active = selectedMedicines.includes(med);
+                  return (
+                    <button
+                      key={med}
+                      type="button"
+                      onClick={() => toggleChip(selectedMedicines, setSelectedMedicines, med)}
+                      className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
+                        active
+                          ? 'bg-primary text-primary-contrast border-primary'
+                          : 'bg-surface-muted text-text border-border hover:bg-surface'
+                      }`}
+                    >
+                      {med}
+                    </button>
+                  );
+                })}
+              </div>
+              <input
+                id="triage-medicines"
+                type="text"
+                value={customMedicinesText}
+                onChange={e => {
+                  setCustomMedicinesText(e.target.value);
+                  setSavedRecord(null);
+                  setMedicineCheckResult(null);
+                }}
+                placeholder="Add other medicines (comma-separated, e.g. Clopidogrel, Chemotherapy)"
+                className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
+              />
+              {medicineCheckResult && (
+                <div
+                  role="status"
+                  className={`mt-2 p-2.5 rounded-lg border text-[11px] space-y-1 ${
+                    medicineCheckResult.hasIssues
+                      ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-100'
+                      : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-100'
+                  }`}
+                >
+                  <p className="font-bold">
+                    {medicineCheckResult.hasIssues
+                      ? `Medicine Check: ${medicineCheckResult.findings.length} warning(s) flagged & alert recorded`
+                      : 'Medicine Check: No high-risk medicine interactions detected.'}
+                  </p>
+                  {medicineCheckResult.findings.map((f, idx) => (
+                    <p key={idx}>
+                      <strong>{f.pair}</strong> ({f.severity}): {f.detail}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Vitals (raw entries; 0 -> missing, 96°C -> impossible & checked as Fahrenheit) */}
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+                  <HeartPulse className="w-3.5 h-3.5 text-rose-500" />
+                  <span>Vital Signs (0 = Missing, Impossible values never used as real)</span>
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="bg-surface-muted p-3 rounded-lg border border-border">
+                  <label htmlFor="vital-hr" className="text-xs text-text-muted font-medium block">
+                    Heart Rate (bpm)
+                  </label>
+                  <input
+                    id="vital-hr"
+                    type="text"
+                    inputMode="numeric"
+                    value={heartRateInput}
+                    onChange={e => {
+                      setHeartRateInput(e.target.value);
+                      setSavedRecord(null);
+                    }}
+                    className="w-full min-h-[44px] mt-1 px-2.5 py-1.5 bg-surface border border-border rounded-lg text-[20px] leading-snug text-text font-bold focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  />
+                  <span className="text-[11px] text-text-muted">Normal: 60–100</span>
+                </div>
+
+                <div className="bg-surface-muted p-3 rounded-lg border border-border">
+                  <label htmlFor="vital-sbp" className="text-xs text-text-muted font-medium block">
+                    Systolic BP (mmHg)
+                  </label>
+                  <input
+                    id="vital-sbp"
+                    type="text"
+                    inputMode="numeric"
+                    value={bpSysInput}
+                    onChange={e => {
+                      setBpSysInput(e.target.value);
+                      setSavedRecord(null);
+                    }}
+                    className="w-full min-h-[44px] mt-1 px-2.5 py-1.5 bg-surface border border-border rounded-lg text-[20px] leading-snug text-text font-bold focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  />
+                  <span className="text-[11px] text-text-muted">Normal: 100–130</span>
+                </div>
+
+                <div className="bg-surface-muted p-3 rounded-lg border border-border">
+                  <label htmlFor="vital-dbp" className="text-xs text-text-muted font-medium block">
+                    Diastolic BP (mmHg)
+                  </label>
+                  <input
+                    id="vital-dbp"
+                    type="text"
+                    inputMode="numeric"
+                    value={bpDiaInput}
+                    onChange={e => {
+                      setBpDiaInput(e.target.value);
+                      setSavedRecord(null);
+                    }}
+                    className="w-full min-h-[44px] mt-1 px-2.5 py-1.5 bg-surface border border-border rounded-lg text-[20px] leading-snug text-text font-bold focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  />
+                  <span className="text-[11px] text-text-muted">Normal: 60–85</span>
+                </div>
+
+                <div className="bg-surface-muted p-3 rounded-lg border border-border">
+                  <label htmlFor="vital-spo2" className="text-xs text-text-muted font-medium block">
+                    SpO2 (Pulse Ox %)
+                  </label>
+                  <input
+                    id="vital-spo2"
+                    type="text"
+                    inputMode="numeric"
+                    value={spO2Input}
+                    onChange={e => {
+                      setSpO2Input(e.target.value);
+                      setSavedRecord(null);
+                    }}
+                    className="w-full min-h-[44px] mt-1 px-2.5 py-1.5 bg-surface border border-border rounded-lg text-[20px] leading-snug text-text font-bold focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  />
+                  <span className="text-[11px] text-text-muted">Normal: 95–100%</span>
+                </div>
+
+                <div className="bg-surface-muted p-3 rounded-lg border border-border">
+                  <label htmlFor="vital-rr" className="text-xs text-text-muted font-medium block">
+                    Resp Rate (/min)
+                  </label>
+                  <input
+                    id="vital-rr"
+                    type="text"
+                    inputMode="numeric"
+                    value={respRateInput}
+                    onChange={e => {
+                      setRespRateInput(e.target.value);
+                      setSavedRecord(null);
+                    }}
+                    className="w-full min-h-[44px] mt-1 px-2.5 py-1.5 bg-surface border border-border rounded-lg text-[20px] leading-snug text-text font-bold focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  />
+                  <span className="text-[11px] text-text-muted">Normal: 12–20</span>
+                </div>
+
+                <div className="bg-surface-muted p-3 rounded-lg border border-border">
+                  <label htmlFor="vital-temp" className="text-xs text-text-muted font-medium flex items-center gap-1">
+                    <Thermometer className="w-3.5 h-3.5" />
+                    <span>Temp (°C)</span>
+                  </label>
+                  <input
+                    id="vital-temp"
+                    type="text"
+                    inputMode="decimal"
+                    value={tempInput}
+                    onChange={e => {
+                      setTempInput(e.target.value);
+                      setSavedRecord(null);
+                    }}
+                    className="w-full min-h-[44px] mt-1 px-2.5 py-1.5 bg-surface border border-border rounded-lg text-[20px] leading-snug text-text font-bold focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  />
+                  <span className="text-[11px] text-text-muted">93–112 checked as °F</span>
+                </div>
+
+                <div className="bg-surface-muted p-3 rounded-lg border border-border">
+                  <label htmlFor="vital-gcs" className="text-xs text-text-muted font-medium block">
+                    GCS (3–15)
+                  </label>
+                  <input
+                    id="vital-gcs"
+                    type="text"
+                    inputMode="numeric"
+                    value={gcsInput}
+                    onChange={e => {
+                      setGcsInput(e.target.value);
+                      setSavedRecord(null);
+                    }}
+                    className="w-full min-h-[44px] mt-1 px-2.5 py-1.5 bg-surface border border-border rounded-lg text-[20px] leading-snug text-text font-bold focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  />
+                  <span className="text-[11px] text-text-muted">15 = Fully alert</span>
+                </div>
+
+                <div className="sm:col-span-2 bg-surface-muted p-3 rounded-lg border border-border">
+                  <label htmlFor="triage-department" className="text-xs text-text-muted font-medium block">
+                    Department Routing (Auto-follows suggestion unless changed)
+                  </label>
+                  <select
+                    id="triage-department"
+                    value={manualDepartment}
+                    onChange={e => {
+                      setManualDepartment(e.target.value as Patient['department'] | 'Auto');
+                      setSavedRecord(null);
+                    }}
+                    className="w-full min-h-[44px] mt-1 px-3 py-2 bg-surface border border-border rounded-lg text-sm text-text font-semibold focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  >
+                    <option value="Auto">Suggested: {evalResult.suggestedDepartment}</option>
+                    <option value="Emergency">Emergency</option>
+                    <option value="Cardiology">Cardiology</option>
+                    <option value="Trauma">Trauma</option>
+                    <option value="Internal Medicine">Internal Medicine</option>
+                    <option value="Pediatrics">Pediatrics</option>
+                    <option value="Outpatient">Outpatient</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Step 2 Live Sanitized Vitals Verification */}
+              <div className="mt-4 p-3 rounded-lg bg-surface-muted border border-border space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+                    Sanitized Vitals Used by Engine
+                  </span>
+                  <span className="text-[11px] text-text-muted">
+                    {evalResult.sanitization.missingVitals.length === 0
+                      ? 'All vitals verified'
+                      : `${evalResult.sanitization.missingVitals.length} missing/discarded`}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
+                  <div className="px-2 py-1.5 rounded bg-surface border border-border flex justify-between">
+                    <span className="text-text-muted">HR</span>
+                    <strong className={evalResult.sanitization.sanitizedVitals.heartRate !== undefined ? 'text-text' : 'text-amber-700 dark:text-amber-300'}>
+                      {evalResult.sanitization.sanitizedVitals.heartRate !== undefined
+                        ? `${evalResult.sanitization.sanitizedVitals.heartRate} bpm`
+                        : 'Missing'}
+                    </strong>
+                  </div>
+                  <div className="px-2 py-1.5 rounded bg-surface border border-border flex justify-between">
+                    <span className="text-text-muted">BP</span>
+                    <strong className={evalResult.sanitization.sanitizedVitals.bloodPressureSys !== undefined && evalResult.sanitization.sanitizedVitals.bloodPressureDia !== undefined ? 'text-text' : 'text-amber-700 dark:text-amber-300'}>
+                      {evalResult.sanitization.sanitizedVitals.bloodPressureSys !== undefined &&
+                      evalResult.sanitization.sanitizedVitals.bloodPressureDia !== undefined
+                        ? `${evalResult.sanitization.sanitizedVitals.bloodPressureSys}/${evalResult.sanitization.sanitizedVitals.bloodPressureDia}`
+                        : 'Missing'}
+                    </strong>
+                  </div>
+                  <div className="px-2 py-1.5 rounded bg-surface border border-border flex justify-between">
+                    <span className="text-text-muted">SpO2</span>
+                    <strong className={evalResult.sanitization.sanitizedVitals.spO2 !== undefined ? 'text-text' : 'text-amber-700 dark:text-amber-300'}>
+                      {evalResult.sanitization.sanitizedVitals.spO2 !== undefined
+                        ? `${evalResult.sanitization.sanitizedVitals.spO2}%`
+                        : 'Missing'}
+                    </strong>
+                  </div>
+                  <div className="px-2 py-1.5 rounded bg-surface border border-border flex justify-between">
+                    <span className="text-text-muted">RR</span>
+                    <strong className={evalResult.sanitization.sanitizedVitals.respiratoryRate !== undefined ? 'text-text' : 'text-amber-700 dark:text-amber-300'}>
+                      {evalResult.sanitization.sanitizedVitals.respiratoryRate !== undefined
+                        ? `${evalResult.sanitization.sanitizedVitals.respiratoryRate}/min`
+                        : 'Missing'}
+                    </strong>
+                  </div>
+                  <div className="px-2 py-1.5 rounded bg-surface border border-border flex justify-between">
+                    <span className="text-text-muted">Temp</span>
+                    <strong className={evalResult.sanitization.sanitizedVitals.temperatureC !== undefined ? 'text-text' : 'text-rose-600 dark:text-rose-400'}>
+                      {evalResult.sanitization.sanitizedVitals.temperatureC !== undefined
+                        ? `${evalResult.sanitization.sanitizedVitals.temperatureC}°C`
+                        : 'Missing'}
+                    </strong>
+                  </div>
+                  <div className="px-2 py-1.5 rounded bg-surface border border-border flex justify-between">
+                    <span className="text-text-muted">GCS</span>
+                    <strong className={evalResult.sanitization.sanitizedVitals.gcs !== undefined ? 'text-text' : 'text-amber-700 dark:text-amber-300'}>
+                      {evalResult.sanitization.sanitizedVitals.gcs !== undefined
+                        ? `${evalResult.sanitization.sanitizedVitals.gcs}/15`
+                        : 'Missing'}
+                    </strong>
+                  </div>
+                </div>
+                {evalResult.sanitization.fahrenheitCheck && (
+                  <p className="text-[11px] font-medium text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1.5 rounded border border-amber-200 dark:border-amber-800">
+                    Fahrenheit check: {evalResult.sanitization.fahrenheitCheck.enteredValue}°F ={' '}
+                    {evalResult.sanitization.fahrenheitCheck.convertedCelsius}°C (
+                    {evalResult.sanitization.fahrenheitCheck.interpretation}) — not entered as real °C.
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Steps 2-7 Console Output & Nurse Decision (5 Cols) */}
+        <div className="lg:col-span-5 space-y-4">
+          <div className="bg-surface rounded-xl border border-border p-5 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-accent" />
+                <h3 className="text-sm font-bold text-text">2. Triage Console Output</h3>
+              </div>
+              <div className="flex items-center gap-2">
+                <span
+                  data-testid="triage-latency-ms"
+                  className="text-[11px] font-semibold font-mono text-text bg-surface-muted px-2.5 py-1 rounded border border-border"
+                >
+                  Evaluated in {evalLatencyMs} ms (&lt; 1s)
+                </span>
+                <span className="text-[11px] font-semibold text-primary bg-surface-muted px-2.5 py-1 rounded border border-border">
+                  Advisory Support
+                </span>
+              </div>
+            </div>
+
+            {/* Step 6 Abstention vs Level Hero */}
+            {evalResult.abstained ? (
+              <div
+                role="alert"
+                className="p-4 rounded-xl border-2 border-[#B91C1C] bg-red-50 dark:bg-red-950/40 space-y-2"
+              >
+                <div className="flex items-center gap-2 text-[#B91C1C] dark:text-red-200">
+                  <AlertTriangle className="w-5 h-5 shrink-0" />
+                  <h4 className="font-bold text-sm">
+                    {evalResult.abstentionHeadline || 'Cannot assess — send to nurse now'}
+                  </h4>
+                </div>
+                <ul className="space-y-1 text-xs text-red-900 dark:text-red-100 list-disc pl-4">
+                  {evalResult.abstentionReasons.map((reason, i) => (
+                    <li key={i}>{reason}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <>
+                <div className="p-4 rounded-xl border border-border bg-surface-muted flex flex-wrap items-center gap-4">
+                  <div
+                    className={`px-3.5 py-2.5 rounded-xl font-black text-lg border shadow-xs shrink-0 ${
+                      TRIAGE_LEVEL_META[evalResult.recommendedPriority].heroClasses
+                    }`}
+                  >
+                    {TRIAGE_LEVEL_META[evalResult.recommendedPriority].code}
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <PriorityBadge priority={evalResult.recommendedPriority} />
+                    </div>
+                    <div className="flex flex-wrap gap-2 text-xs text-text-muted">
+                      <span>
+                        Rule floor:{' '}
+                        <strong className="text-text">
+                          {evalResult.ruleBasedPriority !== null
+                            ? TRIAGE_LEVEL_META[evalResult.ruleBasedPriority].code
+                            : 'None'}
+                        </strong>
+                      </span>
+                      <span>•</span>
+                      <span>
+                        Risk score: <strong className="text-text">{evalResult.riskScore}/100</strong> (
+                        {TRIAGE_LEVEL_META[evalResult.modelPriority].code})
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Appointment banner for non-urgent triage levels (L4 / L5) */}
+                {evalResult.recommendedPriority >= 4 && (
+                  <div className="border border-blue-200 bg-blue-50 dark:bg-blue-950/30 dark:border-blue-800 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4">
+                    <p className="text-sm text-blue-900 dark:text-blue-100">
+                      Your condition is not urgent. You may prefer to book an appointment instead of waiting in the queue.
+                    </p>
+                    <Link
+                      to="/app/appointments"
+                      className="flex-shrink-0 min-h-[44px] px-4 inline-flex items-center bg-[#0B5FA5] text-white text-sm rounded-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FA5]"
+                    >
+                      Book appointment
+                    </Link>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Department Routing */}
+            <div className="flex items-center justify-between bg-surface-muted px-3 py-2.5 rounded-lg border border-border text-xs">
+              <div className="flex items-center gap-2 text-text-muted font-semibold">
+                <Building2 className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                <span>Department</span>
+              </div>
+              <span className="font-bold text-text">{effectiveDepartment}</span>
+            </div>
+
+            {/* Red Flags */}
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-text">
+                <Flag className="w-3.5 h-3.5 text-rose-500" />
+                <span>Red Flags</span>
+              </div>
+              {evalResult.redFlags.length > 0 ? (
+                <ul className="space-y-1">
+                  {evalResult.redFlags.map((flag, i) => (
+                    <li
+                      key={i}
+                      className="text-xs px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-900 dark:text-rose-200 font-medium"
+                    >
+                      {flag}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-text-muted bg-surface-muted px-2.5 py-1.5 rounded-lg border border-border">
+                  No emergency red flags detected.
+                </p>
+              )}
+            </div>
+
+            {/* Reasons in Plain Words */}
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-text">
+                <FileText className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                <span>Reasons in Plain Words</span>
+              </div>
+              <ul className="space-y-1.5">
+                {evalResult.plainReasons.map((reason, i) => (
+                  <li
+                    key={i}
+                    className="text-xs text-text flex items-start gap-2 bg-surface-muted p-2 rounded-lg border border-border"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-teal-600 dark:bg-teal-400 mt-1.5 shrink-0" />
+                    <span>{reason}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Matched Symptom Lexicon Tags (Local baseline + optional Gemini extras) */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-text">Matched Symptom Tags (Fixed Lexicon)</span>
+                <span className="text-[11px] text-text-muted">
+                  {evalResult.localSymptomTags.length} local • {evalResult.geminiExtraTags.length} Gemini
+                </span>
+              </div>
+              {evalResult.matchedSymptomTags.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {evalResult.localSymptomTags.map(tagId => (
+                    <span
+                      key={`local-${tagId}`}
+                      className="px-2 py-0.5 rounded text-[11px] font-semibold bg-surface-muted border border-border text-text"
+                      title="Matched locally from fixed lexicon"
+                    >
+                      {lexiconLookup.get(tagId)?.label || tagId} (Local)
+                    </span>
+                  ))}
+                  {evalResult.geminiExtraTags.map(tagId => (
+                    <span
+                      key={`gemini-${tagId}`}
+                      className="px-2 py-0.5 rounded text-[11px] font-semibold bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-200"
+                      title="Added by Gemini from the fixed lexicon"
+                    >
+                      {lexiconLookup.get(tagId)?.label || tagId} (Gemini)
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[11px] text-text-muted">No fixed symptom tags matched from complaint text.</p>
+              )}
+              <p className="text-[11px] text-text-muted">{geminiNote}</p>
+            </div>
+
+            {/* Warnings (Sanitization, Fahrenheit Check, Drug Interactions, Safety Lock) */}
+            {evalResult.warnings.length > 0 && (
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-300">
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Warnings & Vital Checks</span>
+                </div>
+                <ul className="space-y-1.5">
+                  {evalResult.warnings.map((warning, i) => (
+                    <li
+                      key={i}
+                      className="text-xs px-2.5 py-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-950 dark:text-amber-100"
+                    >
+                      {warning}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Step 7: Nurse Accept or Override (both saved with reason) */}
+            <div className="pt-3 border-t border-border space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-text">Nurse Decision (Saved with Reason)</span>
+                <span className="text-[11px] text-text-muted font-medium">Staff: {activeRole}</span>
+              </div>
+
+              <div>
+                <label htmlFor="triage-decision-reason" className="block text-xs font-semibold text-text mb-1">
+                  Reason for Accepting or Overriding
+                </label>
+                <input
+                  id="triage-decision-reason"
+                  type="text"
+                  value={decisionReason}
+                  onChange={e => {
+                    setDecisionReason(e.target.value);
+                    if (decisionError) setDecisionError(null);
+                  }}
+                  placeholder="Enter reason (saved for both Accept and Override)..."
+                  className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
+                />
+                {activeRole === 'Admin' && (
+                  <div className="mt-2">
+                    <label htmlFor="triage-admin-audit" className="block text-xs font-semibold text-warning mb-1">
+                      Admin Audit Entry Justification (Required for Admin Clinical Edits)
+                    </label>
+                    <input
+                      id="triage-admin-audit"
+                      type="text"
+                      value={adminAuditReason}
+                      onChange={e => {
+                        setAdminAuditReason(e.target.value);
+                        if (decisionError) setDecisionError(null);
+                      }}
+                      placeholder="Mandatory governance audit reason for Admin edit..."
+                      className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    />
+                  </div>
+                )}
+                {decisionError && (
+                  <PageErrorAlert
+                    className="mt-2"
+                    title="Missing required clinical input"
+                    message={decisionError}
+                    onDismiss={() => setDecisionError(null)}
+                  />
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleSaveDecision('confirm')}
+                  className="min-h-[44px] flex items-center gap-1.5 px-4 py-2 bg-primary hover:opacity-90 text-primary-contrast rounded-lg text-xs font-semibold shadow-xs transition-opacity"
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>{evalResult.abstained ? 'Send to Nurse & Save Reason' : 'Accept & Save'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowOverridePanel(prev => !prev)}
+                  className="min-h-[44px] flex items-center gap-1.5 px-4 py-2 bg-surface-muted hover:bg-surface text-text border border-border rounded-lg text-xs font-semibold transition-colors"
+                >
+                  <ShieldAlert className="w-4 h-4 text-primary" />
+                  <span>Override Level</span>
+                </button>
+              </div>
+
+              {showOverridePanel && (
+                <div className="p-3 bg-surface-muted border border-border rounded-lg space-y-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label htmlFor="override-priority-select" className="font-bold text-text">
+                      Select Nurse Override Level:
+                    </label>
+                    <select
+                      id="override-priority-select"
+                      value={overridePriority}
+                      onChange={e => setOverridePriority(Number(e.target.value) as AcuityPriority)}
+                      className="min-h-[44px] bg-surface border border-border rounded-lg px-3 py-2 font-bold text-text"
+                    >
+                      <option value={1}>L1 Resuscitation</option>
+                      <option value={2}>L2 Emergent</option>
+                      <option value={3}>L3 Urgent</option>
+                      <option value={4}>L4 Less urgent</option>
+                      <option value={5}>L5 Non-urgent</option>
+                    </select>
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowOverridePanel(false)}
+                      className="min-h-[44px] px-3.5 py-2 text-text-muted hover:text-text text-xs rounded-lg"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSaveDecision('override')}
+                      className="min-h-[44px] px-4 py-2 bg-primary hover:opacity-90 text-primary-contrast rounded-lg font-semibold text-xs"
+                    >
+                      Override & Save
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {savedRecord && (
+                <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <span>Saved ({savedRecord.decision}):</span>
+                      <PriorityBadge priority={savedRecord.priority} />
+                      <span>• {savedRecord.department}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPatientId(savedRecord.patientId)}
+                      className="min-h-[44px] px-2 text-xs font-semibold text-primary underline"
+                    >
+                      View Record
+                    </button>
+                  </div>
+                  <p className="text-xs text-emerald-900 dark:text-emerald-100">
+                    <strong>Reason saved:</strong> {savedPatientObj?.triageDecisionReason || savedRecord.reason}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Triage Decision Audit History */}
+          <div className="bg-surface rounded-xl border border-border p-4 shadow-xs">
+            <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider mb-2 flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5" />
+              <span>Triage Decision Audit History</span>
+            </h4>
+            <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+              {triageLogs.length === 0 ? (
+                <EmptyState
+                  title="No triage decisions recorded yet"
+                  description="Accept or override a triage evaluation above to log an auditable clinical record."
+                  className="py-6"
+                />
+              ) : (
+                triageLogs.slice(0, 5).map(log => (
+                  <div key={log.id} className="p-2.5 bg-surface-muted rounded-lg border border-border text-xs">
+                    <div className="flex justify-between text-[11px] text-text-muted">
+                      <span className="font-semibold text-text">{log.actionType}</span>
+                      <span>{log.timestamp}</span>
+                    </div>
+                    <p className="text-text-muted text-[11px] mt-0.5">{log.details}</p>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

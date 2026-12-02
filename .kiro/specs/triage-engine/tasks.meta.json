@@ -1,0 +1,243 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Create `src/engine/lexicon.json` — multilingual symptom concept dictionary": [
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796025740196
+      },
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796025746175
+      },
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796026020533
+      }
+    ],
+    "2. Create `src/engine/model.json` — logistic-regression weights and cost matrix": [
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796025740302
+      },
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796025749405
+      },
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796026023814
+      }
+    ],
+    "3. Create `src/engine/sanitize.ts` — vital-sign validation and Fahrenheit detection": [
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796025740467
+      },
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796026027083
+      },
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796027037930
+      }
+    ],
+    "4. Create `src/engine/rules.ts` — hard rules R01–R13 and paediatric pulse zones": [
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796025740595
+      },
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796027041615
+      },
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796027244918
+      }
+    ],
+    "5. Create `src/engine/score.ts` — logistic-regression risk model": [
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796025740695
+      },
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796027044893
+      },
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796027551129
+      }
+    ],
+    "6. Create `src/engine/abstain.ts` — abstention decision logic": [
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796025740803
+      },
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796027554170
+      },
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796027822459
+      }
+    ],
+    "7. Create `src/engine/explain.ts` — explanation assembly and department routing": [
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796025740942
+      },
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796027558043
+      },
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796027826492
+      }
+    ],
+    "8. Create `src/engine/index.ts` — pipeline orchestrator and public API": [
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796025741025
+      },
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796027830619
+      },
+      {
+        "executionId": "4278b3e8-ac83-47c5-8f61-3eff95571ab2",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796029772798
+      }
+    ],
+    "9. Write unit tests: `src/engine/rules.test.ts`": [
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796025741109
+      },
+      {
+        "executionId": "4278b3e8-ac83-47c5-8f61-3eff95571ab2",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796029783027
+      },
+      {
+        "executionId": "4278b3e8-ac83-47c5-8f61-3eff95571ab2",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796030215281
+      }
+    ],
+    "10. Write unit tests: `src/engine/sanitize.test.ts`, `src/engine/abstain.test.ts`, `src/engine/score.test.ts`": [
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796025741210
+      },
+      {
+        "executionId": "4278b3e8-ac83-47c5-8f61-3eff95571ab2",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796029787362
+      },
+      {
+        "executionId": "4278b3e8-ac83-47c5-8f61-3eff95571ab2",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796030218597
+      }
+    ],
+    "11. Update `src/services/hospitalLogic.ts` to import from `src/engine/`": [
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796025741320
+      },
+      {
+        "executionId": "4278b3e8-ac83-47c5-8f61-3eff95571ab2",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796030222174
+      },
+      {
+        "executionId": "4278b3e8-ac83-47c5-8f61-3eff95571ab2",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796030378214
+      }
+    ],
+    "12. Replace `src/services/triageEngine.ts` with a re-export barrel": [
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796025741411
+      },
+      {
+        "executionId": "4278b3e8-ac83-47c5-8f61-3eff95571ab2",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796030381705
+      },
+      {
+        "executionId": "4278b3e8-ac83-47c5-8f61-3eff95571ab2",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796030465178
+      }
+    ],
+    "13. Create `scripts/evaluate.py` and `scripts/golden_cases.csv`": [
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796025741534
+      },
+      {
+        "executionId": "4278b3e8-ac83-47c5-8f61-3eff95571ab2",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796030468431
+      },
+      {
+        "executionId": "4278b3e8-ac83-47c5-8f61-3eff95571ab2",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796030541543
+      }
+    ],
+    "14. Run build, lint, and tests — fix all issues": [
+      {
+        "executionId": "8c6091e2-4a47-466c-937a-0b2cf9bf05e6",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796025741634
+      },
+      {
+        "executionId": "4278b3e8-ac83-47c5-8f61-3eff95571ab2",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796030544560
+      },
+      {
+        "executionId": "4278b3e8-ac83-47c5-8f61-3eff95571ab2",
+        "chatSessionId": "sess_60ed904e-98b5-4b31-ba88-ba438e12c1cf",
+        "timestamp": 1796031131265
+      }
+    ]
+  }
+}

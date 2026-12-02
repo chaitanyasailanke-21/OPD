@@ -1,0 +1,16 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# UMLS Data (requires license)
+backend/data/cui2vec_embeddings.bin
+**/sytora_data/
+**/*disease*.csv
+**/*symptom*.csv
+**/cui2vec.txt
+

@@ -1,0 +1,516 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered hospital staff, patient, caregiver, coordinator, or community health worker profile. Role is set by an admin, never by the user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": {
+          "type": "string",
+          "enum": [
+            "Patient",
+            "Caregiver",
+            "Nurse",
+            "Doctor",
+            "Care coordinator",
+            "Health worker (ASHA/ANM)",
+            "Admin",
+            "Emergency Desk",
+            "Bed Manager",
+            "Lab Technician"
+          ]
+        },
+        "linkedPatientIds": { "type": "array" },
+        "language": { "type": "string", "enum": ["en", "hi", "te"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "linkedPatientIds", "language", "createdAt"]
+    },
+    "PatientRecord": {
+      "title": "PatientRecord",
+      "description": "Patient demographic and clinical baseline record. Demo records flagged synthetic.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "age": { "type": "number" },
+        "sex": { "type": "string", "enum": ["Female", "Male", "Other"] },
+        "phoneMasked": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "conditions": { "type": "array" },
+        "medications": { "type": "array" },
+        "isSynthetic": { "type": "boolean" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "caregiverIds": { "type": "array" },
+        "authorizedUids": { "type": "array" },
+        "auditLogId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "name", "age", "sex", "phoneMasked", "conditions", "medications", "isSynthetic"]
+    },
+    "Visit": {
+      "title": "Visit",
+      "description": "One record per OPD or ED visit.",
+      "type": "object",
+      "properties": {
+        "visitId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "arrivedAt": { "type": "string", "format": "date-time" },
+        "status": {
+          "type": "string",
+          "enum": ["Waiting Triage", "Triaged", "In Consultation", "Awaiting Lab", "Awaiting Bed", "Admitted", "Discharged"]
+        },
+        "assignedDoctorId": { "type": "string", "maxLength": 128 },
+        "consultationNotes": { "type": "string", "maxLength": 4000 },
+        "authorizedUids": { "type": "array" },
+        "auditLogId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["visitId", "patientId", "arrivedAt", "status", "assignedDoctorId"]
+    },
+    "TriageRecord": {
+      "title": "TriageRecord",
+      "description": "Triage evaluation keeping both vitalsRaw and vitalsClean alongside ruleIds, modelScore, and latencyMs.",
+      "type": "object",
+      "properties": {
+        "triageId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "visitId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "vitalsRaw": { "type": "object" },
+        "vitalsClean": { "type": "object" },
+        "complaintText": { "type": "string", "maxLength": 2000 },
+        "tagsLocal": { "type": "array" },
+        "tagsGemini": { "type": "array" },
+        "level": { "type": "number" },
+        "department": { "type": "string", "maxLength": 64 },
+        "redFlags": { "type": "array" },
+        "reasons": { "type": "array" },
+        "abstained": { "type": "boolean" },
+        "ruleIds": { "type": "array" },
+        "modelScore": { "type": "number" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "latencyMs": { "type": "number" },
+        "authorizedUids": { "type": "array" },
+        "auditLogId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "triageId",
+        "visitId",
+        "vitalsRaw",
+        "vitalsClean",
+        "complaintText",
+        "tagsLocal",
+        "tagsGemini",
+        "level",
+        "department",
+        "redFlags",
+        "reasons",
+        "abstained",
+        "ruleIds",
+        "modelScore",
+        "createdBy",
+        "latencyMs"
+      ]
+    },
+    "TriageOverride": {
+      "title": "TriageOverride",
+      "description": "Append-only nurse or clinician override record requiring reason text.",
+      "type": "object",
+      "properties": {
+        "triageId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fromLevel": { "type": "number" },
+        "toLevel": { "type": "number" },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 1000 },
+        "nurseId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "at": { "type": "string", "format": "date-time" },
+        "authorizedUids": { "type": "array" }
+      },
+      "required": ["triageId", "fromLevel", "toLevel", "reason", "nurseId", "at"]
+    },
+    "QueueEntry": {
+      "title": "QueueEntry",
+      "description": "Queue item sorted by level then waiting time.",
+      "type": "object",
+      "properties": {
+        "visitId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "level": { "type": "number" },
+        "department": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "since": { "type": "string", "format": "date-time" },
+        "status": {
+          "type": "string",
+          "enum": ["Waiting Call", "In Consultation", "Under Investigation", "Awaiting Bed", "Completed", "Cancelled"]
+        },
+        "assignedDoctorId": { "type": "string", "maxLength": 128 },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "token": { "type": "string", "maxLength": 32 },
+        "authorizedUids": { "type": "array" }
+      },
+      "required": ["visitId", "level", "department", "since", "status"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Slot appointment keyed by doctorId_date_slot to prevent double-booking.",
+      "type": "object",
+      "properties": {
+        "apptId": { "type": "string", "minLength": 5, "maxLength": 128 },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "slotDate": { "type": "string", "minLength": 8, "maxLength": 16 },
+        "slotKey": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "slotStart": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["Booked", "Checked In", "Completed", "Cancelled"] },
+        "bookedByUid": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["apptId", "patientId", "doctorId", "slotDate", "slotKey", "slotStart", "status"]
+    },
+    "DoctorPlaceholder": {
+      "title": "DoctorPlaceholder",
+      "description": "Seeded placeholder doctor roster for the hospital to replace.",
+      "type": "object",
+      "properties": {
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "department": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "schedule": { "type": "array" },
+        "isPlaceholder": { "type": "boolean" }
+      },
+      "required": ["doctorId", "name", "department", "lat", "lng", "schedule", "isPlaceholder"]
+    },
+    "CarePlanSummary": {
+      "title": "CarePlanSummary",
+      "description": "Structured discharge summary / patient care plan with faithfulness check verified flag.",
+      "type": "object",
+      "properties": {
+        "summaryId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "visitId": { "type": "string", "maxLength": 128 },
+        "doctorId": { "type": "string", "maxLength": 128 },
+        "medicines": { "type": "array" },
+        "followUp": { "type": "array" },
+        "warningSigns": { "type": "array" },
+        "language": { "type": "string", "enum": ["en", "hi", "te"] },
+        "verified": { "type": "boolean" },
+        "faithfulnessNotes": { "type": "array" },
+        "authorizedUids": { "type": "array" },
+        "auditLogId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["summaryId", "patientId", "medicines", "followUp", "warningSigns", "language", "verified"]
+    },
+    "AdherenceLog": {
+      "title": "AdherenceLog",
+      "description": "Medicine adherence entry (Taken, Missed, Late, Skipped).",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "medicineId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "medicineName": { "type": "string", "maxLength": 120 },
+        "dueAt": { "type": "string", "format": "date-time" },
+        "takenAt": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["Taken", "Missed", "Late", "Skipped"] },
+        "caregiverIds": { "type": "array" },
+        "authorizedUids": { "type": "array" },
+        "auditLogId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["patientId", "medicineId", "dueAt", "status"]
+    },
+    "PatientAlert": {
+      "title": "PatientAlert",
+      "description": "Missed dose, emergency, or drug interaction alert.",
+      "type": "object",
+      "properties": {
+        "alertId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["Missed dose", "Emergency", "Interaction"] },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "severity": { "type": "string", "enum": ["Critical", "Warning", "Info"] },
+        "message": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "acknowledgedBy": { "type": "string", "maxLength": 128 },
+        "caregiverIds": { "type": "array" },
+        "authorizedUids": { "type": "array" },
+        "auditLogId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["type", "patientId", "severity", "createdAt"]
+    },
+    "AmbulanceRequest": {
+      "title": "AmbulanceRequest",
+      "description": "Realtime ambulance dispatch request.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "status": { "type": "string", "enum": ["Requested", "Dispatched", "En Route", "Arrived", "Completed", "Cancelled"] },
+        "etaMin": { "type": "number" },
+        "authorizedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "patientId", "lat", "lng", "status", "etaMin"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Strictly append-only governance audit entry.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "at": { "type": "string", "format": "date-time" },
+        "ip": { "type": "string", "maxLength": 64 },
+        "details": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["actorId", "action", "targetId", "at", "ip"]
+    },
+    "HouseholdEntry": {
+      "title": "HouseholdEntry",
+      "description": "Community household register record scoped strictly to its ASHA/ANM health worker owner.",
+      "type": "object",
+      "properties": {
+        "householdId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "headName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "villageOrWard": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "memberCount": { "type": "number" },
+        "highRiskFlag": { "type": "boolean" },
+        "followUpDue": { "type": "string", "maxLength": 64 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["householdId", "ownerId", "headName", "villageOrWard", "memberCount", "highRiskFlag", "createdAt"]
+    },
+    "ReadmissionEntry": {
+      "title": "ReadmissionEntry",
+      "description": "Care coordinator readmission tracking and call log summary without raw triage internals.",
+      "type": "object",
+      "properties": {
+        "readmissionId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "dischargeDate": { "type": "string", "maxLength": 32 },
+        "riskBand": { "type": "string", "enum": ["High", "Moderate", "Low"] },
+        "callStatus": { "type": "string", "enum": ["Pending Call", "Reached", "No Answer", "Follow-Up Booked"] },
+        "lastCallNote": { "type": "string", "maxLength": 1000 },
+        "followUpApptId": { "type": "string", "maxLength": 128 },
+        "authorizedUids": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["readmissionId", "patientId", "patientName", "dischargeDate", "riskBand", "callStatus"]
+    },
+    "SelfCheck": {
+      "title": "SelfCheck",
+      "description": "Patient-submitted advisory self check summary.",
+      "type": "object",
+      "properties": {
+        "checkId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "complaintText": { "type": "string", "maxLength": 2000 },
+        "suggestedDepartment": { "type": "string", "maxLength": 64 },
+        "urgencyHint": { "type": "string", "maxLength": 120 },
+        "abstained": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["checkId", "patientId", "complaintText", "suggestedDepartment", "urgencyHint", "abstained", "createdAt"]
+    },
+    "CoordinatorCallLog": {
+      "title": "CoordinatorCallLog",
+      "description": "Append-only post-discharge outreach call record logged by Care Coordinator or Admin.",
+      "type": "object",
+      "properties": {
+        "callId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "readmissionId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "coordinatorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "outcome": { "type": "string", "enum": ["Pending Call", "Reached", "No Answer", "Follow-Up Booked"] },
+        "note": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "authorizedUids": { "type": "array" }
+      },
+      "required": ["callId", "readmissionId", "patientId", "coordinatorId", "outcome", "createdAt"]
+    },
+    "BedRecord": {
+      "title": "BedRecord",
+      "description": "Hospital ward and ICU bed status used by BedBoardPage and BedFinderPage.",
+      "type": "object",
+      "properties": {
+        "bedId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "code": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "ward": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "careLevel": { "type": "string", "enum": ["ICU", "HDU", "General", "Isolation", "Observation", "Emergency"] },
+        "status": { "type": "string", "enum": ["Available", "Occupied", "Cleaning", "Reserved", "Maintenance"] },
+        "patientId": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "auditLogId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bedId", "code", "ward", "careLevel", "status", "updatedBy"]
+    },
+    "LabSample": {
+      "title": "LabSample",
+      "description": "Diagnostic laboratory sample tracking used by LabWorkflowPage.",
+      "type": "object",
+      "properties": {
+        "sampleId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "testName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "stage": { "type": "string", "enum": ["Ordered", "Collected", "Processing", "Reported", "Verified"] },
+        "isBottleneck": { "type": "boolean" },
+        "reportedBy": { "type": "string", "maxLength": 128 },
+        "authorizedUids": { "type": "array" },
+        "auditLogId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sampleId", "patientId", "testName", "stage", "isBottleneck"]
+    },
+    "TransferRequest": {
+      "title": "TransferRequest",
+      "description": "Inter-facility or intra-hospital patient transfer record used by TransfersPage.",
+      "type": "object",
+      "properties": {
+        "transferId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetHospitalId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "priority": { "type": "number" },
+        "status": { "type": "string", "enum": ["Pending Review", "Approved", "In-Transit", "Completed", "Cancelled"] },
+        "requestedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorizedUids": { "type": "array" },
+        "auditLogId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["transferId", "patientId", "targetHospitalId", "priority", "status", "requestedBy"]
+    },
+    "PartnerHospital": {
+      "title": "PartnerHospital",
+      "description": "Partner referral facility capacity record used by PartnerHospitalsPage.",
+      "type": "object",
+      "properties": {
+        "hospitalId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "availableIcuBeds": { "type": "number" },
+        "availableGeneralBeds": { "type": "number" },
+        "acceptingTransfers": { "type": "boolean" },
+        "isPlaceholder": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hospitalId", "name", "availableIcuBeds", "availableGeneralBeds", "acceptingTransfers", "isPlaceholder"]
+    },
+    "HospitalSetting": {
+      "title": "HospitalSetting",
+      "description": "Hospital triage and operations configuration editable only by Admin with an audit entry.",
+      "type": "object",
+      "properties": {
+        "settingId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "triageSlaMinutes": { "type": "number" },
+        "enableGeminiTags": { "type": "boolean" },
+        "defaultStaffLanguage": { "type": "string", "enum": ["en"] },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "auditLogId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["settingId", "triageSlaMinutes", "enableGeminiTags", "defaultStaffLanguage", "updatedBy", "auditLogId"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User accounts and admin-assigned roles."
+    },
+    "/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/PatientRecord" },
+      "description": "Patient records with synthetic data flagging."
+    },
+    "/visits/{visitId}": {
+      "schema": { "$ref": "#/entities/Visit" },
+      "description": "OPD/ED visits and doctor consultation notes."
+    },
+    "/triage/{triageId}": {
+      "schema": { "$ref": "#/entities/TriageRecord" },
+      "description": "Triage runs retaining vitalsRaw, vitalsClean, ruleIds, modelScore, and latencyMs."
+    },
+    "/overrides/{overrideId}": {
+      "schema": { "$ref": "#/entities/TriageOverride" },
+      "description": "Mandatory reason-backed nurse/doctor triage overrides."
+    },
+    "/queue/{visitId}": {
+      "schema": { "$ref": "#/entities/QueueEntry" },
+      "description": "Priority-sorted patient queue."
+    },
+    "/appointments/{apptId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Appointments keyed by doctorId_date_slot to prevent double-booking."
+    },
+    "/doctors/{doctorId}": {
+      "schema": { "$ref": "#/entities/DoctorPlaceholder" },
+      "description": "Seeded placeholder doctors for hospital replacement."
+    },
+    "/dischargeSummaries/{summaryId}": {
+      "schema": { "$ref": "#/entities/CarePlanSummary" },
+      "description": "Doctor-authored structured discharge summaries with faithfulness verified flag."
+    },
+    "/carePlans/{planId}": {
+      "schema": { "$ref": "#/entities/CarePlanSummary" },
+      "description": "Structured care plans linked to patients."
+    },
+    "/adherenceLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdherenceLog" },
+      "description": "Patient medicine adherence logs."
+    },
+    "/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/PatientAlert" },
+      "description": "Missed dose, emergency, and interaction alerts."
+    },
+    "/ambulanceRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/AmbulanceRequest" },
+      "description": "Realtime ambulance dispatch tracking."
+    },
+    "/auditLogs/{auditId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Strictly append-only clinical and governance audit logs."
+    },
+    "/households/{householdId}": {
+      "schema": { "$ref": "#/entities/HouseholdEntry" },
+      "description": "Health worker (ASHA/ANM) scoped household register."
+    },
+    "/readmissions/{readmissionId}": {
+      "schema": { "$ref": "#/entities/ReadmissionEntry" },
+      "description": "Care coordinator readmission follow-up list and call logs."
+    },
+    "/selfChecks/{checkId}": {
+      "schema": { "$ref": "#/entities/SelfCheck" },
+      "description": "Patient advisory self-check records."
+    },
+    "/coordinatorCalls/{callId}": {
+      "schema": { "$ref": "#/entities/CoordinatorCallLog" },
+      "description": "Append-only Care Coordinator outreach call logs."
+    },
+    "/beds/{bedId}": {
+      "schema": { "$ref": "#/entities/BedRecord" },
+      "description": "Hospital bed board and bed finder availability records."
+    },
+    "/labSamples/{sampleId}": {
+      "schema": { "$ref": "#/entities/LabSample" },
+      "description": "Diagnostic lab sample workflow state."
+    },
+    "/transfers/{transferId}": {
+      "schema": { "$ref": "#/entities/TransferRequest" },
+      "description": "Patient transfer workflow and destination tracking."
+    },
+    "/partnerHospitals/{hospitalId}": {
+      "schema": { "$ref": "#/entities/PartnerHospital" },
+      "description": "Partner referral hospitals and capacity tracking."
+    },
+    "/hospitalSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/HospitalSetting" },
+      "description": "Admin-managed clinical rules and operational settings."
+    }
+  }
+}

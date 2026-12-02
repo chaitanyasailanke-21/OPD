@@ -1,0 +1,86 @@
+{
+  "_comment": "Image manifest for public/images/real/. Edit alt text here; never hotlink external URLs.",
+  "credit": "Photo: Government Hospital Institute of Medical Sciences & Hospital",
+  "images": [
+    {
+      "id": "hero-building",
+      "src": "/images/real/hero-building.jpg",
+      "webp": "/images/real/hero-building.webp",
+      "alt": "Government Hospital Institute of Medical Sciences and Hospital main building at Dundigal, Hyderabad — a multi-storey teaching hospital campus surrounded by greenery",
+      "credit": "Photo: Government Hospital Institute of Medical Sciences & Hospital",
+      "width": 1920,
+      "height": 1080,
+      "usage": "landing-hero"
+    },
+    {
+      "id": "emergency-entrance",
+      "src": "/images/real/emergency-entrance.jpg",
+      "webp": "/images/real/emergency-entrance.webp",
+      "alt": "The 24-hour emergency entrance of Government Hospital with clearly marked signage and ambulance bay",
+      "credit": "Photo: Government Hospital Institute of Medical Sciences & Hospital",
+      "width": 1200,
+      "height": 800,
+      "usage": "services-card-emergency"
+    },
+    {
+      "id": "ambulance",
+      "src": "/images/real/ambulance.jpg",
+      "webp": "/images/real/ambulance.webp",
+      "alt": "Government Hospital ambulance parked at the emergency bay, ready for 24-hour patient transport",
+      "credit": "Photo: Government Hospital Institute of Medical Sciences & Hospital",
+      "width": 1200,
+      "height": 800,
+      "usage": "emergency-page"
+    },
+    {
+      "id": "icu",
+      "src": "/images/real/icu.jpg",
+      "webp": "/images/real/icu.webp",
+      "alt": "Medical Intensive Care Unit at Government Hospital showing monitoring equipment and patient care area",
+      "credit": "Photo: Government Hospital Institute of Medical Sciences & Hospital",
+      "width": 1200,
+      "height": 800,
+      "usage": "services-card-icu"
+    },
+    {
+      "id": "opd-lobby",
+      "src": "/images/real/opd-lobby.jpg",
+      "webp": "/images/real/opd-lobby.webp",
+      "alt": "Outpatient department lobby at Government Hospital with reception desk and waiting area",
+      "credit": "Photo: Government Hospital Institute of Medical Sciences & Hospital",
+      "width": 1200,
+      "height": 800,
+      "usage": "services-card-opd"
+    },
+    {
+      "id": "lab",
+      "src": "/images/real/lab.jpg",
+      "webp": "/images/real/lab.webp",
+      "alt": "Central diagnostics laboratory at Government Hospital with automated analysers and technician workstations",
+      "credit": "Photo: Government Hospital Institute of Medical Sciences & Hospital",
+      "width": 1200,
+      "height": 800,
+      "usage": "services-card-lab"
+    },
+    {
+      "id": "team",
+      "src": "/images/real/team.jpg",
+      "webp": "/images/real/team.webp",
+      "alt": "Medical and nursing team at Government Hospital Institute of Medical Sciences and Hospital",
+      "credit": "Photo: Government Hospital Institute of Medical Sciences & Hospital",
+      "width": 1200,
+      "height": 800,
+      "usage": "about-team"
+    },
+    {
+      "id": "campus",
+      "src": "/images/real/campus.jpg",
+      "webp": "/images/real/campus.webp",
+      "alt": "Aerial view of Government Hospital campus in Dundigal, Gandi Maisamma, Hyderabad",
+      "credit": "Photo: Government Hospital Institute of Medical Sciences & Hospital",
+      "width": 1920,
+      "height": 1080,
+      "usage": "overview-card"
+    }
+  ]
+}

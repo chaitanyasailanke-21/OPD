@@ -1,0 +1,301 @@
+[
+  {
+    "generic": "paracetamol",
+    "brands": ["Dolo", "Crocin", "Calpol", "Paracip"],
+    "class": "analgesic_antipyretic",
+    "renalAdjustment": false,
+    "pregnancyCategory": "B"
+  },
+  {
+    "generic": "ibuprofen",
+    "brands": ["Brufen", "Ibugesic", "Combiflam"],
+    "class": "nsaid",
+    "renalAdjustment": true,
+    "eGFRThreshold": 30,
+    "pregnancyCategory": "C"
+  },
+  {
+    "generic": "naproxen",
+    "brands": ["Naprosyn", "Naxdom", "Nailon"],
+    "class": "nsaid",
+    "renalAdjustment": true,
+    "eGFRThreshold": 30,
+    "pregnancyCategory": "C"
+  },
+  {
+    "generic": "aspirin",
+    "brands": ["Aspirin", "Ecosprin", "Disprin", "Loprin"],
+    "class": "antiplatelet_analgesic",
+    "renalAdjustment": true,
+    "eGFRThreshold": 10,
+    "pregnancyCategory": "D"
+  },
+  {
+    "generic": "metformin",
+    "brands": ["Glycomet", "Glucophage", "Obimet", "Gluconorm"],
+    "class": "biguanide_antidiabetic",
+    "renalAdjustment": true,
+    "eGFRThreshold": 30,
+    "pregnancyCategory": "B"
+  },
+  {
+    "generic": "glibenclamide",
+    "brands": ["Daonil", "Glibil", "Semi-Daonil"],
+    "class": "sulfonylurea_antidiabetic",
+    "renalAdjustment": true,
+    "eGFRThreshold": 30,
+    "pregnancyCategory": "C"
+  },
+  {
+    "generic": "atorvastatin",
+    "brands": ["Atorva", "Lipitor", "Storvas", "Aztor"],
+    "class": "hmg_coa_reductase_inhibitor",
+    "renalAdjustment": false,
+    "pregnancyCategory": "X"
+  },
+  {
+    "generic": "rosuvastatin",
+    "brands": ["Rozucor", "Crestor", "Rosuvas", "Razel"],
+    "class": "hmg_coa_reductase_inhibitor",
+    "renalAdjustment": true,
+    "eGFRThreshold": 30,
+    "pregnancyCategory": "X"
+  },
+  {
+    "generic": "amlodipine",
+    "brands": ["Amlip", "Stamlo", "Amlovas", "Norvasc"],
+    "class": "calcium_channel_blocker",
+    "renalAdjustment": false,
+    "pregnancyCategory": "C"
+  },
+  {
+    "generic": "enalapril",
+    "brands": ["Envas", "Enapril", "Renitec"],
+    "class": "ace_inhibitor",
+    "renalAdjustment": true,
+    "eGFRThreshold": 30,
+    "pregnancyCategory": "D"
+  },
+  {
+    "generic": "lisinopril",
+    "brands": ["Listril", "Lisoril", "Zestril", "Prinivil"],
+    "class": "ace_inhibitor",
+    "renalAdjustment": true,
+    "eGFRThreshold": 30,
+    "pregnancyCategory": "D"
+  },
+  {
+    "generic": "losartan",
+    "brands": ["Losar", "Covance", "Losartan", "Repace"],
+    "class": "angiotensin_receptor_blocker",
+    "renalAdjustment": false,
+    "pregnancyCategory": "D"
+  },
+  {
+    "generic": "telmisartan",
+    "brands": ["Telma", "Telmikind", "Telsartan", "Micardis"],
+    "class": "angiotensin_receptor_blocker",
+    "renalAdjustment": false,
+    "pregnancyCategory": "D"
+  },
+  {
+    "generic": "spironolactone",
+    "brands": ["Aldactone", "Spiromide", "Aldospiro"],
+    "class": "potassium_sparing_diuretic",
+    "renalAdjustment": true,
+    "eGFRThreshold": 30,
+    "pregnancyCategory": "C"
+  },
+  {
+    "generic": "furosemide",
+    "brands": ["Lasix", "Frusenex", "Frusemide"],
+    "class": "loop_diuretic",
+    "renalAdjustment": false,
+    "pregnancyCategory": "C"
+  },
+  {
+    "generic": "warfarin",
+    "brands": ["Warf", "Coumadin", "Sofarin"],
+    "class": "vitamin_k_antagonist_anticoagulant",
+    "renalAdjustment": false,
+    "pregnancyCategory": "X"
+  },
+  {
+    "generic": "clopidogrel",
+    "brands": ["Clopivas", "Plavix", "Deplatt", "Clopilet"],
+    "class": "antiplatelet",
+    "renalAdjustment": false,
+    "pregnancyCategory": "B"
+  },
+  {
+    "generic": "amoxicillin",
+    "brands": ["Mox", "Novamox", "Amoxil", "Wymox"],
+    "class": "aminopenicillin_antibiotic",
+    "renalAdjustment": true,
+    "eGFRThreshold": 30,
+    "pregnancyCategory": "B"
+  },
+  {
+    "generic": "azithromycin",
+    "brands": ["Azithral", "Zithromax", "Azax", "Azibest"],
+    "class": "macrolide_antibiotic",
+    "renalAdjustment": false,
+    "pregnancyCategory": "B"
+  },
+  {
+    "generic": "ciprofloxacin",
+    "brands": ["Ciplox", "Cifran", "Ciprobid", "Ciprolet"],
+    "class": "fluoroquinolone_antibiotic",
+    "renalAdjustment": true,
+    "eGFRThreshold": 30,
+    "pregnancyCategory": "C"
+  },
+  {
+    "generic": "metronidazole",
+    "brands": ["Flagyl", "Metrogyl", "Metronid", "Aldezol"],
+    "class": "nitroimidazole_antibiotic",
+    "renalAdjustment": false,
+    "pregnancyCategory": "B"
+  },
+  {
+    "generic": "pantoprazole",
+    "brands": ["Pantocid", "Pan", "Pantop", "Protonix"],
+    "class": "proton_pump_inhibitor",
+    "renalAdjustment": false,
+    "pregnancyCategory": "B"
+  },
+  {
+    "generic": "omeprazole",
+    "brands": ["Omez", "Prilosec", "Omepraz", "Lomac"],
+    "class": "proton_pump_inhibitor",
+    "renalAdjustment": false,
+    "pregnancyCategory": "C"
+  },
+  {
+    "generic": "ranitidine",
+    "brands": ["Zinetac", "Rantac", "Aciloc", "Radin"],
+    "class": "h2_receptor_antagonist",
+    "renalAdjustment": true,
+    "eGFRThreshold": 50,
+    "pregnancyCategory": "B"
+  },
+  {
+    "generic": "cetirizine",
+    "brands": ["Cetzine", "Alerid", "CTZ", "Zyrtec"],
+    "class": "antihistamine",
+    "renalAdjustment": true,
+    "eGFRThreshold": 30,
+    "pregnancyCategory": "B"
+  },
+  {
+    "generic": "montelukast",
+    "brands": ["Montair", "Montek", "Singulair", "Montas"],
+    "class": "leukotriene_receptor_antagonist",
+    "renalAdjustment": false,
+    "pregnancyCategory": "B"
+  },
+  {
+    "generic": "salbutamol",
+    "brands": ["Asthalin", "Ventolin", "Salbetol", "Salamol"],
+    "class": "short_acting_beta2_agonist",
+    "renalAdjustment": false,
+    "pregnancyCategory": "C"
+  },
+  {
+    "generic": "prednisolone",
+    "brands": ["Wysolone", "Omnacortil", "Deltacortril"],
+    "class": "corticosteroid",
+    "renalAdjustment": false,
+    "pregnancyCategory": "C"
+  },
+  {
+    "generic": "dexamethasone",
+    "brands": ["Dexona", "Decdan", "Wymesone"],
+    "class": "corticosteroid",
+    "renalAdjustment": false,
+    "pregnancyCategory": "C"
+  },
+  {
+    "generic": "insulin_regular",
+    "brands": ["Actrapid", "Insuman Rapid", "Huminsulin R"],
+    "class": "short_acting_insulin",
+    "renalAdjustment": true,
+    "eGFRThreshold": 30,
+    "pregnancyCategory": "B"
+  },
+  {
+    "generic": "glargine_insulin",
+    "brands": ["Lantus", "Basalog", "Glaritus", "Toujeo"],
+    "class": "long_acting_insulin",
+    "renalAdjustment": true,
+    "eGFRThreshold": 30,
+    "pregnancyCategory": "C"
+  },
+  {
+    "generic": "digoxin",
+    "brands": ["Lanoxin", "Digoxin", "Cardioxin"],
+    "class": "cardiac_glycoside",
+    "renalAdjustment": true,
+    "eGFRThreshold": 50,
+    "pregnancyCategory": "C"
+  },
+  {
+    "generic": "amiodarone",
+    "brands": ["Cordarone", "Amiodar", "Tachyra"],
+    "class": "class_iii_antiarrhythmic",
+    "renalAdjustment": false,
+    "pregnancyCategory": "D"
+  },
+  {
+    "generic": "metoprolol",
+    "brands": ["Metolar", "Betaloc", "Metpure", "Seloken"],
+    "class": "beta_blocker",
+    "renalAdjustment": false,
+    "pregnancyCategory": "C"
+  },
+  {
+    "generic": "atenolol",
+    "brands": ["Aten", "Tenormin", "Betacard", "Tenolol"],
+    "class": "beta_blocker",
+    "renalAdjustment": true,
+    "eGFRThreshold": 35,
+    "pregnancyCategory": "D"
+  },
+  {
+    "generic": "diazepam",
+    "brands": ["Calmpose", "Valium", "Paxum", "Dicium"],
+    "class": "benzodiazepine",
+    "renalAdjustment": false,
+    "pregnancyCategory": "D"
+  },
+  {
+    "generic": "alprazolam",
+    "brands": ["Alprax", "Alzolam", "Zolax", "Tranax"],
+    "class": "benzodiazepine",
+    "renalAdjustment": false,
+    "pregnancyCategory": "D"
+  },
+  {
+    "generic": "tramadol",
+    "brands": ["Ultracet", "Tramazac", "Tramadol", "Domadol"],
+    "class": "opioid_analgesic",
+    "renalAdjustment": true,
+    "eGFRThreshold": 30,
+    "pregnancyCategory": "C"
+  },
+  {
+    "generic": "ketorolac",
+    "brands": ["Ketanov", "Ketorol", "Nupain", "Toradol"],
+    "class": "nsaid_analgesic",
+    "renalAdjustment": true,
+    "eGFRThreshold": 30,
+    "pregnancyCategory": "C"
+  },
+  {
+    "generic": "ondansetron",
+    "brands": ["Emeset", "Zofran", "Ondansetron", "Vomitrol"],
+    "class": "5ht3_antagonist_antiemetic",
+    "renalAdjustment": false,
+    "pregnancyCategory": "B"
+  }
+]

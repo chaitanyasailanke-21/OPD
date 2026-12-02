@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Government Hospital Institute of Medical Sciences &amp; Hospital</title>
+    <meta name="description" content="Emergency coordination and hospital operations platform for Government Hospital Institute of Medical Sciences &amp; Hospital (GH)." />
+    <meta name="theme-color" content="#0B5FA5" />
+    <meta property="og:title" content="Government Hospital Institute of Medical Sciences &amp; Hospital" />
+    <meta property="og:description" content="Emergency coordination and hospital operations platform for clinical staff." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Flash prevention: apply dark class before React renders -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('gh-theme');
+          var isDark =
+            stored === 'dark' ||
+            (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          }
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
