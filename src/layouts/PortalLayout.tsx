@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { ShieldCheck, UserCog } from 'lucide-react';
 import { Logo } from '../components/brand/Logo';
@@ -6,7 +6,6 @@ import { ClinicalFooter } from '../components/common/ClinicalFooter';
 import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
 import { LanguageToggle } from '../components/common/LanguageToggle';
 import { ThemeToggle } from '../components/common/ThemeToggle';
-import { WorkspaceRoleSwitcher } from '../components/common/WorkspaceRoleSwitcher';
 import { useAuth } from '../context/AuthContext';
 
 const PORTAL_NAV = [
@@ -42,7 +41,7 @@ export const PortalLayout: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
             <LanguageToggle />
-            <WorkspaceRoleSwitcher />
+            
             <ThemeToggle compact />
 
             <Link

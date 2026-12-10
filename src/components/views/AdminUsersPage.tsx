@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { CheckCircle2, ShieldCheck, Stethoscope, Users } from 'lucide-react';
-import { ALL_USER_ROLES } from '../../config/roles';
+import { STAFF_ROLES } from '../../config/roles';
 import { useC5Data } from '../../context/C5DataContext';
 import type { C5DoctorDoc } from '../../services/c5DomainLogic';
 import type { UserRole } from '../../types';
@@ -212,7 +212,7 @@ export const AdminUsersPage: React.FC = () => {
                   onChange={e => setRole(e.target.value as UserRole)}
                   className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-background border border-border text-text"
                 >
-                  {ALL_USER_ROLES.map(r => (
+                  {STAFF_ROLES.map((r: import("../../types").UserRole) => (
                     <option key={r} value={r}>
                       {r}
                     </option>

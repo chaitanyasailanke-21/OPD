@@ -1,4 +1,4 @@
-import {
+﻿import {
   collection,
   doc,
   getDoc,
@@ -63,7 +63,7 @@ export async function syncFirebaseUserProfile(params: {
         uid: params.uid,
         name: data.name || params.name,
         email: data.email || params.email,
-        role: (data.role as UserRole) || (params.isBootstrappedAdmin ? 'Admin' : 'Patient'),
+        role: (data.role as UserRole) || (params.isBootstrappedAdmin ? 'Admin' : 'Nurse'),
         linkedPatientIds: Array.isArray(data.linkedPatientIds) ? data.linkedPatientIds : [],
         language: (data.language as SupportedLanguage) || 'en',
         active: data.active ?? true,
@@ -71,7 +71,7 @@ export async function syncFirebaseUserProfile(params: {
       };
     }
 
-    const assignedRole: UserRole = params.isBootstrappedAdmin ? 'Admin' : 'Patient';
+    const assignedRole: UserRole = params.isBootstrappedAdmin ? 'Admin' : 'Nurse';
     await setDoc(ref, {
       uid: params.uid,
       name: clampString(params.name || 'GH User', 120),

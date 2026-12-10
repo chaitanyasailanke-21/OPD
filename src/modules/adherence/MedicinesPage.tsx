@@ -1,4 +1,4 @@
-/**
+﻿/**
  * MedicinesPage.tsx — /app/medicines
  * P17: Medication adherence tracking for patients and caregivers.
  * Who sees it: Patient (own), Caregiver (linked patients), Nurse
@@ -154,7 +154,7 @@ function ProgressRing({ taken, total }: { taken: number; total: number }) {
 export function MedicinesPage() {
   const { user } = useAuth();
   const patientId = user?.id ?? 'demo-patient';
-  const isCaregiver = user?.role === 'Caregiver';
+  const isCaregiver = user?.role === 'Nurse';
 
   useEffect(() => { document.title = 'My Medicines — Government Hospital'; }, []);
 
@@ -209,7 +209,7 @@ export function MedicinesPage() {
         const alert = buildCaregiverAlert({
           caregiverId: 'caregiver-demo',
           patientId: m.patientId,
-          patientName: user?.name ?? 'Patient',
+          patientName: user?.name ?? 'Nurse',
           medicineId: m.medicineId,
           medicineName: m.medicineName,
           existingAlerts: caregiverAlerts,
@@ -272,7 +272,7 @@ export function MedicinesPage() {
         <h1 className="text-[28px] font-semibold text-[#12263F]">My patients — adherence</h1>
         <p className="text-sm text-[#5B6B7F]">Showing linked patients only. You can view adherence, not clinical notes.</p>
         <div className="border border-[#CBD5E1] rounded-lg bg-white p-5">
-          <p className="font-medium text-[#12263F] mb-3">{user?.name ?? 'Patient'} (Demo patient)</p>
+          <p className="font-medium text-[#12263F] mb-3">{user?.name ?? 'Nurse'} (Demo patient)</p>
           <ProgressRing taken={takenToday} total={Math.max(todayEvts.length, 1)} />
           {todayEvts.filter(e => e.status === 'missed').length > 0 && (
             <p className="text-sm text-red-700 mt-2 font-medium">{todayEvts.filter(e => e.status === 'missed').length} dose(s) missed today</p>

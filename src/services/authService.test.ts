@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEMO_STAFF_ACCOUNTS,
@@ -13,13 +13,13 @@ import {
 
 test('login succeeds with valid demo staff credentials and returns a valid session token', () => {
   const auth = new PreviewAuthService({ demoMode: true, secret: 'test-secret-key' });
-  const doctor = DEMO_STAFF_ACCOUNTS.find(a => a.role === 'Doctor');
+  const doctor = DEMO_STAFF_ACCOUNTS.find(a => a.role === 'Admin');
   assert.ok(doctor);
 
   const result = auth.login(doctor.email, doctor.password);
   assert.equal(result.status, 200);
   assert.ok(result.token);
-  assert.equal((result.body.user as { role: string }).role, 'Doctor');
+  assert.equal((result.body.user as { role: string }).role, 'Admin');
 
   const me = auth.getMe(result.token);
   assert.equal(me.status, 200);
@@ -55,7 +55,7 @@ test('wrong password decrements attempts and locks account for 10 minutes after 
 
 test('changePassword updates credentials and rejects the previous password', () => {
   const auth = new PreviewAuthService({ demoMode: true, secret: 'test-secret-key' });
-  const desk = DEMO_STAFF_ACCOUNTS.find(a => a.role === 'Emergency Desk');
+  const desk = DEMO_STAFF_ACCOUNTS.find(a => a.role === 'Nurse');
   assert.ok(desk);
 
   const loginRes = auth.login(desk.email, desk.password);
@@ -93,25 +93,25 @@ test('role-based menu and route scoping enforces Clinical and Operational permis
   assert.equal(canAccessTab('Admin', 'settings'), true);
 
   // Clinical & operational roles cannot access Admin-only audit-log or settings
-  for (const role of ['Emergency Desk', 'Doctor', 'Nurse', 'Bed Manager', 'Lab Technician'] as const) {
+  for (const role of ['Nurse', 'Admin', 'Nurse', 'Admin', 'Nurse'] as const) {
     assert.equal(canAccessTab(role, 'audit-log'), false, `${role} must not access audit-log`);
     assert.equal(canAccessTab(role, 'settings'), false, `${role} must not access settings`);
   }
 
   // Lab Technician is scoped strictly to lab-workflow, queues, and alerts with /staff/lab-workflow default
-  assert.deepEqual(ROLE_ALLOWED_TABS['Lab Technician'], ['queues', 'lab-workflow', 'alerts']);
-  assert.equal(canAccessTab('Lab Technician', 'bed-board'), false);
-  assert.equal(canAccessTab('Lab Technician', 'patients'), false);
-  assert.equal(getDefaultRouteForRole('Lab Technician'), '/staff/lab-workflow');
+  assert.deepEqual(ROLE_ALLOWED_TABS['Nurse'], ['queues', 'lab-workflow', 'alerts']);
+  assert.equal(canAccessTab('Nurse', 'bed-board'), false);
+  assert.equal(canAccessTab('Nurse', 'patients'), false);
+  assert.equal(getDefaultRouteForRole('Nurse'), '/staff/lab-workflow');
 
   // Bed Manager has bed-board/bed-finder/transfers/analytics, not triage or lab-workflow
-  assert.equal(canAccessTab('Bed Manager', 'bed-board'), true);
-  assert.equal(canAccessTab('Bed Manager', 'triage'), false);
-  assert.equal(canAccessTab('Bed Manager', 'lab-workflow'), false);
+  assert.equal(canAccessTab('Admin', 'bed-board'), true);
+  assert.equal(canAccessTab('Admin', 'triage'), false);
+  assert.equal(canAccessTab('Admin', 'lab-workflow'), false);
 
   // Emergency Desk has triage, patients, queues, transfers, alerts, not bed-board or analytics
-  assert.equal(canAccessTab('Emergency Desk', 'triage'), true);
-  assert.equal(canAccessTab('Emergency Desk', 'patients'), true);
-  assert.equal(canAccessTab('Emergency Desk', 'bed-board'), false);
-  assert.equal(getDefaultRouteForRole('Emergency Desk'), '/staff');
+  assert.equal(canAccessTab('Nurse', 'triage'), true);
+  assert.equal(canAccessTab('Nurse', 'patients'), true);
+  assert.equal(canAccessTab('Nurse', 'bed-board'), false);
+  assert.equal(getDefaultRouteForRole('Nurse'), '/staff');
 });

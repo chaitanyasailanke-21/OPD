@@ -35,7 +35,6 @@ import { GH_OFFICIAL_INFO } from '../data/hospitalInfo';
 import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
 import { ClinicalFooter } from '../components/common/ClinicalFooter';
 import { LanguageToggle } from '../components/common/LanguageToggle';
-import { WorkspaceRoleSwitcher } from '../components/common/WorkspaceRoleSwitcher';
 import { PatientDrawer } from '../components/common/PatientDrawer';
 import { ToastContainer } from '../components/common/ToastContainer';
 import { ConfirmationModal } from '../components/common/ConfirmationModal';
@@ -325,7 +324,7 @@ const StaffHeader: React.FC<{ onOpenHelp: () => void }> = ({
           )}
 
           <LanguageToggle />
-          <WorkspaceRoleSwitcher />
+          
           <ThemeToggle compact />
 
           {/* Notifications */}

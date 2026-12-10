@@ -1,17 +1,8 @@
-﻿export type C4Role =
-  | 'Patient'
-  | 'Caregiver'
-  | 'Nurse'
-  | 'Doctor'
-  | 'Care coordinator'
-  | 'Health worker (ASHA/ANM)'
-  | 'Admin';
-
-export type UserRole =
-  | C4Role
-  | 'Emergency Desk'
-  | 'Lab Technician'
-  | 'Bed Manager';
+﻿// W1: Only Nurse and Admin are permitted staff roles.
+export type StaffRole = 'Nurse' | 'Admin';
+/** @deprecated Use StaffRole. Kept temporarily for gradual migration. */
+export type C4Role = StaffRole;
+export type UserRole = StaffRole;
 
 export type SupportedLanguage = 'en' | 'hi' | 'te';
 

@@ -321,7 +321,7 @@ export const C5DataProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     appendAuditLog({
       actorId: user?.id || input.patientId,
       actorName: user?.name || input.patientName,
-      actorRole: user?.role || 'Patient',
+      actorRole: user?.role || 'Nurse',
       action: 'Appointment Booked',
       targetId: res.appointment.apptId,
       details: `${doctor.name} on ${input.slotDate} (${hh}:${mm}) for ${input.patientName}`,
@@ -340,7 +340,7 @@ export const C5DataProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     appendAuditLog({
       actorId: user?.id || 'system',
       actorName: user?.name || 'User',
-      actorRole: user?.role || 'Patient',
+      actorRole: user?.role || 'Nurse',
       action: 'Appointment Cancelled',
       targetId: apptId,
       details: `Cancelled appointment slot ${apptId}`,
@@ -634,8 +634,8 @@ export const C5DataProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     } else {
       appendAuditLog({
         actorId: user?.id || 'usr-demo-doctor',
-        actorName: user?.name || 'Doctor',
-        actorRole: user?.role || 'Doctor',
+        actorName: user?.name || 'Admin',
+        actorRole: user?.role || 'Admin',
         action: 'Consultation Note Saved',
         targetId: input.visitId,
         details: `Updated consultation notes for visit ${input.visitId}`,
@@ -704,8 +704,8 @@ export const C5DataProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     if (!isAdmin) {
       appendAuditLog({
         actorId: user?.id || 'usr-demo-doctor',
-        actorName: user?.name || 'Doctor',
-        actorRole: user?.role || 'Doctor',
+        actorName: user?.name || 'Admin',
+        actorRole: user?.role || 'Admin',
         action: faithfulness.verified ? 'Discharge Summary Verified' : 'Discharge Summary Drafted',
         targetId: summary.summaryId,
         details: `Created care plan for ${patient?.name || input.patientId}; verified=${faithfulness.verified}`,
@@ -739,7 +739,7 @@ export const C5DataProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     appendAuditLog({
       actorId: user?.id || 'usr-demo-coordinator',
       actorName: user?.name || 'Care Coordinator',
-      actorRole: user?.role || 'Care coordinator',
+      actorRole: user?.role || 'Admin',
       action: 'Readmission Call Logged',
       targetId: input.readmissionId,
       details: `${input.callStatus}: ${input.lastCallNote}`,

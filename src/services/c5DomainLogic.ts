@@ -1,4 +1,4 @@
-import type {
+﻿import type {
   AcuityPriority,
   C4Role,
   SupportedLanguage,
@@ -253,80 +253,21 @@ export type RoleCapability =
   | 'view_model_monitor'
   | 'edit_clinical_without_audit';
 
+// W1: Capability matrix - Nurse and Admin only.
 export const C4_CAPABILITY_MATRIX: Record<
   C4Role,
-  {
-    canDo: readonly RoleCapability[];
-    cannotDo: readonly RoleCapability[];
-    canLabel: string;
-    cannotLabel: string;
-  }
+  { canDo: readonly RoleCapability[]; cannotDo: readonly RoleCapability[]; canLabel: string; cannotLabel: string }
 > = {
-  Patient: {
-    canDo: ['self_check', 'book_appointment', 'view_own_care_plan', 'log_own_medicines'],
-    cannotDo: ['view_other_patients', 'view_queue', 'view_staff_pages', 'edit_users_or_rules'],
-    canLabel: 'Self check, book appointments, view own care plan, log own medicines',
-    cannotLabel: 'See any other patient, see queue, see staff pages',
-  },
-  Caregiver: {
-    canDo: ['view_linked_adherence_alerts'],
-    cannotDo: ['edit_clinical_records', 'view_other_patients', 'view_staff_pages', 'edit_users_or_rules'],
-    canLabel: 'View linked patient’s adherence and alerts',
-    cannotLabel: 'Edit clinical records',
-  },
   Nurse: {
-    canDo: [
-      'run_triage',
-      'manage_queue',
-      'override_triage_with_reason',
-      'run_medicine_check',
-      'view_queue',
-      'view_staff_pages',
-      'edit_clinical_records',
-      'view_triage_internals',
-    ],
-    cannotDo: ['edit_users_or_rules', 'manage_users', 'view_model_monitor'],
+    canDo: ['run_triage','manage_queue','override_triage_with_reason','run_medicine_check','view_queue','view_staff_pages','edit_clinical_records','view_triage_internals'],
+    cannotDo: ['edit_users_or_rules','manage_users','view_model_monitor'],
     canLabel: 'Run triage, manage queue, override with reason, run medicine check',
     cannotLabel: 'Edit users or rules',
   },
-  Doctor: {
-    canDo: [
-      'view_assigned_queue',
-      'write_consultation_notes',
-      'create_discharge_summary',
-      'view_queue',
-      'view_staff_pages',
-      'edit_clinical_records',
-      'view_triage_internals',
-    ],
-    cannotDo: ['edit_users_or_rules', 'manage_users', 'view_model_monitor'],
-    canLabel: 'See assigned queue, write consultation notes, create discharge summary',
-    cannotLabel: 'Edit users or rules',
-  },
-  'Care coordinator': {
-    canDo: ['view_readmission_list', 'log_coordinator_calls', 'book_followup', 'view_staff_pages'],
-    cannotDo: ['view_triage_internals', 'edit_users_or_rules', 'run_triage'],
-    canLabel: 'See readmission list, log calls, book follow-ups',
-    cannotLabel: 'See triage internals beyond need',
-  },
-  'Health worker (ASHA/ANM)': {
-    canDo: ['use_asha_companion', 'manage_own_household_register'],
-    cannotDo: ['view_hospital_records', 'view_other_patients', 'view_queue', 'view_staff_pages'],
-    canLabel: 'Use companion, see own household register',
-    cannotLabel: 'See hospital records',
-  },
   Admin: {
-    canDo: [
-      'manage_users',
-      'edit_users_or_rules',
-      'view_audit_log',
-      'view_model_monitor',
-      'view_staff_pages',
-      'view_queue',
-      'view_triage_internals',
-    ],
+    canDo: ['manage_users','edit_users_or_rules','view_audit_log','view_model_monitor','view_staff_pages','view_queue','view_triage_internals','run_triage','manage_queue','edit_clinical_records'],
     cannotDo: ['edit_clinical_without_audit'],
-    canLabel: 'Manage users, view audit log, view model monitor',
+    canLabel: 'Manage users, view audit log, view model monitor, full clinical access',
     cannotLabel: 'Edit a clinical record without an audit entry',
   },
 };
@@ -339,10 +280,10 @@ export function hasRoleCapability(role: UserRole | undefined | null, cap: RoleCa
     return entry.canDo.includes(cap);
   }
   // Legacy operational hospital roles
-  if (role === 'Emergency Desk') {
+  if (role === 'Nurse') {
     return ['view_queue', 'view_staff_pages', 'manage_queue'].includes(cap);
   }
-  if (role === 'Bed Manager' || role === 'Lab Technician') {
+  if (role === 'Admin' || role === 'Nurse') {
     return ['view_queue', 'view_staff_pages'].includes(cap);
   }
   return false;

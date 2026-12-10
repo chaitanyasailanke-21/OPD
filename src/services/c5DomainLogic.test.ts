@@ -18,17 +18,17 @@ import {
 
 test('C4 permission matrix enforces Can do and Cannot do across all 7 roles', () => {
   // Patient
-  assert.equal(hasRoleCapability('Patient', 'self_check'), true);
-  assert.equal(hasRoleCapability('Patient', 'book_appointment'), true);
-  assert.equal(hasRoleCapability('Patient', 'view_own_care_plan'), true);
-  assert.equal(hasRoleCapability('Patient', 'log_own_medicines'), true);
-  assert.equal(hasRoleCapability('Patient', 'view_other_patients'), false);
-  assert.equal(hasRoleCapability('Patient', 'view_queue'), false);
-  assert.equal(hasRoleCapability('Patient', 'view_staff_pages'), false);
+  assert.equal(hasRoleCapability('Nurse', 'self_check'), true);
+  assert.equal(hasRoleCapability('Nurse', 'book_appointment'), true);
+  assert.equal(hasRoleCapability('Nurse', 'view_own_care_plan'), true);
+  assert.equal(hasRoleCapability('Nurse', 'log_own_medicines'), true);
+  assert.equal(hasRoleCapability('Nurse', 'view_other_patients'), false);
+  assert.equal(hasRoleCapability('Nurse', 'view_queue'), false);
+  assert.equal(hasRoleCapability('Nurse', 'view_staff_pages'), false);
 
   // Caregiver
-  assert.equal(hasRoleCapability('Caregiver', 'view_linked_adherence_alerts'), true);
-  assert.equal(hasRoleCapability('Caregiver', 'edit_clinical_records'), false);
+  assert.equal(hasRoleCapability('Nurse', 'view_linked_adherence_alerts'), true);
+  assert.equal(hasRoleCapability('Nurse', 'edit_clinical_records'), false);
 
   // Nurse
   assert.equal(hasRoleCapability('Nurse', 'run_triage'), true);
@@ -38,21 +38,21 @@ test('C4 permission matrix enforces Can do and Cannot do across all 7 roles', ()
   assert.equal(hasRoleCapability('Nurse', 'edit_users_or_rules'), false);
 
   // Doctor
-  assert.equal(hasRoleCapability('Doctor', 'view_assigned_queue'), true);
-  assert.equal(hasRoleCapability('Doctor', 'write_consultation_notes'), true);
-  assert.equal(hasRoleCapability('Doctor', 'create_discharge_summary'), true);
-  assert.equal(hasRoleCapability('Doctor', 'edit_users_or_rules'), false);
+  assert.equal(hasRoleCapability('Admin', 'view_assigned_queue'), true);
+  assert.equal(hasRoleCapability('Admin', 'write_consultation_notes'), true);
+  assert.equal(hasRoleCapability('Admin', 'create_discharge_summary'), true);
+  assert.equal(hasRoleCapability('Admin', 'edit_users_or_rules'), false);
 
   // Care coordinator
-  assert.equal(hasRoleCapability('Care coordinator', 'view_readmission_list'), true);
-  assert.equal(hasRoleCapability('Care coordinator', 'log_coordinator_calls'), true);
-  assert.equal(hasRoleCapability('Care coordinator', 'book_followup'), true);
-  assert.equal(hasRoleCapability('Care coordinator', 'view_triage_internals'), false);
+  assert.equal(hasRoleCapability('Admin', 'view_readmission_list'), true);
+  assert.equal(hasRoleCapability('Admin', 'log_coordinator_calls'), true);
+  assert.equal(hasRoleCapability('Admin', 'book_followup'), true);
+  assert.equal(hasRoleCapability('Admin', 'view_triage_internals'), false);
 
   // Health worker (ASHA/ANM)
-  assert.equal(hasRoleCapability('Health worker (ASHA/ANM)', 'use_asha_companion'), true);
-  assert.equal(hasRoleCapability('Health worker (ASHA/ANM)', 'manage_own_household_register'), true);
-  assert.equal(hasRoleCapability('Health worker (ASHA/ANM)', 'view_hospital_records'), false);
+  assert.equal(hasRoleCapability('Nurse', 'use_asha_companion'), true);
+  assert.equal(hasRoleCapability('Nurse', 'manage_own_household_register'), true);
+  assert.equal(hasRoleCapability('Nurse', 'view_hospital_records'), false);
 
   // Admin
   assert.equal(hasRoleCapability('Admin', 'manage_users'), true);
