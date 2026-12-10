@@ -1,4 +1,4 @@
-import os
+﻿import os
 import sys
 from datetime import datetime, timedelta
 
@@ -130,39 +130,39 @@ def seed_database():
         print("Seeding Partner Hospitals...")
         partners_data = [
             {
-                "id": "ph-1", "name": "Demo Partner Hospital A", "short_code": "DPH-A", "loc": "Kompally Hub, North Sector",
+                "id": "ph-1", "name": "Demo Partner Hospital A", "short_code": "DPH-A", "loc": "North Sector Hub",
                 "dist": 6.2, "travel": 16, "fresh": 3, "beds": 340, "avail": 24, "icu_tot": 38, "icu_av": 5,
                 "specs": ["Cardiology", "Cath Lab", "Emergency Trauma", "Neurology"],
                 "caps": ["Ventilator", "Telemetry Monitor", "Dialysis Machine", "BiPAP / CPAP"],
-                "accepting": True, "contact": "+91 (040) 555-0192"
+                "accepting": True, "contact": "108"
             },
             {
-                "id": "ph-2", "name": "Sunshine Care Centre", "short_code": "SUN-SEC", "loc": "Secunderabad Metro Corridor",
+                "id": "ph-2", "name": "Sunshine Care Centre", "short_code": "SUN-SEC", "loc": "East Metro Corridor",
                 "dist": 9.8, "travel": 24, "fresh": 7, "beds": 220, "avail": 31, "icu_tot": 24, "icu_av": 6,
                 "specs": ["General Surgery", "Orthopedics", "Internal Medicine", "Rehabilitation"],
                 "caps": ["Ventilator", "Infusion Pumps", "Telemetry Monitor"],
-                "accepting": True, "contact": "+91 (040) 555-0248"
+                "accepting": True, "contact": "108"
             },
             {
-                "id": "ph-3", "name": "St. Jude Medical Institute", "short_code": "SJM-BAN", "loc": "Banjara Hills Medical Enclave",
+                "id": "ph-3", "name": "St. Jude Medical Institute", "short_code": "SJM-BAN", "loc": "Central Medical Enclave",
                 "dist": 14.5, "travel": 35, "fresh": 12, "beds": 460, "avail": 12, "icu_tot": 54, "icu_av": 2,
                 "specs": ["Pediatric ICU", "Oncology", "Organ Transplant", "Cardiac Surgery"],
                 "caps": ["Ventilator", "Dialysis Machine", "Negative Pressure", "Defibrillator", "BiPAP / CPAP"],
-                "accepting": False, "contact": "+91 (040) 555-0377"
+                "accepting": False, "contact": "108"
             },
             {
-                "id": "ph-4", "name": "Lotus Regional Trauma & Critical Care", "short_code": "LOT-GAC", "loc": "Gachibowli Outer Ring Corridor",
+                "id": "ph-4", "name": "Lotus Regional Trauma & Critical Care", "short_code": "LOT-GAC", "loc": "Outer Ring Corridor",
                 "dist": 18.2, "travel": 42, "fresh": 4, "beds": 290, "avail": 26, "icu_tot": 40, "icu_av": 8,
                 "specs": ["Trauma Resuscitation", "Neurosurgery", "Burn Critical Care", "Toxicology"],
                 "caps": ["Ventilator", "Negative Pressure", "Telemetry Monitor", "Dialysis Machine"],
-                "accepting": True, "contact": "+91 (040) 555-0481"
+                "accepting": True, "contact": "108"
             },
             {
-                "id": "ph-5", "name": "Demo Partner Hospital E", "short_code": "DPH-E", "loc": "Begumpet Central Junction",
+                "id": "ph-5", "name": "Demo Partner Hospital E", "short_code": "DPH-E", "loc": "Central Junction",
                 "dist": 11.0, "travel": 27, "fresh": 38, "beds": 410, "avail": 19, "icu_tot": 46, "icu_av": 3,
                 "specs": ["Pulmonology", "Infectious Disease", "Gastroenterology", "Vascular"],
                 "caps": ["Ventilator", "Negative Pressure", "BiPAP / CPAP", "Oxygen Concentrator"],
-                "accepting": True, "contact": "+91 (040) 555-0599"
+                "accepting": True, "contact": "108"
             }
         ]
         for p in partners_data:
@@ -417,7 +417,7 @@ def seed_database():
         db.commit()
 
         print("Seeding Demo Ambulances...")
-        # Hospital: 17.5939, 78.3990  (Dundigal, Hyderabad)
+        # Hospital campus coordinates (demo)
         ambulances_data = [
             {
                 "id": "amb-01", "callsign": "GH-ALS-01", "type": "ALS",
@@ -465,12 +465,12 @@ def seed_database():
                 "confirmed_severity": "CRITICAL",
                 "status": "reviewing",
                 "patient_name": "Demo Patient Alpha",
-                "age": 58, "sex": "male", "phone": "+91 90000 00001",
+                "age": 58, "sex": "male", "phone": "DEMO-001",
                 "reporter_type": "bystander",
                 "symptoms": ["Chest pain", "Difficulty breathing"],
                 "conscious": True, "breathing": False,
                 "lat": 17.5900, "lng": 78.3950, "accuracy_m": 15,
-                "address_text": "Near MLRIT Gate, Dundigal",
+                "address_text": "Near hospital main gate",
                 "location_consent": True,
                 "assigned_ambulance_id": None,
                 "created_at": em_now - timedelta(minutes=12),
@@ -482,12 +482,12 @@ def seed_database():
                 "confirmed_severity": "CRITICAL",
                 "status": "on_the_way",
                 "patient_name": "Demo Patient Beta",
-                "age": 34, "sex": "female", "phone": "+91 90000 00002",
+                "age": 34, "sex": "female", "phone": "DEMO-002",
                 "reporter_type": "family",
                 "symptoms": ["Fainting / unconscious"],
                 "conscious": False, "breathing": True,
                 "lat": 17.5820, "lng": 78.3851, "accuracy_m": 22,
-                "address_text": "Kompally Road Junction",
+                "address_text": "Main Road Junction",
                 "location_consent": True,
                 "assigned_ambulance_id": "amb-02",
                 "created_at": em_now - timedelta(minutes=20),
@@ -499,12 +499,12 @@ def seed_database():
                 "confirmed_severity": None,
                 "status": "received",
                 "patient_name": "Demo Patient Gamma",
-                "age": 42, "sex": "female", "phone": "+91 90000 00003",
+                "age": 42, "sex": "female", "phone": "DEMO-003",
                 "reporter_type": "patient",
                 "symptoms": ["Fracture / broken bone", "Severe pain"],
                 "conscious": True, "breathing": True,
                 "lat": None, "lng": None, "accuracy_m": None,
-                "address_text": "Beside petrol bunk, Medchal Road",
+                "address_text": "Beside petrol bunk, main road",
                 "location_consent": False,
                 "assigned_ambulance_id": None,
                 "created_at": em_now - timedelta(minutes=5),
@@ -516,12 +516,12 @@ def seed_database():
                 "confirmed_severity": "MODERATE",
                 "status": "ambulance_assigned",
                 "patient_name": "Demo Patient Delta",
-                "age": 67, "sex": "male", "phone": "+91 90000 00004",
+                "age": 67, "sex": "male", "phone": "DEMO-004",
                 "reporter_type": "family",
                 "symptoms": ["High fever"],
                 "conscious": True, "breathing": True,
                 "lat": 17.6010, "lng": 78.4055, "accuracy_m": 40,
-                "address_text": "Plot 22, Gandimaisamma",
+                "address_text": "Plot 22, North Sector",
                 "location_consent": True,
                 "assigned_ambulance_id": "amb-04",
                 "created_at": em_now - timedelta(minutes=8),
@@ -533,12 +533,12 @@ def seed_database():
                 "confirmed_severity": "MILD",
                 "status": "arrived",
                 "patient_name": "Demo Patient Epsilon",
-                "age": 25, "sex": "male", "phone": "+91 90000 00005",
+                "age": 25, "sex": "male", "phone": "DEMO-005",
                 "reporter_type": "patient",
                 "symptoms": ["Minor injury or illness"],
                 "conscious": True, "breathing": True,
                 "lat": None, "lng": None, "accuracy_m": None,
-                "address_text": "Dundigal village centre",
+                "address_text": "Village centre",
                 "location_consent": False,
                 "assigned_ambulance_id": None,
                 "created_at": em_now - timedelta(hours=1),
@@ -550,7 +550,7 @@ def seed_database():
                 "confirmed_severity": "CRITICAL",
                 "status": "closed",
                 "patient_name": "Demo Patient Zeta",
-                "age": 71, "sex": "female", "phone": "+91 90000 00006",
+                "age": 71, "sex": "female", "phone": "DEMO-006",
                 "reporter_type": "bystander",
                 "symptoms": ["Stroke signs"],
                 "conscious": False, "breathing": False,
@@ -576,7 +576,7 @@ def seed_database():
                 address_text=c["address_text"],
                 location_consent=c["location_consent"],
                 assigned_ambulance_id=c["assigned_ambulance_id"],
-                destination_hospital="Government Hospital Institute of Medical Sciences & Hospital",
+                destination_hospital="Government Hospital",
                 location_purge_at=(
                     datetime.utcnow() + timedelta(hours=24)
                     if c["location_consent"] and c["lat"] is not None

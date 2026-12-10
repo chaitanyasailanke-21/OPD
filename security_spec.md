@@ -1,4 +1,4 @@
-# Security Specification — Government Hospital Institute of Medical Sciences & Hospital (GH)
+# Security Specification — Government Hospital TriageIQ
 
 ## 1. Data & Role Invariants (C4 + C5)
 
@@ -8,7 +8,7 @@
    - A non-admin user can NEVER update their own `role`, `uid`, `createdAt`, or `linkedPatientIds`.
 2. **Email Verification Gate**:
    - Every write operation and every privileged read requires `request.auth != null && request.auth.token.email_verified == true`.
-   - Bootstrapped Admin check for `chaitanyasailanke@gmail.com` explicitly verifies `request.auth.token.email_verified == true`.
+   - Bootstrapped Admin check for `admin@triageiq.demo` explicitly verifies `request.auth.token.email_verified == true`.
 3. **Strict Patient Isolation (`patients`, `visits`, `carePlans`, `dischargeSummaries`, `adherenceLogs`, `appointments`)**:
    - **Patient** can only self-check, book own appointments, view own `carePlans` / `dischargeSummaries`, and log own `adherenceLogs`.
    - **Patient** can NEVER read other patients, `queue`, `triage`, `overrides`, `readmissions`, `auditLogs`, or staff pages.
@@ -56,7 +56,7 @@ All 12 payloads below MUST evaluate to `PERMISSION_DENIED`:
    - Reason: Rejected by `data.keys().hasOnly([...])` strict schema check.
 
 3. **Spoofed Unverified Admin Email (`users/spoof`)**:
-   - Actor: `uid: "spoof"`, `email: "chaitanyasailanke@gmail.com"`, `email_verified: false`
+   - Actor: `uid: "spoof"`, `email: "admin@triageiq.demo"`, `email_verified: false`
    - Operation: `get` or `update` `/users/victim`
    - Payload: `{"role": "Doctor"}`
    - Reason: `email_verified == true` check rejects unverified email claims.

@@ -28,7 +28,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title=settings.APP_NAME,
-    description="Backend REST API for Government Hospital Institute of Medical Sciences & Hospital operational coordination system (Demo).",
+    description="Backend REST API for the Government Hospital operational coordination system (Demo).",
     version="1.0.0-demo",
     docs_url="/docs",
     redoc_url="/redoc",

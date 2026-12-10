@@ -217,12 +217,12 @@ export const Header: React.FC<HeaderProps> = ({ onOpenWaitingDisplay, onNavigate
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {/* 24/7 Emergency Quick Hotline Badge */}
           <a
-            href={`tel:${GH_OFFICIAL_INFO.contacts.reception}`}
-            title="Call 24/7 Emergency & Reception (+91 80556 67888)"
+            href="tel:108"
+            title="Call national ambulance 108 / emergency 112"
             className="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs font-semibold transition-colors"
           >
             <PhoneCall className="w-3.5 h-3.5 text-rose-600 animate-pulse" />
-            <span>24/7 Emergency: {GH_OFFICIAL_INFO.contacts.reception}</span>
+            <span>Emergency: {GH_OFFICIAL_INFO.settings.emergencyNumbers.join(' / ')}</span>
           </a>
 
           {/* Hospital Network Switcher */}
@@ -234,8 +234,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenWaitingDisplay, onNavigate
               className="bg-transparent text-slate-800 font-medium focus:outline-none cursor-pointer max-w-[210px] truncate"
               aria-label="Select Hospital Campus"
             >
-              <option value="Government Hospital">GH Dundigal (Main Campus)</option>
-              <option value="Government Hospital Annex">GH Trauma &amp; Annex</option>
+              <option value="Government Hospital">Government Hospital (Main Campus)</option>
+              <option value="Government Hospital Annex">Government Hospital Trauma &amp; Annex</option>
             </select>
           </div>
 

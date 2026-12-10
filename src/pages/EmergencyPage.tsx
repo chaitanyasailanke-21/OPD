@@ -1,4 +1,4 @@
-/**
+﻿/**
  * EmergencyPage.tsx — /emergency
  *
  * A calm, high-contrast 4-step emergency intake flow designed for a
@@ -65,7 +65,7 @@ import {
 /* ─── Env ──────────────────────────────────────────────────────────────────── */
 const ENV_PHONE = import.meta.env.VITE_EMERGENCY_PHONE as string | undefined;
 const IS_DEV    = import.meta.env.DEV as boolean;
-const HOTLINE   = ENV_PHONE || '+91 80556 67888';
+const HOTLINE   = ENV_PHONE || '108';
 const AMBULANCE = '108';
 
 /* ─── Types ────────────────────────────────────────────────────────────────── */
@@ -399,7 +399,7 @@ const Step2Location: React.FC<{
           type="text"
           value={typedAddress}
           onChange={e => setTypedAddress(e.target.value)}
-          placeholder="e.g. Beside MLRIT, Dundigal or House number and street"
+              placeholder="e.g. House number and street"
           className="w-full min-h-[64px] text-lg bg-white/10 border-2 border-white/30 rounded-2xl px-5 text-white placeholder:text-white/40 focus:outline-none focus:border-white/60"
         />
         <div className="flex flex-col gap-3">
@@ -459,7 +459,7 @@ const Step2Location: React.FC<{
           autoFocus
           value={typedAddress}
           onChange={e => setTypedAddress(e.target.value)}
-          placeholder="e.g. Shop 12, Main Street, Dundigal or near water tower"
+          placeholder="e.g. Shop 12, Main Street or near water tower"
           className="w-full min-h-[64px] text-lg bg-white/10 border-2 border-white/30 rounded-2xl px-5 text-white placeholder:text-white/40 focus:outline-none focus:border-white/60"
         />
         <div className="flex flex-col gap-3">
@@ -670,7 +670,7 @@ const Step3Register: React.FC<{
             value={form.contactPhone}
             onChange={e => onChange({ contactPhone: e.target.value })}
             className="w-full min-h-[52px] text-lg bg-white/10 border-2 border-white/30 rounded-2xl px-4 text-white placeholder:text-white/40 focus:outline-none focus:border-white/60"
-            placeholder="+91 ..."
+            placeholder="Emergency number"
           />
         </div>
 
@@ -1100,7 +1100,7 @@ const EmergencyPageInner: React.FC = () => {
 
       {/* Footer */}
       <footer className="text-center text-white/70 text-xs py-3 border-t border-white/10 px-4">
-        Decision support only. A clinician decides. · GH Emergency Portal
+        Decision support only. A clinician decides. · TriageIQ Emergency Portal
       </footer>
     </div>
   );

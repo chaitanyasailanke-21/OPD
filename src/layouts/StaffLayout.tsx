@@ -21,7 +21,7 @@ import {
 import {
   LayoutDashboard, Users, Stethoscope, BedDouble, Crosshair,
   Building2, ListOrdered, FlaskConical, Ambulance,
-  BarChart3, FileCheck2, Tv, MapPin, PhoneCall,
+  BarChart3, FileCheck2, Tv, PhoneCall,
   ClipboardEdit, Cpu, PhoneForwarded,
 } from 'lucide-react';
 
@@ -116,12 +116,12 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
       {/* Brand */}
       <div className="p-3.5 border-b border-slate-800/80 flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0">
-          <img src={GH_OFFICIAL_INFO.media.emblem} alt="GH crest"
+              <img src={GH_OFFICIAL_INFO.media.emblem} alt="TriageIQ crest"
             className="w-10 h-10 rounded-full object-cover border-2 border-teal-400/60 shadow-md shrink-0 bg-white" />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <h1 className="font-bold text-white text-sm tracking-tight leading-tight truncate">Government Hospital</h1>
-              <span className="px-1 rounded text-[9px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">GH</span>
+              <span className="px-1 rounded text-[9px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">TriageIQ</span>
             </div>
             <p className="text-[10px] text-teal-400 font-medium truncate">Staff Portal</p>
           </div>
@@ -177,14 +177,9 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
       {/* Footer */}
       <div className="p-3 bg-slate-950/80 border-t border-slate-800/80 text-[10px] text-slate-400 space-y-1.5">
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /><span className="text-slate-300 font-medium">GH Online</span></span>
-          <a href={GH_OFFICIAL_INFO.officialWebsite} target="_blank" rel="noopener noreferrer"
-            className="min-h-[44px] px-1 text-teal-400 hover:text-teal-300 flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400">
-            <span>governmenthospital.example</span><ExternalLink className="w-2.5 h-2.5" />
-          </a>
+          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /><span className="text-slate-300 font-medium">TriageIQ Online</span></span>
         </div>
-        <div className="flex items-start gap-1.5 text-slate-400"><MapPin className="w-3 h-3 text-teal-400 shrink-0 mt-0.5" /><span className="line-clamp-2">Beside MLRIT, Dundigal, Telangana 500043</span></div>
-        <div className="flex items-center gap-1.5 text-rose-300"><PhoneCall className="w-3 h-3 text-rose-400 shrink-0" /><span>24/7: {GH_OFFICIAL_INFO.contacts.reception}</span></div>
+        <div className="flex items-center gap-1.5 text-rose-300"><PhoneCall className="w-3 h-3 text-rose-400 shrink-0" /><span>Emergency: {GH_OFFICIAL_INFO.settings.emergencyNumbers.join(' / ')}</span></div>
       </div>
     </div>
   );

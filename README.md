@@ -1,4 +1,4 @@
-# Government Hospital Institute of Medical Sciences & Hospital (GH)
+# Government Hospital TriageIQ
 
 Emergency coordination and clinical operations platform for hospital staff (prototype demonstration with 100% synthetic data).
 
@@ -49,7 +49,7 @@ uvicorn app.main:app --reload --port 8000
 
 ## Diagnostic Assistant (Sytora Integration)
 
-GH integrates the Sytora symptom-disease classification system to provide AI-powered diagnostic predictions alongside emergency triage.
+TriageIQ integrates the Sytora symptom-disease classification system to provide AI-powered diagnostic predictions alongside emergency triage.
 
 ### UMLS License Requirement
 

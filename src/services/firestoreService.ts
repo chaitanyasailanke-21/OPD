@@ -453,3 +453,35 @@ export async function fetchDoctorsFromFirestore(): Promise<C5DoctorDoc[]> {
     handleFirestoreError(err, OperationType.LIST, path);
   }
 }
+
+// ─── Contact Messages (V0.4) ─────────────────────────────────────────────────
+
+export interface ContactMessageDoc {
+  name: string;
+  topic: string;
+  message: string;
+  consentGiven: true;
+  submittedAt: string;
+}
+
+export async function submitContactMessage(input: {
+  name: string;
+  topic: string;
+  message: string;
+}): Promise<void> {
+  const clamp = (s: string, max: number) => s.substring(0, max);
+  const data: ContactMessageDoc = {
+    name: clamp(input.name, 120),
+    topic: clamp(input.topic, 40),
+    message: clamp(input.message, 2000),
+    consentGiven: true,
+    submittedAt: new Date().toISOString(),
+  };
+  try {
+    const ref = collection(db, 'contactMessages');
+    await setDoc(doc(ref), { ...data, serverTimestamp: serverTimestamp() });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, 'contactMessages');
+    throw err;
+  }
+}

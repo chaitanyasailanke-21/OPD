@@ -60,7 +60,10 @@ declare module 'lucide-react' {
   export const BarChart3: Icon;
   export const Bell: Icon;
   export const BellOff: Icon;
-  export const BriefcaseMedical: Icon;
+  
+  export const Siren: Icon;
+  export const BellRing: Icon;
+  export const BellElectric: Icon;
   export const Building: Icon;
   export const Building2: Icon;
   export const CalendarDays: Icon;
@@ -148,6 +151,8 @@ declare module 'lucide-react' {
   export const UserMinus: Icon;
   export const UserPlus: Icon;
   export const Users: Icon;
+  export const Timer: Icon;
+  export const Wrench: Icon;
   export const Volume2: Icon;
   export const X: Icon;
   export const XCircle: Icon;
@@ -190,12 +195,40 @@ declare module 'lucide-react' {
 
 // firebase/firestore: allow any named import without enumerating all exports.
 declare module 'firebase/firestore' {
+  /** Minimal structural type for Firestore Timestamp values. */
+  export type Timestamp = {
+    seconds: number;
+    nanoseconds: number;
+    toDate(): Date;
+    toMillis(): number;
+    isEqual(other: Timestamp): boolean;
+  };
+
+  /** Minimal structural types for query snapshots. */
+  export interface QueryDocumentSnapshot<T = any> {
+    readonly id: string;
+    exists(): boolean;
+    data(): T;
+  }
+  export interface QuerySnapshot<T = any> {
+    readonly docs: QueryDocumentSnapshot<T>[];
+    readonly size: number;
+    readonly empty: boolean;
+    forEach(cb: (doc: QueryDocumentSnapshot<T>, index: number) => void): void;
+  }
+  export interface TransactionContext {
+    get(ref: unknown): Promise<QueryDocumentSnapshot>;
+    set(ref: unknown, data: Record<string, unknown>): TransactionContext;
+    update(ref: unknown, data: Record<string, unknown>): TransactionContext;
+    delete(ref: unknown): TransactionContext;
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export const doc: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export const getDoc: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  export const getDocs: any;
+  export const getDocs: (q: unknown) => Promise<QuerySnapshot>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export const getDocFromServer: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -227,7 +260,10 @@ declare module 'firebase/firestore' {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export const deleteDoc: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  export const runTransaction: any;
+  export const runTransaction: <T>(
+    db: unknown,
+    updateFunction: (transaction: TransactionContext) => Promise<T>,
+  ) => Promise<T>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export const Timestamp: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

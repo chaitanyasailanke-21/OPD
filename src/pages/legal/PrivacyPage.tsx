@@ -11,7 +11,7 @@ export function PrivacyPage() {
       <LegalSectionBlock id="security" title="Security"><p>Your data is encrypted in transit (TLS) and at rest. Access is strictly controlled and logged.</p></LegalSectionBlock>
       <LegalSectionBlock id="rights" title="Your Rights"><p>You have the right to access, correct, or request deletion of your personal data. Contact us to exercise these rights.</p></LegalSectionBlock>
       <LegalSectionBlock id="cookies" title="Cookies"><p>We use essential cookies for authentication and security. You can manage optional cookies through our cookie settings.</p></LegalSectionBlock>
-      <LegalSectionBlock id="contact" title="Contact"><p>Email: <span className="font-medium">[Privacy contact — to be confirmed]</span><br />Address: Government Hospital, Dundigal, Telangana — 500043</p></LegalSectionBlock>
+      <LegalSectionBlock id="contact" title="Contact"><p>Email: <span className="font-medium">[Privacy contact — to be confirmed]</span><br />Address: Government Hospital — Main Campus</p></LegalSectionBlock>
     </LegalLayout>
   );
 }

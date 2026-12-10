@@ -5,6 +5,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
+import { BRAND } from '../../config/hospital';
 
 const SESSION_KEY = 'intro-seen';
 
@@ -95,7 +96,7 @@ const CalligraphicWordmark: React.FC = () => (
         textTransform: 'uppercase',
       }}
     >
-      Public Healthcare · Dundigal
+      {`Public Healthcare · ${BRAND.shortName}`}
     </span>
   </div>
 );

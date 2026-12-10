@@ -119,7 +119,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab, onOpe
         <div className="flex items-center gap-2.5 min-w-0">
           <img 
             src={GH_OFFICIAL_INFO.media.emblem} 
-            alt="GH Official Crest" 
+            alt="TriageIQ Official Crest" 
             className="w-10 h-10 rounded-full object-cover border-2 border-teal-400/60 shadow-md shadow-teal-500/20 shrink-0 bg-white"
           />
           <div className="min-w-0">
@@ -128,7 +128,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab, onOpe
                 Government Hospital
               </h1>
               <span className="px-1 py-0.2 rounded text-[9px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">
-                GH
+                TriageIQ
               </span>
             </div>
             <p className="text-[10px] text-teal-400 font-medium truncate">Medical Sciences & Hospital</p>
@@ -220,34 +220,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab, onOpe
         </div>
       </nav>
 
-      {/* Footer System Status & Verified Official Campus Info */}
+      {/* Footer System Status */}
       <div className="p-3 bg-slate-950/80 border-t border-slate-800/80 text-[11px] text-slate-400 space-y-2">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-slate-300 font-medium text-[10px]">GH Command Online</span>
+            <span className="text-slate-300 font-medium text-[10px]">TriageIQ Command Online</span>
           </span>
-          <a
-            href={GH_OFFICIAL_INFO.officialWebsite}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[44px] px-2 inline-flex items-center gap-1 text-xs text-teal-400 hover:text-teal-300"
-            title="Open official GH website (governmenthospital.example)"
-          >
-            <span>governmenthospital.example</span>
-            <ExternalLink className="w-3 h-3" />
-          </a>
         </div>
 
-        {/* Official Address & Emergency line */}
+        {/* Emergency numbers */}
         <div className="pt-1.5 border-t border-slate-800/60 text-[10px] leading-tight space-y-1">
-          <div className="flex items-start gap-1.5 text-slate-300">
-            <MapPin className="w-3 h-3 text-teal-400 shrink-0 mt-0.5" />
-            <span className="line-clamp-2">Beside MLRIT, Dundigal, Gandi Maisamma, Telangana 500043</span>
-          </div>
           <div className="flex items-center gap-1.5 text-rose-300 font-medium">
             <PhoneCall className="w-3 h-3 text-rose-400 shrink-0" />
-            <span>24/7 Emergency: {GH_OFFICIAL_INFO.contacts.reception}</span>
+            <span>Emergency: {GH_OFFICIAL_INFO.settings.emergencyNumbers.join(' / ')}</span>
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 /* ─── Custom dark-mode variant ────────────────────────────────────────────── */
 /* Activates when the <html> element (or any ancestor) carries the .dark class */
@@ -44,6 +44,19 @@
   --color-mild:     #15803D;
 }
 
+  /* ─── V0 Design System tokens (triage, bed, layout) ─── */
+  --color-action:       #0B5FA5;   /* alias for primary — Action Blue */
+  --color-triage-l1:   #D32F2F;
+  --color-triage-l2:   #F57C00;
+  --color-triage-l3:   #FBC02D;
+  --color-triage-l4:   #388E3C;
+  --color-triage-l5:   #1976D2;
+  --color-bed-free:    #2E7D32;
+  --color-bed-occupied:#C62828;
+  --color-bed-held:    #8A94A0;
+  --radius-card:       8px;
+  --radius-control:    6px;
+  --font-sans: "Inter", "Noto Sans Telugu", system-ui, sans-serif;
 .dark {
   /* Surfaces */
   --color-background:    #0B1220;

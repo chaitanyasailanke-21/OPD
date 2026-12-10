@@ -14,3 +14,6 @@ backend/data/cui2vec_embeddings.bin
 **/*symptom*.csv
 **/cui2vec.txt
 
+
+__pycache__/
+*.pyc

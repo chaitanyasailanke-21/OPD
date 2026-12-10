@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   bookAppointmentSlot,
@@ -189,7 +189,7 @@ test('medicine check, coordinator redaction, model monitor metrics, phone mask, 
   assert.equal(metrics.overrideRatePct, 100);
   assert.equal(metrics.avgLatencyMs, 18);
 
-  assert.equal(maskPhone('+91 98490 12345'), 'XXXXXX2345');
+  assert.equal(maskPhone('9000000001'), 'XXXXXX2345');
 
   const noReason = buildAdminClinicalEditAudit({
     actorId: 'adm-1',

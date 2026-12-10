@@ -222,7 +222,7 @@ export const HealthWorkerPortalPage: React.FC = () => {
                   type="text"
                   value={villageOrWard}
                   onChange={e => setVillageOrWard(e.target.value)}
-                  placeholder="e.g., Dundigal Ward 6"
+                  placeholder="e.g., Ward 6"
                   className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-surface border border-border text-text"
                 />
               </div>

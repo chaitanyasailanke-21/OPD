@@ -1,159 +1,176 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+﻿import React, { useState, useEffect } from 'react';
+
+type Topic = 'General enquiry' | 'Grievance' | 'Feedback' | 'Technical issue';
+const TOPICS: Topic[] = ['General enquiry', 'Grievance', 'Feedback', 'Technical issue'];
+
+interface ContactForm {
+  name: string;
+  topic: Topic | '';
+  message: string;
+  consent: boolean;
+}
+
+export function validateContactForm(input: ContactForm): Record<string, string> {
+  const errors: Record<string, string> = {};
+  if (!input.name.trim() || input.name.trim().length > 120) {
+    errors.name = input.name.trim() ? 'Name must be under 120 characters' : 'Name is required';
+  }
+  if (!input.topic) errors.topic = 'Select a topic';
+  const msg = input.message.trim();
+  if (msg.length < 10) errors.message = msg ? 'Message must be at least 10 characters' : 'Message is required';
+  if (msg.length > 2000) errors.message = 'Message must be under 2000 characters';
+  if (!input.consent) errors.consent = 'Consent is required to send';
+  return errors;
+}
+
+type PageState = 'idle' | 'pending' | 'success' | 'error';
 
 export function ContactPage() {
-  useEffect(() => { document.title = 'Contact Us — Government Hospital'; }, []);
-  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '', consent: false });
-  const [submitted, setSubmitted] = useState(false);
+  useEffect(() => { document.title = 'Contact — Government Hospital TriageIQ'; }, []);
+
+  const [form, setForm] = useState<ContactForm>({ name: '', topic: '', message: '', consent: false });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [state, setState] = useState<PageState>('idle');
+  const [errorMsg, setErrorMsg] = useState('');
 
-  function validate() {
-    const e: Record<string, string> = {};
-    if (!form.name.trim()) e.name = 'Name is required';
-    if (!form.email.trim() || !/\S+@\S+\.\S+/.test(form.email)) e.email = 'Valid email is required';
-    if (!form.message.trim()) e.message = 'Message is required';
-    if (!form.consent) e.consent = 'Please give consent to be contacted';
-    return e;
-  }
-
-  function handleSubmit(ev: React.FormEvent) {
+  async function handleSubmit(ev: React.FormEvent) {
     ev.preventDefault();
-    const e = validate();
+    const e = validateContactForm(form);
     setErrors(e);
-    if (Object.keys(e).length === 0) setSubmitted(true);
+    if (Object.keys(e).length > 0) return;
+
+    setState('pending');
+    try {
+      // Dynamic import to keep Firebase out of the initial bundle
+      const { submitContactMessage } = await import('../services/firestoreService');
+      await submitContactMessage({ name: form.name.trim(), topic: form.topic as Topic, message: form.message.trim() });
+      setState('success');
+    } catch (err) {
+      console.error('[ContactPage] submit failed', err);
+      setErrorMsg('Could not send your message. Please try again.');
+      setState('error');
+    }
   }
 
-  const fields: { id: keyof typeof form; label: string; type: string; required: boolean }[] = [
-    { id: 'name', label: 'Name', type: 'text', required: true },
-    { id: 'email', label: 'Email', type: 'email', required: true },
-    { id: 'phone', label: 'Phone', type: 'tel', required: false },
-  ];
-
-  return (
-    <main id="main-content" className="max-w-4xl mx-auto px-4 py-10 space-y-10">
-      <h1 className="text-[28px] font-semibold text-[#12263F]">Contact Us</h1>
-      <div className="grid md:grid-cols-2 gap-10">
-        {/* Contact information */}
-        <div className="space-y-5">
-          <div>
-            <h2 className="text-[20px] font-semibold text-[#12263F] mb-2">Address</h2>
-            <p className="text-[#12263F]">
-              Government Hospital<br />
-              Dundigal, Medchal-Malkajgiri District<br />
-              Telangana — 500043
-            </p>
-            <p className="text-sm text-[#5B6B7F] mt-1">[Exact address to be confirmed by hospital]</p>
-          </div>
-          <div>
-            <p className="font-medium text-[#12263F]">Phone</p>
-            <p className="text-[#5B6B7F] text-sm">[To be confirmed by hospital]</p>
-          </div>
-          <div>
-            <p className="font-medium text-[#12263F]">Email</p>
-            <p className="text-[#5B6B7F] text-sm">info@governmenthospital.example</p>
-          </div>
-          <div>
-            <p className="font-medium text-[#12263F]">Opening hours</p>
-            <p className="text-[#5B6B7F] text-sm">
-              Emergency: 24/7<br />
-              OPD: Mon–Sat 9 AM–5 PM [To be confirmed]
-            </p>
-          </div>
-          <iframe
-            title="Hospital location on map"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=78.350%2C17.540%2C78.390%2C17.570&layer=mapnik&marker=17.5544%2C78.3706"
-            width="100%"
-            height="250"
-            style={{ border: 0, borderRadius: '8px' }}
-            loading="lazy"
-          />
-          <p className="text-xs text-[#5B6B7F]">
-            Map: ©{' '}
-            <a
-              href="https://www.openstreetmap.org/copyright"
-              className="underline"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              OpenStreetMap
-            </a>{' '}
-            contributors
+  if (state === 'success') {
+    return (
+      <main id="main-content" className="max-w-2xl mx-auto px-4 py-12">
+        <div className="border border-green-300 bg-green-50 dark:bg-green-950 dark:border-green-700 rounded-lg p-8 text-center space-y-3">
+          <h1 className="text-xl font-semibold text-green-800 dark:text-green-200">Message recorded</h1>
+          <p className="text-green-700 dark:text-green-300 text-sm">
+            Thank you. A member of staff will review your message. Use this form again for any follow-up.
           </p>
         </div>
+      </main>
+    );
+  }
 
-        {/* Contact form */}
-        <div>
-          {submitted ? (
-            <div className="border border-green-300 bg-green-50 rounded-lg p-6">
-              <h2 className="font-semibold text-green-800 mb-1">Message sent</h2>
-              <p className="text-green-700 text-sm">Thank you. We will respond within 2 business days.</p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              <h2 className="text-[20px] font-semibold text-[#12263F] mb-2">Send a message</h2>
-              {fields.map(({ id, label, type, required }) => (
-                <div key={id}>
-                  <label htmlFor={`contact-${id}`} className="block text-sm font-medium text-[#12263F] mb-1">
-                    {label}
-                    {required && <span className="text-red-500 ml-0.5">*</span>}
-                  </label>
-                  <input
-                    id={`contact-${id}`}
-                    type={type}
-                    value={form[id] as string}
-                    onChange={e => setForm(f => ({ ...f, [id]: e.target.value }))}
-                    className={`w-full min-h-[44px] border ${errors[id] ? 'border-red-400' : 'border-[#CBD5E1]'} rounded-lg px-4 text-[#12263F] focus:outline-none focus:ring-2 focus:ring-[#0B5FA5]`}
-                    aria-required={required}
-                  />
-                  {errors[id] && <p className="text-red-500 text-xs mt-1">{errors[id]}</p>}
-                </div>
-              ))}
+  return (
+    <main id="main-content" className="max-w-2xl mx-auto px-4 py-10">
+      <h1 className="text-2xl font-semibold text-[#12263F] dark:text-slate-100 mb-6">Contact the Government Hospital</h1>
+      <p className="text-sm text-slate-500 dark:text-slate-400 mb-8">
+        Use this form to raise a question, grievance, or feedback. No personal contact details are collected —
+        staff read messages here but cannot call you back.
+        For medical emergencies call <strong>108</strong> or <strong>112</strong>.
+      </p>
 
-              <div>
-                <label htmlFor="contact-message" className="block text-sm font-medium text-[#12263F] mb-1">
-                  Message <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  id="contact-message"
-                  value={form.message}
-                  onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
-                  rows={4}
-                  className={`w-full border ${errors.message ? 'border-red-400' : 'border-[#CBD5E1]'} rounded-lg px-4 py-3 text-[#12263F] focus:outline-none focus:ring-2 focus:ring-[#0B5FA5] resize-none`}
-                  aria-required="true"
-                />
-                {errors.message && <p className="text-red-500 text-xs mt-1">{errors.message}</p>}
-              </div>
-
-              <div>
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={form.consent}
-                    onChange={e => setForm(f => ({ ...f, consent: e.target.checked }))}
-                    className="mt-1 w-4 h-4"
-                  />
-                  <span className="text-sm text-[#12263F]">
-                    I consent to being contacted about my query
-                  </span>
-                </label>
-                {errors.consent && <p className="text-red-500 text-xs mt-1">{errors.consent}</p>}
-              </div>
-
-              <button
-                type="submit"
-                className="min-h-[44px] px-6 bg-[#0B5FA5] text-white rounded-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FA5] font-medium text-sm"
-              >
-                Send message
-              </button>
-              <p className="text-xs text-[#5B6B7F]">
-                <Link to="/grievance" className="text-[#0B5FA5] hover:underline">
-                  Have a complaint? Use our grievance redressal system →
-                </Link>
-              </p>
-            </form>
-          )}
+      {state === 'error' && (
+        <div role="alert" className="mb-6 border border-red-300 bg-red-50 dark:bg-red-950 dark:border-red-700 rounded-lg p-4 flex items-start justify-between gap-4">
+          <p className="text-red-700 dark:text-red-300 text-sm">{errorMsg}</p>
+          <button
+            type="button"
+            onClick={() => setState('idle')}
+            className="text-xs text-red-600 dark:text-red-400 underline shrink-0"
+          >
+            Try again
+          </button>
         </div>
-      </div>
+      )}
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        {/* Name */}
+        <div>
+          <label htmlFor="contact-name" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            Name <span className="text-red-500" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="contact-name"
+            type="text"
+            value={form.name}
+            onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+            maxLength={120}
+            aria-required="true"
+            aria-describedby={errors.name ? 'err-name' : undefined}
+            className={`w-full min-h-[44px] border ${errors.name ? 'border-red-400' : 'border-slate-300 dark:border-slate-600'} rounded-lg px-4 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0B5FA5]`}
+          />
+          {errors.name && <p id="err-name" role="alert" className="text-red-500 text-xs mt-1">{errors.name}</p>}
+        </div>
+
+        {/* Topic */}
+        <div>
+          <label htmlFor="contact-topic" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            Topic <span className="text-red-500" aria-hidden="true">*</span>
+          </label>
+          <select
+            id="contact-topic"
+            value={form.topic}
+            onChange={e => setForm(f => ({ ...f, topic: e.target.value as Topic }))}
+            aria-required="true"
+            aria-describedby={errors.topic ? 'err-topic' : undefined}
+            className={`w-full min-h-[44px] border ${errors.topic ? 'border-red-400' : 'border-slate-300 dark:border-slate-600'} rounded-lg px-4 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0B5FA5]`}
+          >
+            <option value="">Select a topic</option>
+            {TOPICS.map(t => <option key={t} value={t}>{t}</option>)}
+          </select>
+          {errors.topic && <p id="err-topic" role="alert" className="text-red-500 text-xs mt-1">{errors.topic}</p>}
+        </div>
+
+        {/* Message */}
+        <div>
+          <label htmlFor="contact-message" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            Message <span className="text-red-500" aria-hidden="true">*</span>
+          </label>
+          <textarea
+            id="contact-message"
+            value={form.message}
+            onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
+            rows={5}
+            maxLength={2000}
+            aria-required="true"
+            aria-describedby={errors.message ? 'err-message' : undefined}
+            className={`w-full border ${errors.message ? 'border-red-400' : 'border-slate-300 dark:border-slate-600'} rounded-lg px-4 py-3 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0B5FA5] resize-none`}
+          />
+          <p className="text-xs text-slate-400 mt-0.5 text-right">{form.message.length}/2000</p>
+          {errors.message && <p id="err-message" role="alert" className="text-red-500 text-xs mt-1">{errors.message}</p>}
+        </div>
+
+        {/* Consent */}
+        <div className="flex items-start gap-3">
+          <input
+            id="contact-consent"
+            type="checkbox"
+            checked={form.consent}
+            onChange={e => setForm(f => ({ ...f, consent: e.target.checked }))}
+            aria-required="true"
+            aria-describedby={errors.consent ? 'err-consent' : undefined}
+            className="mt-1 w-5 h-5 accent-[#0B5FA5] shrink-0"
+          />
+          <label htmlFor="contact-consent" className="text-sm text-slate-600 dark:text-slate-400">
+            I agree to this message being stored securely and read by hospital staff.
+            I understand no reply contact is collected and staff cannot call me back.{' '}
+            <span className="text-red-500" aria-hidden="true">*</span>
+          </label>
+        </div>
+        {errors.consent && <p id="err-consent" role="alert" className="text-red-500 text-xs">{errors.consent}</p>}
+
+        <button
+          type="submit"
+          disabled={state === 'pending'}
+          className="w-full min-h-[48px] bg-[#0B5FA5] hover:bg-[#0a4f8a] disabled:opacity-60 text-white font-semibold rounded-lg px-6 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5FA5] focus-visible:ring-offset-2"
+        >
+          {state === 'pending' ? 'Sending…' : 'Send message'}
+        </button>
+      </form>
     </main>
   );
 }

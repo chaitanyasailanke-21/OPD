@@ -68,7 +68,7 @@ export const LOCALES: Record<Locale, LandingTranslations> = {
 
     heroHeadline: 'Care when you need it, 24×7',
     heroSubtext:
-      'Government Hospital Institute of Medical Sciences & Hospital — a NABH-accredited teaching hospital in Dundigal, Hyderabad, providing round-the-clock emergency care and specialist services.',
+      'Government Hospital — a NABH-accredited teaching hospital providing round-the-clock emergency care and specialist services.',
     heroEmergencyCta: 'Emergency? Get help now',
     heroStaffCta: 'Staff login →',
 
@@ -95,7 +95,7 @@ export const LOCALES: Record<Locale, LandingTranslations> = {
     footerPrivacy: 'Privacy Policy',
     footerDisclaimer: 'Medical Disclaimer',
     footerStaffLogin: 'Staff login',
-    footerCopyright: '© {year} Government Hospital Institute of Medical Sciences & Hospital',
+    footerCopyright: '© {year} Government Hospital TriageIQ',
 
     emergencyTitle: 'Emergency Services',
     emergencyCallNow: 'Call now',

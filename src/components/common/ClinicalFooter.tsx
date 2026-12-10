@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
+import { BRAND } from '../../config/hospital';
 
 interface ClinicalFooterProps {
   tone?: 'light' | 'dark';
@@ -32,7 +33,7 @@ export const ClinicalFooter: React.FC<ClinicalFooterProps> = ({
         </span>
       </span>
       <span className={isDarkTone ? 'text-slate-300' : 'text-text-muted'}>
-        Government Hospital Institute of Medical Sciences &amp; Hospital · Synthetic demo data
+        {BRAND.hospitalName} · Synthetic demo data
       </span>
     </footer>
   );

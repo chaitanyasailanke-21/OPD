@@ -114,13 +114,13 @@ export const WaitingDisplayPage: React.FC<WaitingDisplayPageProps> = ({ onBackTo
                   GOVERNMENT HOSPITAL
                 </h1>
                 <span className="px-2 py-0.5 rounded text-xs font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">
-                  GH DUNDIGAL
+                  TRIAGEIQ
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-slate-300">
                 <span className="flex items-center gap-1 text-teal-300 font-medium">
                   <MapPin className="w-3.5 h-3.5 text-teal-400" />
-                  <span>Beside MLRIT, Dundigal, Telangana 500043</span>
+                  <span>Government Hospital — Main Campus</span>
                 </span>
                 <span className="text-slate-600">•</span>
                 <span className="text-amber-300 font-medium">
@@ -129,7 +129,7 @@ export const WaitingDisplayPage: React.FC<WaitingDisplayPageProps> = ({ onBackTo
                 <span className="text-slate-600">•</span>
                 <span className="text-rose-400 font-bold flex items-center gap-1">
                   <PhoneCall className="w-3 h-3 text-rose-500" />
-                  <span>24/7 Emergency: {GH_OFFICIAL_INFO.contacts.reception}</span>
+                  <span>24/7 Emergency: 108</span>
                 </span>
               </div>
             </div>

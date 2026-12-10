@@ -24,7 +24,7 @@ const StaticShell: React.FC<{ title: string; children: React.ReactNode }> = ({ t
 
 export const TermsPage: React.FC = () => (
   <StaticShell title="Terms of Use">
-    <p>This portal is provided for demonstration and research purposes only. Access is restricted to authorised clinical staff of Government Hospital Institute of Medical Sciences &amp; Hospital.</p>
+    <p>This portal is provided for demonstration and research purposes only. Access is restricted to authorised clinical staff of the Government Hospital.</p>
     <p>All data displayed is synthetic and does not represent real patient records, clinical outcomes, or operational data.</p>
     <p>Unauthorised access, modification, or redistribution of information from this system is prohibited.</p>
     <p className="font-medium text-text">By using this system you confirm you are authorised clinical staff and understand that this is a prototype demonstration system.</p>
@@ -36,7 +36,7 @@ export const PrivacyPage: React.FC = () => (
     <p>This demonstration system does not collect, store, or transmit real personal health information.</p>
     <p>All patient names, medical record numbers, and clinical data visible in this system are entirely fictitious and generated for demonstration purposes.</p>
     <p>Session preferences (theme, tour state) are stored in browser localStorage only and are not transmitted to any server.</p>
-    <p>For the privacy policy of the official GH hospital systems, visit <a href={GH_OFFICIAL_INFO.officialWebsite} className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">governmenthospital.example</a>.</p>
+    <p>For the privacy policy of the official hospital systems, visit the hospital's official website.</p>
   </StaticShell>
 );
 
@@ -50,7 +50,7 @@ export const DisclaimerPage: React.FC = () => (
       <li>All patient data is 100% synthetic and does not represent real individuals.</li>
       <li>This system is not CE marked, FDA cleared, or approved for real patient care use.</li>
     </ul>
-    <p>For emergencies, call <a href={`tel:${GH_OFFICIAL_INFO.contacts.emergencyHotline}`} className="text-danger font-bold hover:underline">{GH_OFFICIAL_INFO.contacts.emergencyHotline}</a>.</p>
+    <p>For emergencies, call <a href="tel:108" className="text-danger font-bold hover:underline">108</a>.</p>
   </StaticShell>
 );
 

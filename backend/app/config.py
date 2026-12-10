@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     FRONTEND_ORIGIN: str = "http://localhost:3000"
     ADDITIONAL_ALLOWED_ORIGINS: str = "http://127.0.0.1:3000,http://localhost:5173"
     DEMO_MODE: bool = True
-    HOSPITAL_NAME: str = "Government Hospital Institute of Medical Sciences & Hospital"
+    HOSPITAL_NAME: str = "Government Hospital"
 
     # Authentication & Session settings
     AUTH_SECRET_KEY: str = ""
@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     LOCKOUT_MINUTES: int = 10
 
     # Hospital coordinates for ambulance simulation
-    HOSPITAL_LAT: float = 17.5939          # Dundigal, Hyderabad
+    HOSPITAL_LAT: float = 17.5939          # hospital campus (demo)
     HOSPITAL_LNG: float = 78.3990
 
     # Location privacy: purge exact GPS coords after this many hours (default 24)

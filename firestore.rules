@@ -37,7 +37,7 @@ service cloud.firestore {
     }
 
     function isBootstrappedAdmin() {
-      return isVerifiedUser() && request.auth.token.email == 'chaitanyasailanke@gmail.com';
+      return isVerifiedUser() && request.auth.token.email == 'admin@triageiq.demo';
     }
 
     function userExists() {

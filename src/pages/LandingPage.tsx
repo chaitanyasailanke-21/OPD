@@ -48,7 +48,7 @@ const HeroSection: React.FC = () => {
           {/* Tag */}
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest mb-4" style={{ color: '#4ade80' }}>
             <span className="w-1.5 h-1.5 rounded-full animate-pulse bg-green-400" aria-hidden="true" />
-            Government Hospital · Dundigal
+            Government Hospital
           </span>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
@@ -56,7 +56,7 @@ const HeroSection: React.FC = () => {
           </h1>
 
           <p className="text-base sm:text-lg leading-relaxed mb-8 max-w-md" style={{ color: 'rgba(255,255,255,0.75)' }}>
-            Government Hospital, Dundigal — providing round-the-clock emergency care and specialist services.
+            Government Hospital — providing round-the-clock emergency care and specialist services.
           </p>
 
           <div className="flex flex-wrap gap-3">
@@ -185,7 +185,7 @@ const FooterSection: React.FC = () => {
           <div className="sm:col-span-1">
             <div className="mb-3"><Logo size="sm" variant="dark" /></div>
             <p className="text-xs leading-relaxed max-w-xs" style={{ color: 'rgba(255,255,255,0.45)' }}>
-              Providing 24 × 7 emergency and specialist care in Dundigal, Hyderabad.
+              Providing 24 × 7 emergency and specialist care, round the clock.
             </p>
           </div>
           <div>
@@ -224,6 +224,7 @@ const FooterSection: React.FC = () => {
           <span>Decision support only. A clinician decides.</span>
         </div>
       </div>
+                  <span style={{ color: "rgba(255,255,255,0.55)" }}>Emergency: <strong style={{ color: "#fff" }}>108</strong> or <strong style={{ color: "#fff" }}>112</strong></span>
     </footer>
   );
 };

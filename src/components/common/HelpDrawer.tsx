@@ -35,7 +35,7 @@ const HELP_ITEMS: HelpItem[] = [
   {
     question: 'What is a Transfer request?',
     answer:
-      'When GH cannot safely accommodate a patient — usually due to ICU capacity — a clinician may initiate a transfer to a partner hospital. The transfer is "Pending Review" until a clinician explicitly authorises it. The system never automatically transfers any patient.',
+      'When the hospital cannot safely accommodate a patient — usually due to ICU capacity — a clinician may initiate a transfer to a partner hospital. The transfer is "Pending Review" until a clinician explicitly authorises it. The system never automatically transfers any patient.',
   },
   {
     question: 'What is Surge mode?',
@@ -142,7 +142,7 @@ export const HelpDrawer: React.FC<HelpDrawerProps> = ({ open, onClose, onRestart
             🔄 Restart guide
           </button>
           <p className="text-center text-[11px] text-text-muted mt-2">
-            For technical issues, contact your GH IT administrator.
+            For technical issues, contact your hospital IT administrator.
           </p>
         </div>
       </aside>

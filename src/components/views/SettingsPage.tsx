@@ -5,18 +5,14 @@ import {
   RotateCcw,
   Server,
   Lock,
-  MapPin,
   PhoneCall,
-  Mail,
-  ExternalLink,
-  Clock,
   Database,
   Trash2,
   AlertTriangle,
+  Stethoscope,
 } from 'lucide-react';
 import { useHospital } from '../../context/HospitalContext';
 import { GH_OFFICIAL_INFO } from '../../data/hospitalInfo';
-import { HospitalImage } from '../common/HospitalImage';
 
 export const SettingsPage: React.FC = () => {
   const {
@@ -108,88 +104,48 @@ export const SettingsPage: React.FC = () => {
             <div className="flex items-center gap-3">
               <img
                 src={GH_OFFICIAL_INFO.media.emblem}
-                alt="GH Official Crest"
+                alt="TriageIQ Official Crest"
                 className="w-10 h-10 rounded-full object-cover border-2 border-accent bg-surface shadow-xs"
               />
               <div>
                 <h3 className="font-bold text-text text-sm">{GH_OFFICIAL_INFO.name}</h3>
-                <p className="text-xs text-accent font-medium">GH Dundigal • Official Hospital Profile</p>
+                <p className="text-xs text-accent font-medium">Government Hospital • Official Hospital Profile</p>
               </div>
             </div>
             <a
-              href={GH_OFFICIAL_INFO.officialWebsite}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/contact"
               className="min-h-[44px] px-3 py-2 rounded-lg text-xs font-semibold bg-surface-muted text-primary hover:bg-background border border-border flex items-center gap-1.5 transition-colors"
             >
-              <span>governmenthospital.example</span>
-              <ExternalLink className="w-3.5 h-3.5" />
+              Contact form
             </a>
-          </div>
-
-          {/* Campus Photo & Emergency Photo Preview */}
-          <div className="grid grid-cols-2 gap-2">
-            <div className="relative rounded-lg overflow-hidden h-24 bg-slate-900 border border-border">
-              <HospitalImage
-                id="campus"
-                className="w-full h-24"
-                imgClassName="w-full h-full object-cover"
-              />
-              <span className="absolute bottom-1 left-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-950/80 text-white backdrop-blur-xs">
-                Main Campus Building
-              </span>
-            </div>
-            <div className="relative rounded-lg overflow-hidden h-24 bg-slate-900 border border-border">
-              <HospitalImage
-                id="emergency-entrance"
-                className="w-full h-24"
-                imgClassName="w-full h-full object-cover"
-              />
-              <span className="absolute bottom-1 left-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-950/80 text-rose-200 backdrop-blur-xs">
-                24/7 Emergency &amp; Trauma
-              </span>
-            </div>
           </div>
 
           <div className="space-y-2 text-xs">
             <div className="flex items-start justify-between py-1.5 border-b border-border gap-2">
               <span className="text-text-muted shrink-0 flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-accent" />
-                <span>Campus Address:</span>
+                <Stethoscope className="w-3.5 h-3.5 text-accent" />
+                <span>Clinical Departments:</span>
               </span>
-              <span className="font-semibold text-text text-right">{GH_OFFICIAL_INFO.address.full}</span>
+              <span className="font-semibold text-text text-right">{GH_OFFICIAL_INFO.departments.join(', ')}</span>
             </div>
             <div className="flex items-center justify-between py-1.5 border-b border-border">
               <span className="text-text-muted flex items-center gap-1">
                 <PhoneCall className="w-3.5 h-3.5 text-accent" />
-                <span>Reception / Helpline:</span>
+                <span>National Ambulance:</span>
               </span>
-              <span className="font-bold text-text font-mono">{GH_OFFICIAL_INFO.contacts.reception}</span>
+              <span className="font-bold text-text font-mono">{GH_OFFICIAL_INFO.settings.emergencyNumbers[0]}</span>
             </div>
             <div className="flex items-center justify-between py-1.5 border-b border-border">
               <span className="text-text-muted flex items-center gap-1">
-                <Mail className="w-3.5 h-3.5 text-accent" />
-                <span>Email Inquiry:</span>
+                <PhoneCall className="w-3.5 h-3.5 text-accent" />
+                <span>National Emergency:</span>
               </span>
-              <span className="font-semibold text-text">{GH_OFFICIAL_INFO.contacts.email}</span>
-            </div>
-            <div className="flex items-center justify-between py-1.5 border-b border-border">
-              <span className="text-text-muted flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-accent" />
-                <span>OPD Working Hours:</span>
-              </span>
-              <span className="font-semibold text-text">{GH_OFFICIAL_INFO.workingHours.opd}</span>
+              <span className="font-bold text-text font-mono">{GH_OFFICIAL_INFO.settings.emergencyNumbers[1]}</span>
             </div>
             <div className="flex items-center justify-between py-1.5 border-b border-border">
               <span className="text-text-muted">Emergency &amp; Ambulance:</span>
               <span className="font-bold text-rose-800 dark:text-rose-200 bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 rounded border border-rose-200 dark:border-rose-800">
                 24/7 Available (365 Days)
-              </span>
-            </div>
-            <div className="flex items-center justify-between py-1.5">
-              <span className="text-text-muted">Accreditations &amp; Affiliation:</span>
-              <span className="font-medium text-text text-right">
-                NMC &amp; INC Approved • NABH • KNRUHS Warangal
               </span>
             </div>
           </div>

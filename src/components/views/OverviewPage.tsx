@@ -18,9 +18,7 @@ import {
   Eye,
   RefreshCw,
   Sparkles,
-  MapPin,
-  Mail,
-  ExternalLink,
+  Stethoscope,
   Building2
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -159,7 +157,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onNavigateTab }) => 
                   />
                 </div>
                 <div className="text-white">
-                  <p className="text-xs font-bold leading-tight">Dundigal Medical Campus</p>
+                  <p className="text-xs font-bold leading-tight">Main Medical Campus</p>
                   <p className="text-[10px] text-teal-300">Level-1 Trauma & Super-Specialty Hub</p>
                 </div>
               </div>
@@ -180,32 +178,32 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onNavigateTab }) => 
                     Government Hospital
                   </h1>
                   <p className="text-[11px] text-primary font-semibold flex flex-wrap items-center gap-1">
-                    <span>GH Dundigal</span>
+                    <span>Government Hospital</span>
                     <span>•</span>
-                    <span className="text-text-muted font-normal">NMC Approved • NABH Accredited • KNRUHS Affiliated</span>
+                    <span className="text-text-muted font-normal">Multi-Specialty Clinical Operations</span>
                   </p>
                 </div>
               </div>
 
-              {/* Verified Campus Address */}
+              {/* Clinical Departments */}
               <div className="mt-2.5 p-2.5 rounded-xl bg-surface-muted border border-border text-xs text-text space-y-1">
                 <div className="flex items-start gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" />
+                  <Stethoscope className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-semibold text-text">Campus Address: </span>
-                    <span className="text-text-muted font-medium">{GH_OFFICIAL_INFO.address.full}</span>
+                    <span className="font-semibold text-text">Clinical Departments: </span>
+                    <span className="text-text-muted font-medium">{GH_OFFICIAL_INFO.departments.join(', ')}</span>
                   </div>
                 </div>
               </div>
 
-              {/* Working Hours Badges */}
+              {/* Service Hours Badges */}
               <div className="grid grid-cols-2 gap-2 mt-2.5">
                 <div className="p-2.5 rounded-lg bg-surface-muted border border-border text-[11px]">
                   <span className="text-text font-bold flex items-center gap-1">
                     <Clock className="w-3 h-3 text-accent" />
-                    <span>OPD Working Hours</span>
+                    <span>Outpatient Clinics</span>
                   </span>
-                  <span className="text-text-muted font-medium mt-0.5 block">{GH_OFFICIAL_INFO.workingHours.opd}</span>
+                  <span className="text-text-muted font-medium mt-0.5 block">Mon – Sat (day sessions)</span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-surface-muted border border-border text-[11px]">
                   <span className="text-text font-bold flex items-center gap-1">
@@ -218,58 +216,53 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onNavigateTab }) => 
             </div>
           </div>
 
-          {/* Direct Hotlines, Official Website & Inquiries */}
+          {/* National Emergency Numbers */}
           <div className="lg:col-span-3 p-4 lg:p-5 bg-surface-muted flex flex-col justify-between space-y-3">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted block mb-2">
-                Direct Emergency &amp; Inquiries
+                National Emergency Numbers
               </span>
 
-              {/* Reception Phone */}
               <div className="space-y-2">
                 <a 
-                  href={`tel:${GH_OFFICIAL_INFO.contacts.reception}`}
+                  href="tel:108"
                   className="min-h-[44px] flex items-center gap-2.5 p-2 rounded-lg bg-surface border border-border hover:border-primary transition-colors shadow-2xs group"
                 >
                   <div className="w-7 h-7 rounded-lg bg-surface-muted text-accent flex items-center justify-center shrink-0 group-hover:bg-accent group-hover:text-white transition-colors">
                     <PhoneCall className="w-3.5 h-3.5" />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[10px] text-text-muted font-medium block">Hospital &amp; Emergency Reception</span>
+                    <span className="text-[10px] text-text-muted font-medium block">National Ambulance</span>
                     <span className="text-xs font-bold text-text font-mono tracking-tight block">
-                      {GH_OFFICIAL_INFO.contacts.reception}
+                      {GH_OFFICIAL_INFO.settings.emergencyNumbers[0]}
                     </span>
                   </div>
                 </a>
 
-                {/* Email Inquiry */}
                 <a 
-                  href={`mailto:${GH_OFFICIAL_INFO.contacts.email}`}
+                  href="tel:112"
                   className="min-h-[44px] flex items-center gap-2.5 p-2 rounded-lg bg-surface border border-border hover:border-primary transition-colors shadow-2xs group"
                 >
                   <div className="w-7 h-7 rounded-lg bg-surface-muted text-primary flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-primary-contrast transition-colors">
-                    <Mail className="w-3.5 h-3.5" />
+                    <PhoneCall className="w-3.5 h-3.5" />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[10px] text-text-muted font-medium block">Official Email Inquiry</span>
-                    <span className="text-xs font-semibold text-text truncate block">
-                      {GH_OFFICIAL_INFO.contacts.email}
+                    <span className="text-[10px] text-text-muted font-medium block">National Emergency Services</span>
+                    <span className="text-xs font-semibold text-text font-mono block">
+                      {GH_OFFICIAL_INFO.settings.emergencyNumbers[1]}
                     </span>
                   </div>
                 </a>
               </div>
             </div>
 
-            {/* Official Website Button */}
+            {/* Contact Form Link */}
             <div className="pt-2 border-t border-border">
               <a 
-                href={GH_OFFICIAL_INFO.officialWebsite}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/contact"
                 className="min-h-[44px] w-full py-2 px-3 bg-primary hover:opacity-95 text-primary-contrast rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-opacity"
               >
-                <span>Visit Official Website (governmenthospital.example)</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Use the contact form</span>
               </a>
             </div>
           </div>

@@ -1,4 +1,4 @@
-"""
+﻿"""
 test_emergency.py
 
 Tests for the emergency coordination endpoints.
@@ -30,7 +30,7 @@ VALID_CASE_PAYLOAD = {
     "patient_name": "Test Person",
     "age": 45,
     "sex": "male",
-    "phone": "+91 90000 11111",
+    "phone": "9000000001",
     "reporter_type": "bystander",
     "symptoms": ["Chest pain", "Difficulty breathing"],
     "conscious": True,
@@ -39,7 +39,7 @@ VALID_CASE_PAYLOAD = {
     "lat": 17.5939,
     "lng": 78.3990,
     "accuracy_m": 20,
-    "address_text": "Near MLRIT Gate",
+    "address_text": "Near hospital main gate",
 }
 
 

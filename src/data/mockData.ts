@@ -1,4 +1,4 @@
-import { 
+﻿import { 
   Bed, 
   ForecastPoint, 
   HospitalAlert, 
@@ -12,7 +12,7 @@ import {
 } from '../types';
 
 export const HOSPITAL_METRICS_BASELINE = {
-  name: 'Government Hospital Institute of Medical Sciences & Hospital',
+  name: 'Government Hospital',
   campus: 'Main Medical Campus — Tower A & B',
   level: 'Level 1 Trauma & Tertiary Referral Center',
   totalLicensedBeds: 420,
@@ -34,7 +34,7 @@ export const INITIAL_PARTNER_HOSPITALS: PartnerHospital[] = [
     id: 'ph-1',
     name: 'Demo Partner Hospital A',
     shortCode: 'DPH-A',
-    location: 'Kompally Hub, North Sector',
+    location: 'North Sector Hub',
     distanceKm: 6.2,
     estimatedTravelMins: 16,
     dataFreshnessMins: 3,
@@ -45,13 +45,13 @@ export const INITIAL_PARTNER_HOSPITALS: PartnerHospital[] = [
     specialties: ['Cardiology', 'Cath Lab', 'Emergency Trauma', 'Neurology'],
     capabilities: ['Ventilator', 'Telemetry Monitor', 'Dialysis Machine', 'BiPAP / CPAP'],
     acceptingTransfers: true,
-    contactEmergency: '+91 (040) 555-0192',
+    contactEmergency: '108',
   },
   {
     id: 'ph-2',
     name: 'Sunshine Care Centre',
     shortCode: 'SUN-SEC',
-    location: 'Secunderabad Metro Corridor',
+    location: 'East Metro Corridor',
     distanceKm: 9.8,
     estimatedTravelMins: 24,
     dataFreshnessMins: 7,
@@ -62,13 +62,13 @@ export const INITIAL_PARTNER_HOSPITALS: PartnerHospital[] = [
     specialties: ['General Surgery', 'Orthopedics', 'Internal Medicine', 'Rehabilitation'],
     capabilities: ['Ventilator', 'Infusion Pumps', 'Telemetry Monitor'],
     acceptingTransfers: true,
-    contactEmergency: '+91 (040) 555-0248',
+    contactEmergency: '108',
   },
   {
     id: 'ph-3',
     name: 'St. Jude Medical Institute',
     shortCode: 'SJM-BAN',
-    location: 'Banjara Hills Medical Enclave',
+    location: 'Central Medical Enclave',
     distanceKm: 14.5,
     estimatedTravelMins: 35,
     dataFreshnessMins: 12,
@@ -79,13 +79,13 @@ export const INITIAL_PARTNER_HOSPITALS: PartnerHospital[] = [
     specialties: ['Pediatric ICU', 'Oncology', 'Organ Transplant', 'Cardiac Surgery'],
     capabilities: ['Ventilator', 'Dialysis Machine', 'Negative Pressure', 'Defibrillator', 'BiPAP / CPAP'],
     acceptingTransfers: false, // Critical capacity diversion
-    contactEmergency: '+91 (040) 555-0377',
+    contactEmergency: '108',
   },
   {
     id: 'ph-4',
     name: 'Lotus Regional Trauma & Critical Care',
     shortCode: 'LOT-GAC',
-    location: 'Gachibowli Outer Ring Corridor',
+    location: 'Outer Ring Corridor',
     distanceKm: 18.2,
     estimatedTravelMins: 42,
     dataFreshnessMins: 4,
@@ -96,13 +96,13 @@ export const INITIAL_PARTNER_HOSPITALS: PartnerHospital[] = [
     specialties: ['Trauma Resuscitation', 'Neurosurgery', 'Burn Critical Care', 'Toxicology'],
     capabilities: ['Ventilator', 'Negative Pressure', 'Telemetry Monitor', 'Dialysis Machine'],
     acceptingTransfers: true,
-    contactEmergency: '+91 (040) 555-0481',
+    contactEmergency: '108',
   },
   {
     id: 'ph-5',
     name: 'Demo Partner Hospital E',
     shortCode: 'DPH-E',
-    location: 'Begumpet Central Junction',
+    location: 'Central Junction',
     distanceKm: 11.0,
     estimatedTravelMins: 27,
     dataFreshnessMins: 38, // Noticeably stale feed for alert demo
@@ -113,7 +113,7 @@ export const INITIAL_PARTNER_HOSPITALS: PartnerHospital[] = [
     specialties: ['Pulmonology', 'Infectious Disease', 'Gastroenterology', 'Vascular'],
     capabilities: ['Ventilator', 'Negative Pressure', 'BiPAP / CPAP', 'Oxygen Concentrator'],
     acceptingTransfers: true,
-    contactEmergency: '+91 (040) 555-0599',
+    contactEmergency: '108',
   },
 ];
 

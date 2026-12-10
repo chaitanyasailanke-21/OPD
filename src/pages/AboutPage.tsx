@@ -7,7 +7,7 @@ export function AboutPage() {
     <main id="main-content" className="max-w-4xl mx-auto px-4 py-10 space-y-14">
       <section>
         <h1 className="text-[28px] font-semibold text-[#12263F] mb-2">About Government Hospital</h1>
-        <p className="text-[#5B6B7F] text-lg leading-relaxed max-w-2xl">Government Hospital, Dundigal — providing timely, compassionate care with smart clinical tools that support our staff.</p>
+        <p className="text-[#5B6B7F] text-lg leading-relaxed max-w-2xl">Government Hospital — providing timely, compassionate care with smart clinical tools that support our staff.</p>
       </section>
       <section>
         <h2 className="text-[20px] font-semibold text-[#12263F] mb-3">Our Mission</h2>
@@ -39,7 +39,7 @@ export function AboutPage() {
       <section>
         <h2 className="text-[20px] font-semibold text-[#12263F] mb-4">Our Journey</h2>
         <ol className="space-y-4 max-w-2xl border-l-2 border-[#CBD5E1] pl-6">
-          {[{year:'2020',title:'Hospital founded',desc:'Government Hospital established in Dundigal, Telangana. (DEMO DATE)'},{year:'2023',title:'Smart Triage pilot launched',desc:'500 patients assessed in the first month of the pilot programme. (DEMO DATE)'},{year:'2025',title:'Full system live',desc:'All departments connected to the TriageIQ platform. (DEMO DATE)'}].map(({year,title,desc})=>(
+          {[{year:'2020',title:'Hospital founded',desc:'Government Hospital established as a public teaching hospital. (DEMO DATE)'},{year:'2023',title:'Smart Triage pilot launched',desc:'500 patients assessed in the first month of the pilot programme. (DEMO DATE)'},{year:'2025',title:'Full system live',desc:'All departments connected to the TriageIQ platform. (DEMO DATE)'}].map(({year,title,desc})=>(
             <li key={year} className="relative"><span className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-[#0B5FA5] border-2 border-white" aria-hidden="true" /><p className="text-xs font-semibold text-[#0B5FA5] uppercase tracking-wide">{year}</p><p className="font-semibold text-[#12263F]">{title}</p><p className="text-sm text-[#5B6B7F]">{desc}</p></li>
           ))}
         </ol>
