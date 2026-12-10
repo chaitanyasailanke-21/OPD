@@ -87,6 +87,19 @@ export const StaffLoginPage: React.FC = () => {
     if (!password.trim()) { setError('Please enter a password.'); return; }
 
     const role = guessRole(username);
+
+    // V1 access control: nurse and admin have env-configured passwords in production
+    const nursePass = import.meta.env.VITE_NURSE_PASSWORD as string | undefined;
+    const adminPass = import.meta.env.VITE_ADMIN_PASSWORD as string | undefined;
+    if (role === 'Nurse' && nursePass && password !== nursePass) {
+      setError('Incorrect password.');
+      return;
+    }
+    if (role === 'Admin' && adminPass && password !== adminPass) {
+      setError('Incorrect password.');
+      return;
+    }
+
     switchRole(role);
     navigate(getDefaultRouteForRole(role));
   }

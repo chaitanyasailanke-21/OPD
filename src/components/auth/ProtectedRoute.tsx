@@ -1,11 +1,9 @@
-import React from 'react';
+﻿import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { ROLE_DEMO_PROFILES, useAuth } from '../../context/AuthContext';
-import {
-  canAccessTab,
-  getDefaultRouteForRole,
-  getTabForPath,
-} from '../../config/roles';
+import { useAuth } from '../../context/AuthContext';
+
+// Roles permitted to access /staff routes (V1 access control)
+const STAFF_ALLOWED_ROLES = ['Nurse', 'Admin', 'Emergency Desk', 'Bed Manager', 'Lab Technician', 'Doctor'] as const;
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -14,14 +12,15 @@ interface ProtectedRouteProps {
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   const { user } = useAuth();
   const location = useLocation();
-  const activeUser = user ?? ROLE_DEMO_PROFILES.Nurse;
 
-  const targetTab = getTabForPath(location.pathname);
-  if (!canAccessTab(activeUser.role, targetTab)) {
-    const fallbackRoute = getDefaultRouteForRole(activeUser.role);
-    if (location.pathname !== fallbackRoute) {
-      return <Navigate to={fallbackRoute} replace />;
-    }
+  // Not logged in at all — go to login
+  if (!user) {
+    return <Navigate to="/staff/login" state={{ from: location }} replace />;
+  }
+
+  // Attempting to access /staff routes with a non-staff role
+  if (location.pathname.startsWith('/staff') && !(STAFF_ALLOWED_ROLES as readonly string[]).includes(user.role)) {
+    return <Navigate to="/403" replace />;
   }
 
   return <>{children}</>;

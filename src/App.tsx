@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
@@ -61,7 +61,6 @@ import { ProtectedRoute } from './components/auth/ProtectedRoute';
 // Layouts
 import { PublicLayout }    from './layouts/PublicLayout';
 import { StaffLayout }     from './layouts/StaffLayout';
-import { PortalLayout }    from './layouts/PortalLayout';
 
 // Public pages
 import { LandingPage } from './pages/LandingPage';
@@ -78,6 +77,7 @@ import { DepartmentsPage } from './pages/DepartmentsPage';
 import { DepartmentDetailPage } from './pages/DepartmentDetailPage';
 import { DoctorsPage } from './pages/DoctorsPage';
 import { ContactPage } from './pages/ContactPage';
+import { ArrivalTrackPage } from './pages/ArrivalTrackPage';
 import { FAQsPage } from './pages/FAQsPage';
 import { SitemapPage } from './pages/SitemapPage';
 
@@ -100,9 +100,6 @@ import { MedSafetyPage } from './modules/medsafety/MedSafetyPage';
 import { MedicinesPage } from './modules/adherence/MedicinesPage';
 
 // Role portals (Patient, Caregiver, Health Worker)
-import { PatientPortalPage }      from './pages/portals/PatientPortalPage';
-import { CaregiverPortalPage }    from './pages/portals/CaregiverPortalPage';
-import { HealthWorkerPortalPage } from './pages/portals/HealthWorkerPortalPage';
 
 // Staff views
 import { OverviewPage }         from './components/views/OverviewPage';
@@ -140,6 +137,7 @@ export default function App() {
                     <Route element={<PublicLayout />}>
                       <Route index                      element={<LandingPage />} />
                       <Route path="track/:code"         element={<TrackPage />} />
+                      <Route path="arrive/:token"        element={<ArrivalTrackPage />} />
                       <Route path="terms"               element={<TermsPage />} />
                       <Route path="privacy"             element={<PrivacyPage />} />
                       <Route path="disclaimer"          element={<DisclaimerPage />} />
@@ -166,19 +164,7 @@ export default function App() {
                     <Route path="offline"     element={<OfflinePage />} />
                     <Route path="maintenance" element={<MaintenancePage />} />
 
-                    {/* ── Scoped Role Portals (Patient, Caregiver, ASHA/ANM) ── */}
-                    <Route
-                      path="portal"
-                      element={
-                        <ProtectedRoute>
-                          <PortalLayout />
-                        </ProtectedRoute>
-                      }
-                    >
-                      <Route path="patient"       element={<PatientPortalPage />} />
-                      <Route path="caregiver"     element={<CaregiverPortalPage />} />
-                      <Route path="health-worker" element={<HealthWorkerPortalPage />} />
-                    </Route>
+                    {/* V1: Patient/Caregiver/HealthWorker portals removed — staff-only product */}
 
                     {/* ── Staff portal (ProtectedRoute + StaffLayout) ─── */}
                     <Route

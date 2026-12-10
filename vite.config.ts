@@ -1,19 +1,18 @@
-import tailwindcss from '@tailwindcss/vite';
+﻿import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
-import {previewAuthPlugin} from './src/server/previewAuthPlugin';
-import {triageGeminiPlugin} from './src/server/triageGeminiPlugin';
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss(), previewAuthPlugin(), triageGeminiPlugin()],
+    plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
     },
     server: {
+    headers: { 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' },
       host: '0.0.0.0',
       port: 3000,
       allowedHosts: true as const,

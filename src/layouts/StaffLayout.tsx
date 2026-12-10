@@ -1,4 +1,4 @@
-/**
+﻿/**
  * StaffLayout — full staff portal layout.
  *
  * Contains:
@@ -11,6 +11,7 @@
  * - HelpDrawer (FAQ)
  */
 
+import { OfflineIndicator } from '../components/common/OfflineIndicator';
 import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom';
 import {

@@ -39,7 +39,7 @@ _Requirements: 1.1–1.4, 2.1–2.6, 3.1–3.7, 4.1–4.2, 5.1–5.6_
   - `package.json` name → `government-hospital-triageiq`
   - Update every `document.title = …` setter to use the TriageIQ name
   - _Requirements: 1.1, 1.2, 1.3_
-- [ ] **V0.3 Remove contact details from config and data**
+- [x] **V0.3 Remove contact details from config and data**
   - `src/config/hospital.ts`: delete `campus`, `location`, `website`, the location quick fact,
     and `imagePath`/`fallbackGradient` service-photo fields (rebuild services grid as flat
     icon + text, no photos); keep name, departments, settings, `BRAND`
@@ -49,7 +49,7 @@ _Requirements: 1.1–1.4, 2.1–2.6, 3.1–3.7, 4.1–4.2, 5.1–5.6_
   - Run `npm run lint` after the config edits — every missed consumer of a deleted field must
     fail tsc and be fixed in the same pass
   - _Requirements: 2.2, 2.3_
-- [ ] **V0.4 Rewrite ContactPage as a form-only, Firestore-backed message page**
+- [x] **V0.4 Rewrite ContactPage as a form-only, Firestore-backed message page**
   - `src/pages/ContactPage.tsx`: form with name (1–120 chars), topic (fixed enum: General
     enquiry / Grievance / Feedback / Technical issue), message (10–2000 chars), consent
     checkbox; delete address, phone, email, hours, and the OpenStreetMap iframe
@@ -63,7 +63,7 @@ _Requirements: 1.1–1.4, 2.1–2.6, 3.1–3.7, 4.1–4.2, 5.1–5.6_
     (hasOnly field set, size limits, `consentGiven == true`, read/update/delete denied); add
     emulator tests to `firestore.rules.test.ts`
   - _Requirements: 3.1–3.5_
-- [ ] **V0.5 Public pages: footer, departments, doctors, legal**
+- [x] **V0.5 Public pages: footer, departments, doctors, legal**
   - Footers (`ClinicalFooter.tsx` + portal footers): legal links only plus the line
     "Emergency: 108 or 112" (from `BRAND.emergencyNumbers`)
   - `DepartmentsPage.tsx` / `DepartmentDetailPage.tsx` / `DoctorsPage.tsx`: DEMO-labelled
@@ -75,11 +75,11 @@ _Requirements: 1.1–1.4, 2.1–2.6, 3.1–3.7, 4.1–4.2, 5.1–5.6_
   - `EmergencyPage.tsx` / `AppointmentsPage.tsx`: remove hospital map renders and pins;
     keep internal coordinates for distance sorting (V0.6)
   - _Requirements: 3.6, 3.7, 4.1, 4.2, 2.4, 2.5_
-- [ ] **V0.6 (covered in V0.5 execution) Distance sorting without display**
+- [x] **V0.6 (covered in V0.5 execution) Distance sorting without display**
   - Doctor/appointment distance sorting continues to use internal lat/lng from existing data;
     verify no rendered string shows a hospital address or place name
   - _Requirements: 2.5_
-- [ ] **V0.7 Create the design system and tokens**
+- [x] **V0.7 Create the design system and tokens**
   - `docs/DESIGN_SYSTEM.md`: one blue `#0B5FA5` for actions/focus; neutral greys; triage
     colours L1 `#D32F2F`, L2 `#F57C00`, L3 `#FBC02D`, L4 `#388E3C`, L5 `#1976D2` (triage
     badges only); bed colours free `#2E7D32`, occupied `#C62828`, held `#8A94A0` each with a
@@ -93,7 +93,7 @@ _Requirements: 1.1–1.4, 2.1–2.6, 3.1–3.7, 4.1–4.2, 5.1–5.6_
     groups touch them
   - `index.html`: drop Plus Jakarta Sans from the fonts link (keep Inter + Noto Sans Telugu)
   - _Requirements: 5.1–5.6_
-- [ ] **V0.8 Verify clean and ship the group**
+- [x] **V0.8 Verify clean and ship the group**
   - `public/manifest.webmanifest` (if not created during V0.2/V0.7): minimal manifest —
     name "Government Hospital TriageIQ", short_name "TriageIQ", standalone, theme
     `#0B5FA5`, icons from existing public assets; link it in `index.html`
@@ -107,12 +107,12 @@ _Requirements: 1.1–1.4, 2.1–2.6, 3.1–3.7, 4.1–4.2, 5.1–5.6_
 
 ### V0 acceptance checklist
 
-- [ ] V0-C1 — Repo search for the listed names, addresses, phone numbers and emails returns
+- [x] V0-C1 — Repo search for the listed names, addresses, phone numbers and emails returns
   zero matches
-- [ ] V0-C2 — Contact page has a form only, no address, phone, email or map
-- [ ] V0-C3 — Page titles, meta tags and the PWA manifest say "Government Hospital TriageIQ"
-- [ ] V0-C4 — Only 108 and 112 appear as phone numbers anywhere
-- [ ] V0-C5 — `docs/DESIGN_SYSTEM.md` exists and follows Section 2
+- [x] V0-C2 — Contact page has a form only, no address, phone, email or map
+- [x] V0-C3 — Page titles, meta tags and the PWA manifest say "Government Hospital TriageIQ"
+- [x] V0-C4 — Only 108 and 112 appear as phone numbers anywhere
+- [x] V0-C5 — `docs/DESIGN_SYSTEM.md` exists and follows Section 2
 
 ---
 
