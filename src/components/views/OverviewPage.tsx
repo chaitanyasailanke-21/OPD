@@ -126,10 +126,10 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onNavigateTab }) => 
         </div>
       )}
 
-      {/* Official Government Hospital Campus Header Card */}
+      {/* Hospital Overview Card */}
       <div className="bg-surface border border-border rounded-2xl shadow-xs overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* Campus Photographic Preview */}
+          {/* Hospital */}
           <div className="lg:col-span-4 relative min-h-[180px] lg:min-h-full overflow-hidden bg-slate-900 group">
             <HospitalImage
               id="campus"
@@ -141,7 +141,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onNavigateTab }) => 
               <div className="flex items-center justify-between">
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/90 text-slate-950 backdrop-blur-xs flex items-center gap-1 shadow-xs">
                   <Building2 className="w-3 h-3" />
-                  <span>Main Teaching Campus</span>
+                  <span>Government Hospital</span>
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600/90 text-white backdrop-blur-xs flex items-center gap-1 shadow-xs animate-pulse">
                   <span className="w-1.5 h-1.5 rounded-full bg-white" />
@@ -157,8 +157,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onNavigateTab }) => 
                   />
                 </div>
                 <div className="text-white">
-                  <p className="text-xs font-bold leading-tight">Main Medical Campus</p>
-                  <p className="text-[10px] text-teal-300">Level-1 Trauma & Super-Specialty Hub</p>
+                  <p className="text-xs font-bold leading-tight">Government Hospital</p>
+                  <p className="text-[10px] text-teal-300">Emergency & Multi-Specialty Care</p>
                 </div>
               </div>
             </div>
@@ -550,7 +550,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onNavigateTab }) => 
           </div>
 
           <div className="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs text-text-muted">
-            <span>Overall Campus Saturation</span>
+            <span>Overall Bed Saturation</span>
             <span className="font-bold text-text">{occupancyPct}% full</span>
           </div>
         </div>

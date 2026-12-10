@@ -150,7 +150,7 @@ export const Intro: React.FC<IntroProps> = ({ onComplete }) => {
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setVisible(true));
-    timerRef.current = setTimeout(dismiss, 2800);
+    timerRef.current = setTimeout(dismiss, 2000);
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') dismiss();
     };
@@ -246,21 +246,7 @@ export const Intro: React.FC<IntroProps> = ({ onComplete }) => {
       </div>
 
       {/* Skip hint */}
-      <p
-        className={[
-          'absolute bottom-8 text-[11px] tracking-widest uppercase',
-          'transition-opacity motion-reduce:transition-none duration-700',
-          visible && !leaving ? 'opacity-100' : 'opacity-0',
-        ].join(' ')}
-        style={{
-          color: 'rgba(74,222,128,0.40)',
-          fontFamily: "'Inter', sans-serif",
-          transitionDelay: '1000ms',
-        }}
-        aria-hidden="true"
-      >
-        Click or press Esc to skip
-      </p>
+      
     </div>
   );
 };

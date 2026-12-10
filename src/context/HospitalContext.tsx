@@ -650,7 +650,7 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       arrivalTime: newPatient.arrivalTime,
       stage: 'Waiting Call',
       estimatedWaitMins: finalPriority === 1 ? 0 : finalPriority === 2 ? 10 : 25,
-      assignedDoctorOrStation: `${data.department} Triage Zone`,
+      assignedDoctorOrStation: `${data.department}`,
       status: finalPriority <= 2 ? 'Fast-Track' : 'Active',
     };
     setQueues(prev => [newQueueItem, ...prev]);

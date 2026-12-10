@@ -1,10 +1,13 @@
 ﻿/**
- * AuthContext.tsx — W1 real Firebase Auth.
- * - Firebase signInWithEmailAndPassword only (no Google, no demo).
- * - Custom claim { role: "nurse" | "admin" } read from ID token.
+ * AuthContext.tsx — local credential auth (no Firebase Auth).
+ *
+ * Credentials come from Vite env variables set in .env.local:
+ *   VITE_NURSE_ID=nurse001        VITE_NURSE_PASSWORD=nurse123
+ *   VITE_ADMIN_ID=admin001        VITE_ADMIN_PASSWORD=admin123
+ *
+ * - 5 failed attempts lock the form for 15 minutes.
  * - Idle sign-out after 10 minutes of inactivity.
- * - 5 failed login attempts lock the form for 15 minutes (tracked in this module).
- * - Signed-out users reaching a /staff URL are redirected to /staff/login by ProtectedRoute.
+ * - Session stored in sessionStorage (cleared on tab close).
  */
 import React, {
   createContext,
@@ -15,20 +18,14 @@ import React, {
   useState,
   type ReactNode,
 } from 'react';
-import {
-  signInWithEmailAndPassword,
-  signOut as firebaseSignOut,
-  onAuthStateChanged,
-  type User as FirebaseUser,
-} from 'firebase/auth';
-import { auth } from '../firebase';
 import type { UserRole, AuthUser } from '../types';
 
 export type LogoutReason = 'manual' | 'idle';
 
-const IDLE_TIMEOUT_MS    = 10 * 60 * 1000; // 10 min
-const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 min
-const MAX_ATTEMPTS        = 5;
+const IDLE_MS          = 10 * 60 * 1000;   // 10 min
+const LOCKOUT_MS       = 15 * 60 * 1000;   // 15 min
+const MAX_ATTEMPTS     = 5;
+const SESSION_KEY      = 'gh-session';
 
 interface AuthContextType {
   user: AuthUser | null;
@@ -36,160 +33,128 @@ interface AuthContextType {
   isLoading: boolean;
   signedOutMessage: string | null;
   idleWarningSeconds: number | null;
-  login: (email: string, password: string) => Promise<void>;
-  logout: (reason?: LogoutReason) => Promise<void>;
-  staySignedIn: () => void;
-  clearSignedOutMessage: () => void;
-  // Lockout state (read by login page)
   lockoutUntil: number | null;
   failedAttempts: number;
+  login: (staffId: string, password: string) => void;
+  logout: (reason?: LogoutReason) => void;
+  staySignedIn: () => void;
+  clearSignedOutMessage: () => void;
   recordFailedAttempt: () => void;
   clearLockout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-/** Extract role from Firebase custom claims. Returns null if claim absent. */
-async function getRoleFromToken(fbUser: FirebaseUser): Promise<UserRole | null> {
-  const token = await fbUser.getIdTokenResult(/* forceRefresh */ false);
-  const claim = token.claims['role'] as string | undefined;
-  if (claim === 'nurse') return 'Nurse';
-  if (claim === 'admin') return 'Admin';
-  return null;
+function restoreSession(): AuthUser | null {
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    return raw ? (JSON.parse(raw) as AuthUser) : null;
+  } catch { return null; }
 }
 
-function fbUserToAuthUser(fbUser: FirebaseUser, role: UserRole): AuthUser {
-  return {
-    id: fbUser.uid,
-    name: fbUser.displayName ?? fbUser.email ?? fbUser.uid,
-    email: fbUser.email ?? '',
-    role,
-    active: true,
-    authSource: 'firebase',
-  };
+function saveSession(u: AuthUser | null) {
+  try {
+    if (u) sessionStorage.setItem(SESSION_KEY, JSON.stringify(u));
+    else    sessionStorage.removeItem(SESSION_KEY);
+  } catch { /* ignore */ }
 }
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [user,              setUser]              = useState<AuthUser | null>(null);
-  const [isLoading,         setIsLoading]         = useState(true);
-  const [signedOutMessage,  setSignedOutMessage]  = useState<string | null>(null);
-  const [idleWarningSeconds,setIdleWarningSeconds]= useState<number | null>(null);
-  const [lockoutUntil,      setLockoutUntil]      = useState<number | null>(null);
-  const [failedAttempts,    setFailedAttempts]    = useState(0);
+  const [user,               setUser]               = useState<AuthUser | null>(restoreSession);
+  const [signedOutMessage,   setSignedOutMessage]   = useState<string | null>(null);
+  const [idleWarningSeconds, setIdleWarningSeconds] = useState<number | null>(null);
+  const [lockoutUntil,       setLockoutUntil]       = useState<number | null>(null);
+  const [failedAttempts,     setFailedAttempts]     = useState(0);
 
-  const idleTimerRef    = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const warningTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const idleRef    = useRef<ReturnType<typeof setTimeout>  | null>(null);
+  const warnRef    = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // ── Idle timer ────────────────────────────────────────────────────────────
   const clearIdle = useCallback(() => {
-    if (idleTimerRef.current)    clearTimeout(idleTimerRef.current);
-    if (warningTimerRef.current) clearInterval(warningTimerRef.current);
+    if (idleRef.current)  clearTimeout(idleRef.current);
+    if (warnRef.current)  clearInterval(warnRef.current);
     setIdleWarningSeconds(null);
   }, []);
 
   const resetIdle = useCallback(() => {
     clearIdle();
-    if (!auth.currentUser) return;
-    // Warn 60s before timeout
-    idleTimerRef.current = setTimeout(async () => {
-      let remaining = 60;
-      setIdleWarningSeconds(remaining);
-      warningTimerRef.current = setInterval(() => {
-        remaining -= 1;
-        setIdleWarningSeconds(remaining);
-        if (remaining <= 0) {
+    if (!sessionStorage.getItem(SESSION_KEY)) return;
+    idleRef.current = setTimeout(() => {
+      let secs = 60;
+      setIdleWarningSeconds(secs);
+      warnRef.current = setInterval(() => {
+        secs -= 1;
+        setIdleWarningSeconds(secs);
+        if (secs <= 0) {
           clearIdle();
-          firebaseSignOut(auth).catch(() => {});
           setUser(null);
-          setSignedOutMessage('Signed out due to 10 minutes of inactivity.');
+          saveSession(null);
+          setSignedOutMessage('Signed out after 10 minutes of inactivity.');
         }
       }, 1000);
-    }, IDLE_TIMEOUT_MS - 60_000);
+    }, IDLE_MS - 60_000);
   }, [clearIdle]);
 
-  const staySignedIn = useCallback(() => {
-    setIdleWarningSeconds(null);
-    resetIdle();
-  }, [resetIdle]);
+  const staySignedIn = useCallback(() => { setIdleWarningSeconds(null); resetIdle(); }, [resetIdle]);
 
-  // ── Firebase auth state listener ──────────────────────────────────────────
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (fbUser) => {
-      if (!fbUser) {
-        setUser(null);
-        setIsLoading(false);
-        clearIdle();
-        return;
-      }
-      const role = await getRoleFromToken(fbUser);
-      if (!role) {
-        // No valid custom claim — sign them out immediately
-        await firebaseSignOut(auth);
-        setUser(null);
-        setSignedOutMessage('Your account does not have a valid staff role. Contact your administrator.');
-        setIsLoading(false);
-        clearIdle();
-        return;
-      }
-      setUser(fbUserToAuthUser(fbUser, role));
-      setIsLoading(false);
-      resetIdle();
-    });
-    return unsub;
-  }, [clearIdle, resetIdle]);
-
-  // ── Idle event listeners ──────────────────────────────────────────────────
+  // Attach idle listeners when logged in
   useEffect(() => {
     if (!user) return;
-    const events = ['mousemove', 'keydown', 'pointerdown', 'scroll', 'touchstart'];
+    const events = ['mousemove', 'keydown', 'pointerdown', 'scroll', 'touchstart'] as const;
     const handler = () => resetIdle();
     events.forEach(e => window.addEventListener(e, handler, { passive: true }));
     resetIdle();
-    return () => {
-      events.forEach(e => window.removeEventListener(e, handler));
-      clearIdle();
-    };
+    return () => { events.forEach(e => window.removeEventListener(e, handler)); clearIdle(); };
   }, [user, resetIdle, clearIdle]);
 
   // ── Login ─────────────────────────────────────────────────────────────────
-  const login = useCallback(async (email: string, password: string): Promise<void> => {
+  const login = useCallback((staffId: string, password: string) => {
     // Lockout check
     if (lockoutUntil && Date.now() < lockoutUntil) {
       const mins = Math.ceil((lockoutUntil - Date.now()) / 60000);
-      throw new Error(`Account locked. Try again in ${mins} minute${mins > 1 ? 's' : ''}.`);
+      throw new Error(`Locked for ${mins} more minute${mins > 1 ? 's' : ''}.`);
     }
-    await signInWithEmailAndPassword(auth, email, password);
-    // Success — clear lockout
-    setFailedAttempts(0);
-    setLockoutUntil(null);
+
+    const env = import.meta.env;
+    const id  = staffId.trim().toLowerCase();
+
+    // Check nurse credential
+    const nurseId   = (env.VITE_NURSE_ID   as string | undefined ?? 'nurse').toLowerCase();
+    const nursePass = (env.VITE_NURSE_PASSWORD as string | undefined ?? '');
+    if (id === nurseId && password === nursePass) {
+      const u: AuthUser = { id: 'nurse', name: staffId.trim(), email: `${id}@triageiq.internal`, role: 'Nurse', active: true, authSource: 'preview' };
+      setUser(u); saveSession(u); setFailedAttempts(0); setLockoutUntil(null);
+      return;
+    }
+
+    // Check admin credential
+    const adminId   = (env.VITE_ADMIN_ID   as string | undefined ?? 'admin').toLowerCase();
+    const adminPass = (env.VITE_ADMIN_PASSWORD as string | undefined ?? '');
+    if (id === adminId && password === adminPass) {
+      const u: AuthUser = { id: 'admin', name: staffId.trim(), email: `${id}@triageiq.internal`, role: 'Admin', active: true, authSource: 'preview' };
+      setUser(u); saveSession(u); setFailedAttempts(0); setLockoutUntil(null);
+      return;
+    }
+
+    throw new Error('WRONG_CREDENTIALS');
   }, [lockoutUntil]);
 
   const recordFailedAttempt = useCallback(() => {
     setFailedAttempts(prev => {
       const next = prev + 1;
-      if (next >= MAX_ATTEMPTS) {
-        setLockoutUntil(Date.now() + LOCKOUT_DURATION_MS);
-        return 0; // reset counter after lock
-      }
+      if (next >= MAX_ATTEMPTS) { setLockoutUntil(Date.now() + LOCKOUT_MS); return 0; }
       return next;
     });
   }, []);
 
-  const clearLockout = useCallback(() => {
-    setLockoutUntil(null);
-    setFailedAttempts(0);
-  }, []);
+  const clearLockout = useCallback(() => { setLockoutUntil(null); setFailedAttempts(0); }, []);
 
   // ── Logout ────────────────────────────────────────────────────────────────
-  const logout = useCallback(async (reason: LogoutReason = 'manual') => {
+  const logout = useCallback((reason: LogoutReason = 'manual') => {
     clearIdle();
-    await firebaseSignOut(auth);
     setUser(null);
-    setSignedOutMessage(
-      reason === 'idle'
-        ? 'Signed out due to inactivity.'
-        : 'You have been signed out.'
-    );
+    saveSession(null);
+    setSignedOutMessage(reason === 'idle' ? 'Signed out due to inactivity.' : 'You have been signed out.');
   }, [clearIdle]);
 
   const clearSignedOutMessage = useCallback(() => setSignedOutMessage(null), []);
@@ -198,7 +163,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     <AuthContext.Provider value={{
       user,
       isAuthenticated: !!user,
-      isLoading,
+      isLoading: false,
       signedOutMessage,
       idleWarningSeconds,
       lockoutUntil,
@@ -221,5 +186,5 @@ export function useAuth() {
   return ctx;
 }
 
-// Legacy exports kept for files still importing them — will be removed in cleanup sweep
+// Legacy stub — kept so files that still import ROLE_DEMO_PROFILES compile
 export const ROLE_DEMO_PROFILES = {} as Record<string, AuthUser>;

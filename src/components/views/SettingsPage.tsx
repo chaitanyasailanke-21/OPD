@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   Settings,
   Flame,
@@ -68,7 +68,7 @@ export const SettingsPage: React.FC = () => {
             <h2 className="text-base font-bold text-text">Hospital Network Configuration &amp; Integration Gateways</h2>
           </div>
           <p className="text-xs text-text-muted mt-0.5">
-            Campus configuration, synthetic FHIR/HL7 connectivity status, role permissions matrix and demo surge orchestrator.
+            System configuration, role permissions and operational settings.
           </p>
         </div>
 

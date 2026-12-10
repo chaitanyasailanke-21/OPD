@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Ambient module declarations for packages whose types are not resolved by
  * the TypeScript compiler in this configuration.
  *
@@ -161,8 +161,12 @@ declare module 'lucide-react' {
   // Additional icons used across the project
   export const Ambulance: Icon;
   export const ArrowUpRight: Icon;
+  export const Baby: Icon;
   export const Ban: Icon;
   export const BedDouble: Icon;
+  export const Bone: Icon;
+  export const Brain: Icon;
+  export const BrainCircuit: Icon;
   export const Calendar: Icon;
   export const Check: Icon;
   export const Clipboard: Icon;
@@ -190,6 +194,7 @@ declare module 'lucide-react' {
   export const Thermometer: Icon;
   export const WifiOff: Icon;
   export const Wind: Icon;
+  export const Ear: Icon;
   export const Zap: Icon;
 }
 

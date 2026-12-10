@@ -24,10 +24,10 @@
   --color-text:       #12263F;
   --color-text-muted: #475569;
 
-  /* Brand primary & accent */
-  --color-primary:          #0B5FA5;
+  /* Brand primary — W7.1: deep green, single brand colour */
+  --color-primary:          #1a4d35;
   --color-primary-contrast: #FFFFFF;
-  --color-accent:           #0E9F8E;
+  --color-accent:           #2d6b4a;
 
   /* Border */
   --color-border: #CBD5E1;
@@ -45,7 +45,7 @@
 }
 
   /* ─── V0 Design System tokens (triage, bed, layout) ─── */
-  --color-action:       #0B5FA5;   /* alias for primary — Action Blue */
+  --color-action:       #1a4d35;   /* brand green */
   --color-triage-l1:   #D32F2F;
   --color-triage-l2:   #F57C00;
   --color-triage-l3:   #FBC02D;
@@ -67,10 +67,10 @@
   --color-text:       #E5EDF7;
   --color-text-muted: #9FB0C7;
 
-  /* Brand primary & accent (high contrast for dark surfaces) */
-  --color-primary:          #38BDF8;
-  --color-primary-contrast: #09172E;
-  --color-accent:           #2DD4BF;
+  /* Brand primary (dark mode — lighter green for contrast) */
+  --color-primary:          #4ade80;
+  --color-primary-contrast: #0a1628;
+  --color-accent:           #86efac;
 
   /* Border */
   --color-border: #24324D;
