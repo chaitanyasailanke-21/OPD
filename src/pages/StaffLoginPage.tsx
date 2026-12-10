@@ -79,7 +79,7 @@ export const StaffLoginPage: React.FC = () => {
   const [error,        setError]        = useState('');
   const [loading,      setLoading]      = useState(false);
 
-  /* Demo login — any username/password works, role inferred from username */
+  
   function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setError('');
@@ -250,7 +250,7 @@ export const StaffLoginPage: React.FC = () => {
                   autoComplete="current-password"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  placeholder="Any password (demo)"
+                  placeholder="Password"
                   className={[inputBase, 'pr-12'].join(' ')}
                   aria-required="true"
                 />

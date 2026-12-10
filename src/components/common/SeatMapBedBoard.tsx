@@ -22,21 +22,8 @@ const STATUS_STYLES: Record<BedStatus, { bg: string; text: string; label: string
   held:     { bg: '#8A94A0', text: '#fff', label: 'Held'     },
 };
 
-// DEMO beds — replace with Firestore subscription in production
-function generateDemoBeds(): Bed[] {
-  const beds: Bed[] = [];
-  const wards = ['Gen A', 'Gen B', 'ICU', 'HDU'];
-  const counts = [12, 12, 6, 8];
-  const statuses: BedStatus[] = ['free', 'occupied', 'occupied', 'free', 'held', 'occupied', 'free', 'free', 'occupied', 'free', 'held', 'occupied'];
-  wards.forEach((ward, wi) => {
-    for (let n = 1; n <= counts[wi]; n++) {
-      beds.push({ id: `${ward}-${n}`, ward, number: n, status: statuses[(wi * counts[wi] + n) % statuses.length] });
-    }
-  });
-  return beds;
-}
-
-const DEMO_BEDS = generateDemoBeds();
+// No demo beds — data from Firestore/API
+const DEMO_BEDS: Bed[] = [];
 
 export const SeatMapBedBoard: React.FC = () => {
   const [filter, setFilter] = useState<BedStatus | 'all'>('all');
@@ -50,7 +37,7 @@ export const SeatMapBedBoard: React.FC = () => {
         <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2">
           <BedDouble className="w-4 h-4" aria-hidden="true" />
           Bed Board
-          <span className="text-xs font-normal text-slate-400">DEMO data</span>
+          
         </h2>
         {/* Legend */}
         <div className="flex items-center gap-3 text-xs">

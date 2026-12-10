@@ -1,4 +1,4 @@
-/**
+﻿/**
  * hospitalInfo.ts — Official hospital profile data for GH.
  *
  * Identity-scrubbed per the v2 spec: no address, contacts, working

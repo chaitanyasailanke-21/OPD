@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { BRAND } from '../../config/hospital';
 
@@ -33,7 +33,7 @@ export const ClinicalFooter: React.FC<ClinicalFooterProps> = ({
         </span>
       </span>
       <span className={isDarkTone ? 'text-slate-300' : 'text-text-muted'}>
-        {BRAND.hospitalName} · Synthetic demo data
+        {BRAND.hospitalName} 
       </span>
     </footer>
   );

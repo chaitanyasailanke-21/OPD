@@ -105,7 +105,7 @@ export const ConditionSuggestions: React.FC<Props> = ({ onSelect, placeholder = 
         </ul>
       )}
 
-      <p className="text-xs text-slate-400 mt-1">DEMO REFERENCE only — not diagnostic. A clinician confirms all conditions.</p>
+      <p className="text-xs text-slate-400 mt-1">Advisory only. A clinician confirms all conditions.</p>
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+﻿import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { 
   AcuityPriority, 
   AuditLogEntry, 
@@ -189,14 +189,14 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [isLiveFeedOnline, setIsLiveFeedOnline] = useState<boolean>(true);
   const [globalSearch, setGlobalSearch] = useState<string>('');
   
-  const [beds, setBeds] = useState<Bed[]>(INITIAL_BEDS);
-  const [patients, setPatients] = useState<Patient[]>(INITIAL_PATIENTS);
-  const [queues, setQueues] = useState<QueueItem[]>(INITIAL_QUEUES);
-  const [labSamples, setLabSamples] = useState<LabSample[]>(INITIAL_LAB_SAMPLES);
-  const [transfers, setTransfers] = useState<TransferRequest[]>(INITIAL_TRANSFERS);
-  const [alerts, setAlerts] = useState<HospitalAlert[]>(INITIAL_ALERTS);
-  const [partnerHospitals, setPartnerHospitals] = useState<PartnerHospital[]>(INITIAL_PARTNER_HOSPITALS);
-  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(INITIAL_AUDIT_LOG);
+  const [beds, setBeds] = useState<Bed[]>([]);
+  const [patients, setPatients] = useState<Patient[]>([]);
+  const [queues, setQueues] = useState<QueueItem[]>([]);
+  const [labSamples, setLabSamples] = useState<LabSample[]>([]);
+  const [transfers, setTransfers] = useState<TransferRequest[]>([]);
+  const [alerts, setAlerts] = useState<HospitalAlert[]>([]);
+  const [partnerHospitals, setPartnerHospitals] = useState<PartnerHospital[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
   const [surgeActive, setSurgeActive] = useState<boolean>(false);

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+﻿import React, { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { auth } from '../firebase';
 import {
   SEED_ADHERENCE_LOGS,
@@ -171,23 +171,21 @@ const C5DataContext = createContext<C5DataContextValue | undefined>(undefined);
 export const C5DataProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { user } = useAuth();
 
-  const [c5Users, setC5Users] = useState<C5UserDoc[]>(SEED_USERS);
-  const [c5Doctors, setC5Doctors] = useState<C5DoctorDoc[]>(SEED_DOCTORS);
-  const [c5Patients, setC5Patients] = useState<C5PatientDoc[]>(SEED_PATIENTS);
-  const [c5Visits, setC5Visits] = useState<C5VisitDoc[]>(SEED_VISITS);
-  const [c5Triage, setC5Triage] = useState<C5TriageDoc[]>(SEED_TRIAGE);
-  const [c5Overrides, setC5Overrides] = useState<C5OverrideDoc[]>(SEED_OVERRIDES);
-  const [rawQueue, setRawQueue] = useState<C5QueueDoc[]>(() => sortQueueByLevelAndWait(SEED_QUEUE));
-  const [c5Appointments, setC5Appointments] = useState<C5AppointmentDoc[]>(SEED_APPOINTMENTS);
-  const [c5CarePlans, setC5CarePlans] = useState<C5CarePlanSummaryDoc[]>(SEED_CARE_PLANS);
-  const [c5AdherenceLogs, setC5AdherenceLogs] = useState<C5AdherenceLogDoc[]>(SEED_ADHERENCE_LOGS);
-  const [c5Alerts, setC5Alerts] = useState<C5AlertDoc[]>(SEED_C5_ALERTS);
-  const [c5AmbulanceRequests, setC5AmbulanceRequests] = useState<C5AmbulanceRequestDoc[]>(
-    SEED_AMBULANCE_REQUESTS,
-  );
-  const [c5AuditLogs, setC5AuditLogs] = useState<C5AuditLogDoc[]>(SEED_C5_AUDIT_LOGS);
-  const [c5Households, setC5Households] = useState<C5HouseholdDoc[]>(SEED_HOUSEHOLDS);
-  const [c5Readmissions, setC5Readmissions] = useState<C5ReadmissionDoc[]>(SEED_READMISSIONS);
+  const [c5Users, setC5Users] = useState<C5UserDoc[]>([]);
+  const [c5Doctors, setC5Doctors] = useState<C5DoctorDoc[]>([]);
+  const [c5Patients, setC5Patients] = useState<C5PatientDoc[]>([]);
+  const [c5Visits, setC5Visits] = useState<C5VisitDoc[]>([]);
+  const [c5Triage, setC5Triage] = useState<C5TriageDoc[]>([]);
+  const [c5Overrides, setC5Overrides] = useState<C5OverrideDoc[]>([]);
+  const [rawQueue, setRawQueue] = useState<C5QueueDoc[]>([]);
+  const [c5Appointments, setC5Appointments] = useState<C5AppointmentDoc[]>([]);
+  const [c5CarePlans, setC5CarePlans] = useState<C5CarePlanSummaryDoc[]>([]);
+  const [c5AdherenceLogs, setC5AdherenceLogs] = useState<C5AdherenceLogDoc[]>([]);
+  const [c5Alerts, setC5Alerts] = useState<C5AlertDoc[]>([]);
+  const [c5AmbulanceRequests, setC5AmbulanceRequests] = useState<C5AmbulanceRequestDoc[]>([]);
+  const [c5AuditLogs, setC5AuditLogs] = useState<C5AuditLogDoc[]>([]);
+  const [c5Households, setC5Households] = useState<C5HouseholdDoc[]>([]);
+  const [c5Readmissions, setC5Readmissions] = useState<C5ReadmissionDoc[]>([]);
   const [c5SelfChecks, setC5SelfChecks] = useState<C5SelfCheckDoc[]>([]);
 
   const c5Queue = useMemo(() => sortQueueByLevelAndWait(rawQueue), [rawQueue]);

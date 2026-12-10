@@ -14,22 +14,15 @@ export interface CriticalAlert {
   source?: string;
 }
 
-// DEMO — in production driven by Firestore alerts subscription
-const DEMO_ALERT: CriticalAlert = {
-  id: 'alert-001',
-  message: 'L1 patient in queue — awaiting triage assessment',
-  severity: 'critical',
-  timestamp: Date.now(),
-  source: 'Triage',
-};
+// No default alert — component requires a real alert prop
 
 interface Props {
-  alert?: CriticalAlert;
+  alert: CriticalAlert;
   onDismiss?: (id: string) => void;
 }
 
 export const CriticalAlertBanner: React.FC<Props> = ({
-  alert = DEMO_ALERT,
+  alert,
   onDismiss,
 }) => {
   const [visible, setVisible] = useState(true);

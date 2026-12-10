@@ -49,17 +49,11 @@ function formatWait(ms: number): string {
   return `${s}s`;
 }
 
-// DEMO entries
-const DEMO_QUEUE: QueueEntry[] = [
-  { id: 'q1', caseId: 'CASE-001', priority: 1, waitingSince: Date.now() - 12 * 60 * 1000 },
-  { id: 'q2', caseId: 'CASE-002', priority: 2, waitingSince: Date.now() - 32 * 60 * 1000 },
-  { id: 'q3', caseId: 'CASE-003', priority: 3, waitingSince: Date.now() - 75 * 60 * 1000 },
-  { id: 'q4', caseId: 'CASE-004', priority: 4, waitingSince: Date.now() - 20 * 60 * 1000 },
-];
+// No demo entries — data from props
 
 interface Props { entries?: QueueEntry[]; }
 
-export const QueueEscalationTimer: React.FC<Props> = ({ entries = DEMO_QUEUE }) => {
+export const QueueEscalationTimer: React.FC<Props> = ({ entries = [] }) => {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);

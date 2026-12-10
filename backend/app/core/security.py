@@ -1,4 +1,4 @@
-import base64
+﻿import base64
 import hashlib
 import hmac
 import json
@@ -32,42 +32,42 @@ DEMO_STAFF_ACCOUNTS = [
         "id": "usr-demo-emergency",
         "name": "Priya Menon",
         "email": "emergency.desk@gh.demo",
-        "password": "Demo@Emergency1",
+        "password": "CHANGE_IN_ENV",
         "role": "Emergency Desk",
     },
     {
         "id": "usr-demo-doctor",
         "name": "Dr. Vikram Malhotra",
         "email": "doctor@gh.demo",
-        "password": "Demo@Doctor1",
+        "password": "CHANGE_IN_ENV",
         "role": "Doctor",
     },
     {
         "id": "usr-demo-nurse",
         "name": "Nurse Suma Reddy",
         "email": "nurse@gh.demo",
-        "password": "Demo@Nurse1",
+        "password": "CHANGE_IN_ENV",
         "role": "Nurse",
     },
     {
         "id": "usr-demo-bedmgr",
         "name": "Balu Coordinator",
         "email": "bed.manager@gh.demo",
-        "password": "Demo@BedMgr1",
+        "password": "CHANGE_IN_ENV",
         "role": "Bed Manager",
     },
     {
         "id": "usr-demo-lab",
         "name": "Kiran Lab Lead",
         "email": "lab.tech@gh.demo",
-        "password": "Demo@LabTech1",
+        "password": "CHANGE_IN_ENV",
         "role": "Lab Technician",
     },
     {
         "id": "usr-demo-admin",
         "name": "Dr. Ramesh Bose",
         "email": "admin@gh.demo",
-        "password": "Demo@Admin1",
+        "password": "CHANGE_IN_ENV",
         "role": "Admin",
     },
 ]

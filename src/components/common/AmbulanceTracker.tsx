@@ -14,12 +14,7 @@ export interface TrackedUnit {
   updatedAt: number; // ms timestamp
 }
 
-// DEMO data — replace with Firestore subscription in production
-const DEMO_UNITS: TrackedUnit[] = [
-  { caseId: 'CASE-A1234', status: 'en_route', distanceKm: 4.2, etaMinutes: 8, updatedAt: Date.now() - 45000 },
-  { caseId: 'CASE-B5678', status: 'nearby',   distanceKm: 0.8, etaMinutes: 2, updatedAt: Date.now() - 10000 },
-  { caseId: 'CASE-C9012', status: 'dispatched', etaMinutes: 15, updatedAt: Date.now() - 90000 },
-];
+// Live data fed via props from Firestore subscription
 
 const STATUS_COLOR: Record<TrackedUnit['status'], string> = {
   dispatched: '#1976D2',
@@ -44,7 +39,7 @@ function timeAgo(ms: number): string {
 interface Props { compact?: boolean; }
 
 export const AmbulanceTracker: React.FC<Props> = ({ compact = false }) => {
-  const [units, setUnits] = useState<TrackedUnit[]>(DEMO_UNITS);
+  const [units, setUnits] = useState<TrackedUnit[]>([]);
   const [tick, setTick] = useState(0);
 
   // Refresh tick every 15s to update "time ago" display
@@ -68,7 +63,7 @@ export const AmbulanceTracker: React.FC<Props> = ({ compact = false }) => {
       <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3 flex items-center gap-2">
         <Ambulance className="w-4 h-4" aria-hidden="true" />
         Ambulance Tracker
-        <span className="ml-auto text-xs font-normal text-slate-400">DEMO data</span>
+        
       </h2>
       <ul className="space-y-2" aria-live="polite">
         {units.map(u => (

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronDown, ChevronUp, Phone } from 'lucide-react';
 import { FAQS, FAQ_CATEGORIES, type FAQCategory } from '../data/faqData';
