@@ -11,8 +11,8 @@ import { ambulanceStore, calcEta, type AmbulanceTrip } from "../../services/ambu
 import { useNavigate } from "react-router-dom";
 
 // Default hospital position (overridden by env vars)
-const HOSP_LAT = parseFloat(import.meta.env.VITE_HOSPITAL_LAT as string ?? "17.4065");
-const HOSP_LNG = parseFloat(import.meta.env.VITE_HOSPITAL_LNG as string ?? "78.4772");
+const HOSP_LAT = parseFloat(import.meta.env.VITE_HOSPITAL_LAT as string ?? "17.4231");
+const HOSP_LNG = parseFloat(import.meta.env.VITE_HOSPITAL_LNG as string ?? "78.5036");
 const SPEED_KMH = 30;
 
 // Fix Leaflet default icon in Vite

@@ -1,4 +1,4 @@
-node_modules/
+﻿node_modules/
 build/
 dist/
 coverage/
@@ -17,3 +17,5 @@ backend/data/cui2vec_embeddings.bin
 
 __pycache__/
 *.pyc
+
+.env.local

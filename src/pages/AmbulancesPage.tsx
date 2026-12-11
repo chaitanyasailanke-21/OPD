@@ -14,8 +14,8 @@ import { Plus, Copy, Check, Clock, ChevronRight } from "lucide-react";
 import { ambulanceStore, calcEta, type AmbulanceTrip, type AmbulanceStatus } from "../services/ambulanceStore";
 import { useHospital } from "../context/HospitalContext";
 
-const HOSP_LAT = parseFloat((import.meta.env.VITE_HOSPITAL_LAT as string) ?? "17.4065");
-const HOSP_LNG = parseFloat((import.meta.env.VITE_HOSPITAL_LNG as string) ?? "78.4772");
+const HOSP_LAT = parseFloat((import.meta.env.VITE_HOSPITAL_LAT as string) ?? "17.4231");
+const HOSP_LNG = parseFloat((import.meta.env.VITE_HOSPITAL_LNG as string) ?? "78.5036");
 const IS_DEMO  = import.meta.env.VITE_DEMO_MODE === "true";
 
 // Fix Leaflet default icon in Vite
