@@ -1,0 +1,19 @@
+# H1 Triage Assistant — Python dependencies
+# Install with: pip install -r requirements.txt
+
+# Core data science
+numpy>=1.24
+pandas>=2.0
+scikit-learn>=1.3
+
+# Gradient boosting (at least one recommended)
+lightgbm>=4.0          # preferred — fastest
+# xgboost>=1.7         # alternative
+
+# Notebook
+jupyter>=1.0
+matplotlib>=3.7
+seaborn>=0.12
+
+# Optional: for text processing extensions
+# indic-nlp-library>=0.9    # Indian language NLP (optional)

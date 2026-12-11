@@ -23,7 +23,7 @@ import {
   LayoutDashboard, Users, Stethoscope, BedDouble, Crosshair,
   Building2, ListOrdered, FlaskConical, Ambulance,
   BarChart3, FileCheck2, Tv, PhoneCall,
-  ClipboardEdit, Cpu, PhoneForwarded,
+  ClipboardEdit, Cpu, PhoneForwarded, BrainCircuit,
 } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
@@ -50,6 +50,7 @@ const TAB_TO_ROUTE: Record<string, string> = {
   'admin-users': '/staff/admin-users',
   'model-monitor': '/staff/model-monitor',
   'ambulances': '/staff/ambulances',
+  'triage-assistant': '/staff/triage-assistant',
 };
 
 /* ─── Sidebar ─────────────────────────────────────────────────────────────── */
@@ -76,6 +77,7 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
       { id: 'ambulances', label: 'Ambulances', icon: Ambulance },
       { id: 'patients', label: 'Patients Roster', icon: Users, badge: patients.length },
       { id: 'triage', label: 'Triage Workbench', icon: Stethoscope, badge: pendingTriage || undefined, badgeColor: 'bg-amber-500' },
+      { id: 'triage-assistant', label: 'OPD Triage Assistant', icon: BrainCircuit },
       { id: 'doctor-console', label: 'Doctor Console', icon: ClipboardEdit, badge: c5Queue.length || undefined },
       { id: 'care-coordinator', label: 'Care Coordinator', icon: PhoneForwarded, badge: pendingCalls || undefined, badgeColor: 'bg-sky-600' },
     ]},

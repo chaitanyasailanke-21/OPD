@@ -15,8 +15,28 @@ backend/data/cui2vec_embeddings.bin
 **/*symptom*.csv
 **/cui2vec.txt
 
-
 __pycache__/
 *.pyc
-
+*.pyo
 .env.local
+
+# Hackathon data files (do not commit — place in data/ per README)
+data/intake_train.csv
+data/train_labels.csv
+data/intake_test.csv
+data/arrival_log.csv
+
+# Trained model artifacts
+FULL_CODE/h1_triage/models/h1_lgbm.pkl
+FULL_CODE/h1_triage/models/cv_report.txt
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# DO NOT ignore submission/ — it must be committed
+# DO NOT add: submission/H1_predictions.csv

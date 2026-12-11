@@ -122,6 +122,7 @@ import { SettingsPage }         from './components/views/SettingsPage';
 import { RulesPage }            from './components/views/RulesPage';
 import { WaitingDisplayPage }   from './components/views/WaitingDisplayPage';
 import { AmbulancesPage }       from './pages/AmbulancesPage';
+import { TriageAssistantPage }  from './components/views/TriageAssistantPage';
 
 export default function App() {
   return (
@@ -178,6 +179,7 @@ export default function App() {
                     >
                       <Route index                      element={<OverviewPage />} />
                       <Route path="ambulances"              element={<AmbulancesPage />} />
+                      <Route path="triage-assistant"        element={<TriageAssistantPage />} />
                       <Route path="patients"            element={<PatientsPage />} />
                       <Route path="triage"              element={<TriagePage />} />
                       <Route path="doctor"              element={<DoctorConsolePage />} />

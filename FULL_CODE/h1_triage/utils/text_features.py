@@ -1,0 +1,456 @@
+"""
+text_features.py — Multilingual complaint + context feature extractor.
+
+Covers ALL 30 red-flag codes from data/red_flag_codes.csv plus
+department-routing signals.
+
+Language coverage:
+  English | Hinglish (Hindi+English) | Transliterated Hindi |
+  Devanagari | Bengali/Telugu/Tamil/Marathi in Latin script |
+  Clerk shorthand (c/o, h/o, x3d, SMS contractions)
+
+The extractor returns a plain dict[str, float] where every value is
+0.0 or 1.0.  It never returns a probability — that is left to the ML
+model.
+"""
+from __future__ import annotations
+import re
+from typing import Optional
+
+# ─── Normalise text ───────────────────────────────────────────────────────────
+
+def _norm(text: Optional[str]) -> str:
+    if not text or not isinstance(text, str):
+        return ""
+    t = text.lower()
+    # Remove emojis / non-ascii punctuation (keep Devanagari)
+    t = re.sub(r'[^\w\s\u0900-\u097F]', ' ', t)
+    t = re.sub(r'\s+', ' ', t).strip()
+    return t
+
+
+def _any(text: str, kws: list[str]) -> bool:
+    return any(k in text for k in kws)
+
+
+# ─── Keyword libraries ────────────────────────────────────────────────────────
+# Every list covers the same concept in multiple languages.
+
+FEATURES: list[tuple[str, list[str]]] = [
+
+    # ── RF_CHEST_PAIN_CARDIAC ──────────────────────────────────────────────
+    ("rf_chest_pain_cardiac", [
+        "chest pain", "chest mein dard", "seene mein dard", "seene dard",
+        "chhati mein dard", "chhati dard", "chest heaviness", "chest pressure",
+        "chest tightness", "chest discomfort", "chest me dard",
+        "सीने में दर्द", "छाती में दर्द",
+        "buke byatha", "nenju vali", "chaati noppi",
+        "left arm pain", "jaw pain", "radiating chest",
+        # atypical diabetic/elderly equivalents
+        "ghabrahat", "ghabra", "uneasy", "uneasiness", "sweating chest",
+        "pet mein gas sweating", "gas sweating",
+    ]),
+
+    # ── RF_STROKE_SIGNS ───────────────────────────────────────────────────
+    ("rf_stroke_signs", [
+        "face droop", "face deviated", "mouth deviated", "mouth tilted",
+        "muh tedha", "munh tedha", "muh ek taraf", "chehra tedha",
+        "slurred speech", "speech problem", "can not speak", "cannot speak",
+        "zubaan", "bolne mein dikkat",
+        "one side weakness", "ek taraf kamzori", "ek taraf", "ek haath",
+        "arm weakness", "leg weakness", "haath nahi utha",
+        "paralysis", "lakwa", "फेस ड्रूप", "लकवा",
+        "stroke", "fast criteria",
+    ]),
+
+    # ── RF_RESP_DISTRESS ──────────────────────────────────────────────────
+    ("rf_resp_distress", [
+        "cannot breathe", "can not breathe", "breathing difficulty",
+        "gasping", "choking", "struggling to breathe",
+        "saans nahi le", "saans bilkul", "saans ukhad", "saans nahi aa",
+        "pasli chal", "pasli chalti", "chest indrawing",
+        "साँस नहीं", "सांस नहीं",
+        "breathless", "can not speak full sentences",
+        "foreign body throat", "foreign body airway",
+        "ukku", "moochu",
+    ]),
+
+    # ── RF_ALTERED_SENSORIUM ──────────────────────────────────────────────
+    ("rf_altered_sensorium", [
+        "unconscious", "unresponsive", "not responding", "not responding to",
+        "behosh", "behoshi", "hosh nahi", "hosh kho",
+        "confused", "confusion", "pehchaan nahi", "nahi pehchan",
+        "drowsy", "drowsiness", "sleepy after fit",
+        "new confusion", "disoriented",
+        "बेहोश", "होश नहीं",
+    ]),
+
+    # ── RF_SEIZURE ────────────────────────────────────────────────────────
+    ("rf_seizure", [
+        "fit", "fits", "convulsion", "convulsions", "seizure", "seizures",
+        "jhatke", "jhatkay", "mirgi", "daura", "dauraa", "fall with shaking",
+        "झटके", "मिर्गी",
+        "epilepsy", "epileptic",
+    ]),
+
+    # ── RF_SEVERE_BLEEDING ────────────────────────────────────────────────
+    ("rf_severe_bleeding", [
+        "vomiting blood", "blood in vomit", "khoon ki ulti", "khoon ulta",
+        "haematemesis", "hematemesis",
+        "black stool", "black tarry", "kaali tatti", "dark stool", "malaena",
+        "coughing blood", "blood in sputum", "haemoptysis",
+        "bleeding not stop", "khoon band nahi", "uncontrolled bleeding",
+        "wound bleed",
+    ]),
+
+    # ── RF_PREGNANCY_BLEEDING ─────────────────────────────────────────────
+    ("rf_pregnancy_bleeding", [
+        "bleeding in pregnancy", "pregnancy mein bleeding", "garbh mein khoon",
+        "vaginal bleeding pregnancy", "pregnancy bleeding",
+        "after delivery bleeding", "postpartum bleeding", "heavy bleeding after delivery",
+        "spotting pregnancy",
+    ]),
+
+    # ── RF_ECLAMPSIA_SIGNS ────────────────────────────────────────────────
+    ("rf_eclampsia_signs", [
+        "eclampsia", "pre-eclampsia", "preeclampsia",
+        "severe headache pregnancy", "headache pregnancy",
+        "blurred vision pregnancy", "vision problem pregnancy",
+        "upper abdominal pain pregnancy", "face swelling pregnancy",
+        "hand swelling pregnancy", "fits pregnancy", "swelling pregnancy",
+    ]),
+
+    # ── RF_REDUCED_FETAL_MOVEMENT ─────────────────────────────────────────
+    ("rf_reduced_fetal_movement", [
+        "reduced fetal movement", "baby not moving", "baby ki harkat nahi",
+        "reduced baby movement", "absent fetal movement",
+        "bachche ki harkat", "bache ka hilna band",
+    ]),
+
+    # ── RF_POISONING ──────────────────────────────────────────────────────
+    ("rf_poisoning", [
+        "poison", "poisoning", "pesticide", "insecticide", "kerosene",
+        "mitti ka tel", "rat poison", "overdose",
+        "zeher", "keede maarne wali", "keetnashak",
+        "ज़हर", "कीटनाशक",
+        "tablet overdose", "goliyan kha", "tablet kha", "medicine kha",
+        "frothing", "organophosphate",
+        "swallowed", "ingested",
+    ]),
+
+    # ── RF_SNAKEBITE ──────────────────────────────────────────────────────
+    ("rf_snakebite", [
+        "snake bite", "snakebite", "snake", "saanp", "saap", "paamu", "paambu",
+        "shaap", "nagin",
+        "साँप", "सांप",
+    ]),
+
+    # ── RF_SCORPION_STING ─────────────────────────────────────────────────
+    ("rf_scorpion_sting", [
+        "scorpion", "scorpion sting", "bichhu", "bichhoo", "vinchu",
+        "बिच्छू",
+    ]),
+
+    # ── RF_SEVERE_DEHYDRATION ─────────────────────────────────────────────
+    ("rf_severe_dehydration", [
+        "severe dehydration", "unable to drink", "not drinking",
+        "lethargic dehydration", "sunken eyes", "skin pinch slow",
+        "fainting dehydration", "urine very little dehydration",
+        "diarrhoea vomiting lethargy", "pani nahi pi sakta",
+        "bahut kamzor diarrhoea",
+    ]),
+
+    # ── RF_HIGH_FEVER_INFANT ──────────────────────────────────────────────
+    # Detected by vitals (temp ≥ 38 AND age < 3 months) — also checked here
+    # for cases where age context forces it
+    ("rf_high_fever_infant", [
+        "fever infant", "baby fever", "newborn fever",
+        "chota bacha bukhar", "2 month fever",
+        "infant temperature", "chhota bachcha ko bukhar",
+    ]),
+
+    # ── RF_CHILD_DANGER_SIGNS (WHO IMCI) ─────────────────────────────────
+    ("rf_child_danger_signs", [
+        "unable to drink", "not drinking", "vomiting everything",
+        "lethargic child", "unconscious child",
+        "convulsions child", "fits child",
+        "pet mein kuch nahi ja raha", "kuch nahi pi sakta",
+        "doodh nahi pi raha",
+    ]),
+
+    # ── RF_SEPSIS_SIGNS ───────────────────────────────────────────────────
+    ("rf_sepsis_signs", [
+        "fever cold limbs", "fever cold hands", "fever cold feet",
+        "fever clammy", "fever confusion",
+        "bukhar thanda haath", "bukhar thanda pair",
+        "chemotherapy fever", "chemo fever", "cancer fever",
+        "urine very less fever", "peshab nahi bukhar",
+    ]),
+
+    # ── RF_MENINGITIS_SIGNS ───────────────────────────────────────────────
+    ("rf_meningitis_signs", [
+        "neck stiffness", "neck stiff", "stiff neck",
+        "gardan akad", "gardan akad gaya",
+        "fever confusion child", "fever unresponsive child",
+        "meningitis", "encephalitis",
+        "गर्दन अकड़",
+    ]),
+
+    # ── RF_DENGUE_WARNING ─────────────────────────────────────────────────
+    ("rf_dengue_warning", [
+        "dengue", "dengue warning", "dengue fever",
+        "abdominal pain fever", "persistent vomiting fever",
+        "bleeding gums fever", "black stool fever",
+        "lethargy fever", "restlessness fever",
+        "giddiness fever", "platelet",
+        "dard bukhar", "ulti bukhar", "pet dard bukhar",
+    ]),
+
+    # ── RF_SUICIDAL ───────────────────────────────────────────────────────
+    ("rf_suicidal", [
+        "suicide", "suicidal", "self harm", "self-harm",
+        "marne ka", "marna chahta", "marna chahti",
+        "end life", "ending life", "jaan dena",
+        "does not want to live", "nahi jeena",
+        "after quarrel", "jhagda ke baad tablet",
+        "poison intent", "zeher piya quarrel",
+    ]),
+
+    # ── RF_ACUTE_PSYCHOSIS_AGITATION ──────────────────────────────────────
+    ("rf_acute_psychosis_agitation", [
+        "violent", "agitated", "aggressive", "dangerous behaviour",
+        "attacking", "mara maar", "haath utha raha",
+        "acute psychosis", "psychotic",
+    ]),
+
+    # ── RF_TRAUMA_MAJOR ───────────────────────────────────────────────────
+    ("rf_trauma_major", [
+        "road accident", "rta", "hit by truck", "hit by bus",
+        "thrown from vehicle", "multiple injuries",
+        "cannot get up", "fell from roof", "fell from height",
+        "chhat se gira", "ped se gira", "tree fall",
+        "head injury blackout", "head injury vomiting",
+        "head injury confusion", "accident bleeding",
+        "accident head",
+    ]),
+
+    # ── RF_ANAPHYLAXIS ────────────────────────────────────────────────────
+    ("rf_anaphylaxis", [
+        "anaphylaxis", "anaphylactic",
+        "lip swelling", "tongue swelling", "face swelling allergy",
+        "throat closing", "throat swelling", "gala band",
+        "hont aur chehra", "breathing difficulty allergy",
+        "allergic collapse",
+    ]),
+
+    # ── RF_DKA_SIGNS ──────────────────────────────────────────────────────
+    ("rf_dka_signs", [
+        "dka", "diabetic ketoacidosis",
+        "diabetic vomiting abdominal pain", "diabetic deep breathing",
+        "diabetic drowsy high sugar",
+        "sugar high vomiting", "sugar high pain", "sugar high drowsy",
+        "diabetes abdominal pain breathing",
+    ]),
+
+    # ── RF_HYPOGLYCAEMIA ──────────────────────────────────────────────────
+    ("rf_hypoglycaemia", [
+        "hypoglycaemia", "hypoglycemia", "low sugar", "sugar low",
+        "diabetic sweating shaking", "diabetic confusion sweating",
+        "insulin sweating", "tablet sugar sweating",
+        "odd behaviour diabetic", "shakiness diabetic",
+        "sugar kam", "sugar girna",
+    ]),
+
+    # ── RF_HEAT_STROKE ────────────────────────────────────────────────────
+    ("rf_heat_stroke", [
+        "heat stroke", "heat exposure confusion", "heat collapse",
+        "garmi se behosh", "garmi mein behoshi",
+        "very hot body confusion",
+    ]),
+
+    # ── RF_ACUTE_ABDOMEN ──────────────────────────────────────────────────
+    ("rf_acute_abdomen", [
+        "severe abdominal pain", "hard belly", "distended abdomen",
+        "rigid abdomen", "no stool", "no gas",
+        "stuck hernia", "painful hernia",
+        "one sided pain missed period", "ectopic",
+        "pet bilkul sakht", "pet phat raha",
+    ]),
+
+    # ── RF_THUNDERCLAP_HEADACHE ───────────────────────────────────────────
+    ("rf_thunderclap_headache", [
+        "thunderclap headache", "worst headache", "worst ever headache",
+        "sudden severe headache", "sar phat", "sar phata",
+        "sudden headache",
+    ]),
+
+    # ── RF_TESTICULAR_TORSION ─────────────────────────────────────────────
+    ("rf_testicular_torsion", [
+        "testicular torsion", "testicular pain sudden",
+        "sudden testicular", "sudden scrotal",
+        "anda dard achanak", "andkosh mein dard achanak",
+    ]),
+
+    # ── RF_EYE_EMERGENCY ──────────────────────────────────────────────────
+    ("rf_eye_emergency", [
+        "chemical eye", "lime eye", "acid eye", "tezaab aankh",
+        "chuna aankh", "splash eye",
+        "sudden loss of vision", "sudden vision loss",
+        "vision gone suddenly", "aankh se dikhna band",
+    ]),
+
+    # ── RF_BURNS_MAJOR ────────────────────────────────────────────────────
+    ("rf_burns_major", [
+        "major burns", "large burns", "burns face", "burns chest",
+        "burns breathing", "extensive burns", "fire injury large",
+        "jal gaya bahut", "aag se bada",
+    ]),
+
+    # ── Department routing signals (not red flags) ─────────────────────────
+    ("dept_obs_gynaec", [
+        "pregnant", "pregnancy", "pregnan", "pet se", "garbh",
+        "period", "mahina", "white discharge", "safed paani",
+        "anc", "antenatal", "postnatal", "delivery", "labour",
+        "vaginal", "gynaec", "menstrual",
+    ]),
+    ("dept_paediatric", [
+        "child", "bacha", "bachi", "bachcha", "infant", "baby",
+        "newborn", "neonatal", "shishu", "bachche ko",
+    ]),
+    ("dept_dental", [
+        "tooth", "teeth", "toothache", "daant", "daadh",
+        "gum", "masood", "pannu", "daat dard",
+    ]),
+    ("dept_ophtho", [
+        "eye", "aankh", "vision", "chashma", "glasses", "spectacles",
+        "motiyabind", "cataract", "dikh nahi",
+    ]),
+    ("dept_ent", [
+        "ear", "kaan", "throat", "gala", "nose", "naak",
+        "tonsil", "ear pain", "ear discharge", "foreign body ear",
+    ]),
+    ("dept_derma", [
+        "itching", "khujli", "ringworm", "daad", "rash", "pimple",
+        "skin problem", "scabies", "khurna", "eczema", "white patch",
+    ]),
+    ("dept_ortho", [
+        "back pain", "kamar dard", "knee pain", "ghutn dard",
+        "sprain", "moch", "fracture", "haddi toot",
+        "neck pain", "gardan dard", "shoulder pain", "joint pain",
+    ]),
+    ("dept_surgery", [
+        "wound", "cut", "kat gaya", "boil", "phoda", "abscess",
+        "dog bite", "kutte ne kata", "piles", "bawaseer",
+        "hernia", "kidney stone", "pathri", "urine retention",
+        "appendix", "appendi", "right lower pain",
+    ]),
+    ("dept_pulmo_tb", [
+        "cough 2 weeks", "khansi 2 hafte", "tb", "tuberculosis",
+        "asthma", "copd", "inhaler", "wheez",
+    ]),
+    ("dept_cardiology", [
+        "palpitations settled", "palpitation", "dhadkan",
+        "leg swelling breathlessness", "heart failure",
+    ]),
+    ("dept_psychiatry", [
+        "sleep problem", "neend nahi", "tension", "anxiety",
+        "depression", "udaas", "alcohol", "daru",
+    ]),
+
+    # ── Context signals ───────────────────────────────────────────────────
+    ("ctx_fever", [
+        "fever", "bukhar", "temperature", "buhkar", "jwara",
+        "bukhaar", "paichha", "jwaram",
+    ]),
+    ("ctx_diabetes", [
+        "sugar", "diabetes", "diabetic", "dm", "t2dm", "insulin",
+        "madhumeh", "sugar ka", "sugar hai",
+    ]),
+    ("ctx_hypertension", [
+        "bp high", "hypertension", "htn", "blood pressure high",
+        "bp", "bp hai",
+    ]),
+    ("ctx_known_cardiac", [
+        "heart patient", "heart disease", "cardiac", "bypass",
+        "stent", "coronary", "cad", "ihd",
+    ]),
+    ("ctx_severity_amplifier", [
+        "severe", "very severe", "bahut", "bahut tez", "bahut zyada",
+        "extreme", "intense", "unbearable", "worst", "sudden onset",
+        "emergency", "life threatening", "bahut mushkil", "bahut takleef",
+    ]),
+    ("ctx_pregnancy", [
+        "pregnant", "pregnancy", "garbhvati", "pet se",
+        "expecting", "maternity",
+    ]),
+    ("ctx_child_under5", [
+        "2 year", "3 year", "4 year", "1 year",
+        "toddler", "2 sal", "3 sal", "bacha chhota",
+    ]),
+    ("ctx_diarrhoea", [
+        "diarrhoea", "diarrhea", "loose motion", "loose stool",
+        "pani ka tatti", "dast", "potty paani",
+    ]),
+    ("ctx_vomiting", [
+        "vomiting", "vomit", "nausea", "ulti", "ulta",
+        "mataali", "vomits everything",
+    ]),
+]
+
+
+# ─── Main extractor ───────────────────────────────────────────────────────────
+
+def extract(
+    chief_complaint: Optional[str] = None,
+    known_conditions: Optional[str] = None,
+    current_medications: Optional[str] = None,
+    age_years: float = 0.0,
+    age_months: Optional[float] = None,
+    sex: str = "",
+    pregnant: str = "",
+) -> dict[str, float]:
+    """
+    Return a 0/1 feature dict.
+
+    All three text fields are concatenated for feature matching.
+    Age and demographic context are added as numeric features.
+    """
+    def _s(v) -> str:
+        if v is None: return ""
+        try:
+            import math
+            if isinstance(v, float) and math.isnan(v): return ""
+        except Exception:
+            pass
+        return str(v)
+
+    # Merge all text
+    combined = " ".join(filter(None, [
+        _s(chief_complaint),
+        _s(known_conditions),
+        _s(current_medications),
+    ]))
+    t = _norm(combined)
+
+    feats: dict[str, float] = {}
+    for name, kws in FEATURES:
+        feats[name] = 1.0 if _any(t, kws) else 0.0
+
+    # Numeric context
+    age = float(age_months) / 12.0 if age_months and float(age_months) > 0 else float(age_years)
+    feats["age_years"]     = age
+    feats["age_infant"]    = 1.0 if age < 0.25  else 0.0   # < 3 months
+    feats["age_child"]     = 1.0 if age < 12    else 0.0
+    feats["age_elderly"]   = 1.0 if age >= 65   else 0.0
+    feats["sex_female"]    = 1.0 if sex.strip().upper() == "F" else 0.0
+    feats["is_pregnant"]   = 1.0 if str(pregnant).strip().upper() == "Y" else 0.0
+    feats["is_empty"]      = 1.0 if t.strip() == "" else 0.0
+    feats["complaint_len"] = float(len(t))
+
+    return feats
+
+
+def feature_names() -> list[str]:
+    base = [name for name, _ in FEATURES]
+    return base + ["age_years", "age_infant", "age_child", "age_elderly",
+                   "sex_female", "is_pregnant", "is_empty", "complaint_len"]
