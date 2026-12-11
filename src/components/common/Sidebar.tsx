@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { 
   LayoutDashboard, 
   Users, 
@@ -64,6 +64,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab, onOpe
       title: 'COMMAND & PATIENTS',
       items: [
         { id: 'overview', label: 'Command Centre', icon: LayoutDashboard },
+        { id: 'ambulances', label: 'Ambulances', icon: Ambulance },
         { id: 'patients', label: 'Patients Roster', icon: Users, badge: patients.length },
         { id: 'triage', label: 'Triage Workbench', icon: Stethoscope, badge: pendingTriageCount > 0 ? pendingTriageCount : undefined, badgeColor: 'bg-amber-500' },
         { id: 'doctor-console', label: 'Doctor Console', icon: ClipboardEdit },

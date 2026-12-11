@@ -49,6 +49,7 @@ const TAB_TO_ROUTE: Record<string, string> = {
   'care-coordinator': '/staff/care-coordinator',
   'admin-users': '/staff/admin-users',
   'model-monitor': '/staff/model-monitor',
+  'ambulances': '/staff/ambulances',
 };
 
 /* ─── Sidebar ─────────────────────────────────────────────────────────────── */
@@ -72,6 +73,7 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
   const allSections: { title: string; items: NavItem[] }[] = [
     { title: 'COMMAND & PATIENTS', items: [
       { id: 'overview', label: 'Command Centre', icon: LayoutDashboard },
+      { id: 'ambulances', label: 'Ambulances', icon: Ambulance },
       { id: 'patients', label: 'Patients Roster', icon: Users, badge: patients.length },
       { id: 'triage', label: 'Triage Workbench', icon: Stethoscope, badge: pendingTriage || undefined, badgeColor: 'bg-amber-500' },
       { id: 'doctor-console', label: 'Doctor Console', icon: ClipboardEdit, badge: c5Queue.length || undefined },

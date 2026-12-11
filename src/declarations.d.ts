@@ -169,6 +169,7 @@ declare module 'lucide-react' {
   export const BrainCircuit: Icon;
   export const Calendar: Icon;
   export const Check: Icon;
+  export const Copy: Icon;
   export const Clipboard: Icon;
   export const ClipboardCheck: Icon;
   export const ClipboardEdit: Icon;

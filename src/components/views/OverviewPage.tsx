@@ -28,6 +28,7 @@ import { ForecastChart } from '../charts/ForecastChart';
 import { HOURLY_INFLOW_DATA, FORECAST_DATA, HOSPITAL_METRICS_BASELINE } from '../../data/mockData';
 import { GH_OFFICIAL_INFO } from '../../data/hospitalInfo';
 import { HospitalImage } from '../common/HospitalImage';
+import { AmbulanceMapCard } from '../common/AmbulanceMapCard';
 import { PriorityBadge } from '../ui/Badge';
 import { EmptyState } from '../ui/EmptyState';
 
@@ -678,6 +679,9 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onNavigateTab }) => 
           </div>
         </div>
       </div>
+
+      {/* X1: Ambulance Live Card */}
+      <AmbulanceMapCard compact />
 
       {/* Illustrative 24-72 Hour Predictive Capacity Forecast */}
       <div className="bg-surface border border-border rounded-xl p-4 shadow-xs">
