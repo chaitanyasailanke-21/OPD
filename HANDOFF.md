@@ -128,3 +128,11 @@ Given that most pages already exist, I will:
 **Next:** G0 cleanup. Before each deletion batch, report import dependents, then remove references before files. Start with the Supabase project setup steps; do not start Firebase-dependent deletion until the owner supplies project URL/anon key and configures the schema.
 
 **Known issues:** Strict Level 1–2 rate remains 16.4% against 3.9% true emergencies, despite expected-cost action selection. Age 15–59, age 60+, and complaint-style subgroup recall gaps exceed 0.05 from the best group. `npm test` remains unavailable until G2 adds Vitest. Department accuracy now exceeds the 0.649 threshold at 0.6596.
+
+## 2026-12-13 — G0 cleanup progress
+
+**Done:** Removed unused FastAPI/backend tree, generated dist outputs (removed again after build), stale build output, duplicate rules/config docs, legacy duplicate UI, dev-only preview/Gemini plugins, unused public/portal/legal/app pages and patient modules, and unused express/dotenv/motion dependencies. Reworked route/menu mappings to Nurse and Admin navigation. `npm run build` and `npm run lint` pass.
+
+**Next:** Complete Supabase client/schema and replace active Firebase/C5 imports once the owner completes Supabase setup. Then finish Firebase config/rules deletion and re-run G0 C1–C4. After G0 closes, proceed through remaining groups without waiting for a chat `continue`.
+
+**Known blockers:** `src/context/C5DataContext.tsx`, `src/services/firestoreService.ts`, `src/firebase.ts`, `firebase-applet-config.json`, and active contact/audit/queue/service callers remain connected. G0-C2 and Firebase-related G0-C4 are pending Supabase URL/anon key and schema setup. `npm test` remains unavailable pending G2. Build emits CSS/chunk warnings.

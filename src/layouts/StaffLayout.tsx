@@ -7,8 +7,6 @@
  * - StaffHeader (search + notifications + theme toggle + profile menu)
  * - Outlet (the active staff page)
  * - PatientDrawer, ToastContainer, ConfirmationModal (global overlays)
- * - CoachMarkTour (first-time guide, restartable)
- * - HelpDrawer (FAQ)
  */
 
 import { OfflineIndicator } from '../components/common/OfflineIndicator';
@@ -16,7 +14,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
   Search, Bell, AlertTriangle, X, ExternalLink,
-  Settings, HelpCircle, ChevronDown, User,
+  Settings, ChevronDown, User,
   FileText, Shield, UserCog,
 } from 'lucide-react';
 import {
@@ -39,18 +37,20 @@ import { PatientDrawer } from '../components/common/PatientDrawer';
 import { ToastContainer } from '../components/common/ToastContainer';
 import { ConfirmationModal } from '../components/common/ConfirmationModal';
 import { ThemeToggle } from '../components/common/ThemeToggle';
-import { CoachMarkTour, TOUR_STORAGE_KEY } from '../components/common/CoachMarkTour';
-import { HelpDrawer } from '../components/common/HelpDrawer';
 import { PriorityBadge } from '../components/ui/Badge';
 
 const TAB_TO_ROUTE: Record<string, string> = {
-  overview: '/staff',
-  'doctor-console': '/staff/doctor',
-  'care-coordinator': '/staff/care-coordinator',
-  'admin-users': '/staff/admin-users',
-  'model-monitor': '/staff/model-monitor',
+  triage: '/staff/triage',
+  queues: '/staff/queues',
+  'bed-board': '/staff/bed-board',
+  alerts: '/staff/alerts',
+  patients: '/staff/patients',
+  rules: '/staff/rules',
+  metrics: '/staff/metrics',
+  analytics: '/staff/analytics',
+  'audit-log': '/staff/audit-log',
+  settings: '/staff/settings',
   'ambulances': '/staff/ambulances',
-  'triage-assistant': '/staff/triage-assistant',
 };
 
 /* ─── Sidebar ─────────────────────────────────────────────────────────────── */
@@ -72,31 +72,20 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
 
   interface NavItem { id: string; label: string; icon: React.ComponentType<{className?:string}>; badge?: number|string; badgeColor?: string; subtext?: string; }
   const allSections: { title: string; items: NavItem[] }[] = [
-    { title: 'COMMAND & PATIENTS', items: [
-      { id: 'overview', label: 'Command Centre', icon: LayoutDashboard },
-      { id: 'ambulances', label: 'Ambulances', icon: Ambulance },
-      { id: 'patients', label: 'Patients Roster', icon: Users, badge: patients.length },
-      { id: 'triage', label: 'Triage Workbench', icon: Stethoscope, badge: pendingTriage || undefined, badgeColor: 'bg-amber-500' },
-      { id: 'triage-assistant', label: 'OPD Triage Assistant', icon: BrainCircuit },
-      { id: 'doctor-console', label: 'Doctor Console', icon: ClipboardEdit, badge: c5Queue.length || undefined },
-      { id: 'care-coordinator', label: 'Care Coordinator', icon: PhoneForwarded, badge: pendingCalls || undefined, badgeColor: 'bg-sky-600' },
-    ]},
-    { title: 'BED & NETWORK', items: [
+    { title: 'CARE', items: [
+      { id: 'triage', label: 'Triage', icon: Stethoscope, badge: pendingTriage || undefined, badgeColor: 'bg-amber-500' },
+      { id: 'queues', label: 'Queue', icon: ListOrdered, badge: activeQ },
       { id: 'bed-board', label: 'Bed Board', icon: BedDouble, subtext: `${icuAvail} ICU` },
-      { id: 'bed-finder', label: 'Bed Finder', icon: Crosshair },
-      { id: 'partner-hospitals', label: 'Partner Hospitals', icon: Building2 },
+      { id: 'ambulances', label: 'Ambulances', icon: Ambulance },
+      { id: 'alerts', label: 'Alerts', icon: AlertTriangle, badge: unackAlerts || undefined, badgeColor: 'bg-rose-600' },
+      { id: 'patients', label: 'Patients', icon: Users, badge: patients.length },
     ]},
-    { title: 'CLINICAL WORKFLOW', items: [
-      { id: 'queues', label: 'Queue Operations', icon: ListOrdered, badge: activeQ },
-      { id: 'lab-workflow', label: 'Lab Workflow', icon: FlaskConical, badge: labBottlenecks ? `${labBottlenecks} delay` : undefined, badgeColor: 'bg-rose-500' },
-      { id: 'transfers', label: 'Transfers', icon: Ambulance, badge: pendingTransfers || undefined },
+    { title: 'SAFETY', items: [
+      { id: 'rules', label: 'Rules', icon: Shield },
+      { id: 'metrics', label: 'Metrics', icon: Cpu },
     ]},
-    { title: 'GOVERNANCE', items: [
-      { id: 'alerts', label: 'System Alerts', icon: AlertTriangle, badge: unackAlerts || undefined, badgeColor: 'bg-rose-600' },
+    { title: 'ADMIN', items: [
       { id: 'analytics', label: 'Flow Analytics', icon: BarChart3 },
-      { id: 'admin-users', label: 'Users & Roles', icon: UserCog },
-      { id: 'model-monitor', label: 'Model Monitor', icon: Cpu },
-      { id: 'rules', label: 'Rules & Safety', icon: Shield },
       { id: 'audit-log', label: 'Audit & Governance', icon: FileCheck2 },
       { id: 'settings', label: 'Settings', icon: Settings },
     ]},
@@ -116,7 +105,7 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
   };
 
   const content = (
-    <div className="flex flex-col h-full bg-[#0c1a2e] text-slate-300 select-none">
+    <div className="flex flex-col h-full bg-[#14532D] text-slate-100 select-none">
       {/* Brand */}
       <div className="p-3.5 border-b border-slate-800/80 flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -202,9 +191,7 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
 };
 
 /* ─── Staff Header ────────────────────────────────────────────────────────── */
-const StaffHeader: React.FC<{ onOpenHelp: () => void }> = ({
-  onOpenHelp,
-}) => {
+const StaffHeader: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { locale } = useLanguage();
@@ -400,7 +387,6 @@ const StaffHeader: React.FC<{ onOpenHelp: () => void }> = ({
                   ...(canAccessTab(activeRole, 'settings')
                     ? [{ icon: Settings, label: 'Settings', action: () => { navigate('/staff/settings'); setShowProfile(false); } }]
                     : []),
-                  { icon: HelpCircle, label: 'Help & FAQ', action: () => { onOpenHelp(); setShowProfile(false); } },
                   { icon: FileText, label: 'Terms of Use', action: () => { navigate('/terms'); setShowProfile(false); } },
                   { icon: Shield, label: 'Privacy Policy', action: () => { navigate('/privacy'); setShowProfile(false); } },
                 ].map(item => (
@@ -421,11 +407,6 @@ const StaffHeader: React.FC<{ onOpenHelp: () => void }> = ({
 /* ─── StaffLayout (root) ──────────────────────────────────────────────────── */
 export const StaffLayout: React.FC = () => {
   const navigate = useNavigate();
-  const [helpOpen, setHelpOpen] = useState(false);
-  const [showTour, setShowTour] = useState(() => {
-    if (typeof localStorage === 'undefined') return false;
-    return !localStorage.getItem(TOUR_STORAGE_KEY);
-  });
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-text antialiased">
@@ -435,7 +416,7 @@ export const StaffLayout: React.FC = () => {
         <Sidebar onOpenDisplay={() => navigate('/display')} />
 
         <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-          <StaffHeader onOpenHelp={() => setHelpOpen(true)} />
+          <StaffHeader />
           <main className="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto">
             <Outlet />
           </main>
@@ -448,15 +429,6 @@ export const StaffLayout: React.FC = () => {
       <ToastContainer />
       <ConfirmationModal />
 
-      {/* First-time tour */}
-      {showTour && <CoachMarkTour onDone={() => setShowTour(false)} />}
-
-      {/* Help drawer */}
-      <HelpDrawer
-        open={helpOpen}
-        onClose={() => setHelpOpen(false)}
-        onRestartTour={() => { setHelpOpen(false); localStorage.removeItem(TOUR_STORAGE_KEY); setShowTour(true); }}
-      />
     </div>
   );
 };

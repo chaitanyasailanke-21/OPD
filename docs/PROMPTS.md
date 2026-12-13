@@ -129,3 +129,13 @@ No `manifest.webmanifest` / `site.webmanifest` exists in `public/`. The only man
 **Result:** Validation primary 0.568273 versus same-period baseline 0.456895; emergency recall 0.911628 (196/215); safety 0.428126; department accuracy 0.659565; red-flag micro-F1 0.631148. Strict L1–2 rate is 16.37% versus 3.89% true emergency rate; over-triage cost is 2,375.0. The 8,872-row submission format check passed. Wait median for true emergencies: 21.23 min FCFS versus 0.35 min using predicted priority. Fairness gaps over 0.05 are called out in `docs/H1_RESULTS.md`.
 
 **Checks:** `npm run lint` PASS; `npm run build` PASS; `npm test` unavailable (no test script yet). Python time-split evaluator and prediction format check PASS.
+
+---
+
+## 2026-12-13 — G0 cleanup batch
+
+**Prompt summary:** Remove dead/duplicate project files in dependency-checked batches; remove FastAPI backend; keep the Python H1 pipeline; reduce app routes and staff roles; remove obsolete packages while preserving build/lint.
+
+**Result:** Removed the independent dead files/pages/modules/backend and unused package dependencies. Kept active Firebase/C5 dependencies pending the requested Supabase project URL, anon key, Appendix A schema setup, and disabled public signups. Current tracked footprint: 342 files at G0 start, 204 remaining after this batch (138 deleted). Submission preserved. Build and lint pass; test command not yet defined until G2.
+
+**Dependencies reported:** `CoachMarkTour` and `HelpDrawer` were imported by StaffLayout, so those layout imports/UI hooks were removed first. Removed route imports before deleting specified pages. `appointmentService` had a type-only dependency from calendarUtils; calendarUtils was unreferenced and removed before appointmentService. Charts, mockData, hospitalInfo, and C5 seed/context files remain where active imports exist.

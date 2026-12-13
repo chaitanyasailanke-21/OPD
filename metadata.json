@@ -1,6 +1,0 @@
-{
-  "name": "Government Hospital TriageIQ",
-  "description": "Emergency coordination and hospital operations platform for the Government Hospital (TriageIQ).",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
