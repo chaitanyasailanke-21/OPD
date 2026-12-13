@@ -3,13 +3,31 @@
 TalentAP Mega Hackathon 2026 / Problem H1 -- Chandrapuri District Hospital (fictional).
 All data is synthetic. No real patients.
 
-## Scores (official evaluate.py, 21,455 training labels)
+## Scores
 
-| Metric | Ours | Baseline |
-|---|---|---|
-| Primary Score | 0.654 | 0.464 |
-| Emergency Recall | 1.000 (855/855) | 0.554 |
-| Safety | 0.624 | 0.420 |
+The primary result below is the saved time-split validation run, evaluated with
+the official `evaluate.py` scorer on 5,533 held-out visits (Aug 23–29). It is a
+better estimate of later-period performance than scoring the same rows used to
+fit the model.
+
+| Metric | Model | Same-period baseline |
+|---|---:|---:|
+| Primary Score | 0.5683 | 0.4569 |
+| Emergency Recall | 0.9116 (196/215) | 0.5395 |
+| Normalised Safety | 0.4281 | 0.4162 |
+| Department Accuracy | 0.6596 | 0.6439 |
+| Red-flag micro-F1 | 0.6311 | 0.3487 |
+
+The strict Level 1–2 prediction rate was 16.4%, compared with a 3.9% true
+emergency rate. The elevated rate reflects the scorer's 20-point penalty for a
+missed emergency. On this split, total cost was 4,678.5 versus 4,775.7 for the
+baseline (4,776.0) and 8,181.0 for the all-Level-4 reference. Over-triage contributed
+2,375.0 cost points and abstentions contributed 1,333.5.
+
+An earlier full-training evaluation scored 0.6537 with 1.000 emergency recall
+(855/855). That is an in-sample result and should not be read as expected
+generalisation performance. The baseline's 0.4645 full-training score is also
+in-sample; the table uses the baseline rerun on the same held-out week.
 
 ## Quick Start
 

@@ -94,4 +94,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser(description="Train, validate, and save the full H1 pipeline.")
+    ap.add_argument("--data-dir", default=str(Path(__file__).resolve().parents[2] / "data"))
+    args = ap.parse_args()
+    os.environ["H1_DATA_DIR"] = str(Path(args.data_dir).resolve())
+    from FULL_CODE.h1_triage.honest_eval import main as train_full_pipeline
+    train_full_pipeline()

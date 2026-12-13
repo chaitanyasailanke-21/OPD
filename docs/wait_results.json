@@ -1,0 +1,11 @@
+{
+  "population": "validation-period visits found in arrival_log.csv",
+  "visits": 5533,
+  "true_emergencies": 215,
+  "doctors": 2,
+  "consult_minutes_source": "arrival_log.csv",
+  "fcfs_emergency_median_minutes": 21.23,
+  "predicted_priority_emergency_median_minutes": 0.35,
+  "priority": "validation-predicted level ascending, ties by arrival; ABSTAIN enters at level 2",
+  "limitation": "Estimate covers only validation-period arrivals present in the log; non-preemptive simulation assumes both doctors start at 08:00 and no no-shows/transfers."
+}

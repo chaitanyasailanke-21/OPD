@@ -120,3 +120,11 @@ Given that most pages already exist, I will:
 ---
 
 **Status:** Repository inspection complete. Ready to begin detailed page analysis.
+
+## 2026-12-13 — Group 1 H1 closeout
+
+**Done:** Re-ran the full rules + calibrated model pipeline on the untouched 2026-08-23–29 validation window after training on 2026-08-03–22. Saved the current report at `docs/H1_RESULTS.md`, machine-readable scores at `FULL_CODE/h1_triage/reports/validation.json`, predicted-priority wait results at `docs/wait_results.json`, and regenerated `submission/H1_predictions.csv`. The bundle is generated locally and is not included in the Group 1 commit.
+
+**Next:** G0 cleanup. Before each deletion batch, report import dependents, then remove references before files. Start with the Supabase project setup steps; do not start Firebase-dependent deletion until the owner supplies project URL/anon key and configures the schema.
+
+**Known issues:** Strict Level 1–2 rate remains 16.4% against 3.9% true emergencies, despite expected-cost action selection. Age 15–59, age 60+, and complaint-style subgroup recall gaps exceed 0.05 from the best group. `npm test` remains unavailable until G2 adds Vitest. Department accuracy now exceeds the 0.649 threshold at 0.6596.

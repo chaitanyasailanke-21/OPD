@@ -1,13 +1,13 @@
 """
-predict.py — Generate submission/H1_predictions.csv.
+predict.py — H1 submission generator + interactive CLI.
 
-Usage (from project root):
-    python -m FULL_CODE.h1_triage.predict
-    python -m FULL_CODE.h1_triage.predict --team-id TEAM_XXXX
-    python -m FULL_CODE.h1_triage.predict --interactive
+If the trained bundle exists (FULL_CODE/h1_triage/models/h1_bundle.pkl,
+produced by honest_eval.py), the final policy is applied end-to-end:
+rules floors -> calibrated level probabilities -> expected-cost action ->
+per-code red-flag policies -> department policy.
 
-Output columns (matches evaluate.py exactly):
-    visit_id, triage_level, department, red_flags, confidence
+Otherwise falls back to the rules-only path (no ML), preserving the
+Section-8 hard escalation layer in both modes.
 """
 from __future__ import annotations
 import argparse, os, sys
@@ -16,210 +16,171 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 
-from FULL_CODE.h1_triage.utils.vitals import clean, _age_years, level1_vital, danger_zone_vitals
+from FULL_CODE.h1_triage.utils.vitals import clean, _age_years
 from FULL_CODE.h1_triage.utils.text_features import extract
 from FULL_CODE.h1_triage.utils.red_flags import evaluate_red_flags
-from FULL_CODE.h1_triage.models.rules_engine import evaluate as rules_evaluate, ABSTAIN
-from FULL_CODE.h1_triage.models.ml_model import (
-    TriageModel, build_feature_row, build_feature_dataframe, MODEL_PATH, ABSTAIN_THRESHOLD,
+from FULL_CODE.h1_triage.utils.red_flag_text import (
+    apply_red_flag_policies, frame_keywords, keyword_flags, row_text,
 )
+from FULL_CODE.h1_triage.models.rules_engine import evaluate as rules_evaluate, ABSTAIN
+from FULL_CODE.h1_triage.models.ml_model import build_feature_row, MODEL_PATH
+from FULL_CODE.h1_triage.utils.department_features import build_department_feature_row
+from FULL_CODE.h1_triage import decision as D
+
+BUNDLE_PATH = Path(MODEL_PATH).with_name("h1_bundle.pkl")
 
 
-# ─── Single-patient pipeline ─────────────────────────────────────────────────
-
-def triage_one(row: dict, model: TriageModel | None = None) -> dict:
-    """
-    Full pipeline for one patient row dict.
-    Returns: triage_level, department, red_flags (list), confidence, reasoning (list)
-    """
-    age = _age_years(row.get("age_years", 0), row.get("age_months"))
-    pregnant = str(row.get("pregnant", "") or "")
-    sex      = str(row.get("sex", "") or "")
-
+def row_artifacts(row: dict, rf_kw_flags: set[str] | None = None) -> dict:
+    age = _age_years(row.get("age_years"), row.get("age_months"))
+    preg = str(row.get("pregnant", "") or "")
+    sex = str(row.get("sex", "") or "")
     cv = clean(
-        bp_systolic  = row.get("bp_systolic"),
-        bp_diastolic = row.get("bp_diastolic"),
-        pulse_bpm    = row.get("pulse_bpm"),
-        temp_c       = row.get("temp_c"),
-        spo2_pct     = row.get("spo2_pct"),
+        bp_systolic=row.get("bp_systolic"), bp_diastolic=row.get("bp_diastolic"),
+        pulse_bpm=row.get("pulse_bpm"), temp_c=row.get("temp_c"),
+        spo2_pct=row.get("spo2_pct"),
     )
-
     feat = extract(
-        chief_complaint    = row.get("chief_complaint"),
-        known_conditions   = row.get("known_conditions"),
-        current_medications= row.get("current_medications"),
-        age_years          = float(row.get("age_years", 0) or 0),
-        age_months         = row.get("age_months"),
-        sex                = sex,
-        pregnant           = pregnant,
+        chief_complaint=row.get("chief_complaint"),
+        known_conditions=row.get("known_conditions"),
+        current_medications=row.get("current_medications"),
+        age_years=float(row.get("age_years", 0) or 0),
+        age_months=row.get("age_months"), sex=sex, pregnant=preg,
     )
-
-    resp_distress = bool(feat.get("rf_resp_distress", 0.0))
-    rf_codes = evaluate_red_flags(feat, cv, age, sex=sex, pregnant=pregnant)
-    rd = rules_evaluate(cv, rf_codes, feat, age, pregnant=pregnant, resp_distress=resp_distress)
-
-    # ML overlay (if model available and rules didn't fire Level 1)
-    ml_level = None
-    ml_conf  = 0.5
-    if model is not None and model.is_trained and rd.triage_level not in (1, ABSTAIN):
-        feat_row = build_feature_row(row)
-        X = pd.DataFrame([feat_row]).fillna(-1.0)
-        preds, proba = model.predict(X, return_proba=True)
-        ml_level = int(preds[0])
-        ml_conf  = float(proba[0].max())
-
-        if rd.triage_level == ABSTAIN:
-            if ml_conf >= ABSTAIN_THRESHOLD:
-                rd.triage_level = ml_level
-                rd.department   = "Emergency/Casualty" if ml_level <= 2 else rd.department
-            # else keep ABSTAIN
-        else:
-            rules_int = int(rd.triage_level)
-            # ML can only make a case MORE urgent (lower level), never less urgent
-            # Exception: if rules said 4/5 and ML says 2 with no red flags,
-            # cap ML at 3 to avoid false over-triage
-            ml_capped = ml_level
-            if rules_int >= 4 and ml_level <= 2 and not rf_codes:
-                ml_capped = 3   # don't blast straight to Level 2 without a red flag
-            merged = min(rules_int, ml_capped)
-            rd.triage_level = merged
-            if merged <= 2:
-                rd.department = "Emergency/Casualty"
-
-    # Confidence
-    if rd.triage_level == ABSTAIN:
-        conf = 0.30
-    elif rd.triage_level in (1, 2):
-        conf = max(ml_conf, 0.80) if ml_level is not None else 0.85
-    else:
-        conf = ml_conf if ml_level is not None else 0.60
-
-    return {
-        "triage_level": rd.triage_level,
-        "department":   rd.department,
-        "red_flags":    rd.red_flags,
-        "confidence":   round(conf, 3),
-        "reasoning":    rd.reasoning,
-        "vital_rules":  rd.vital_rules,
-    }
+    kw = evaluate_red_flags(feat, cv, age, sex=sex, pregnant=preg)
+    rd = rules_evaluate(cv, kw, feat, age, pregnant=preg,
+                        resp_distress=bool(feat.get("rf_resp_distress", 0.0)))
+    return {"feat_row": build_feature_row(row), "dept_feat_row": build_department_feature_row(row), "rf_text": row_text(row),
+            "rule_flags": set(kw),
+            "kw_flags": set(rf_kw_flags if rf_kw_flags is not None else keyword_flags(row)),
+            "rd_level": rd.triage_level, "rd_dept": rd.department,
+            "rd_abstain": rd.is_abstain}
 
 
-# ─── Batch prediction ─────────────────────────────────────────────────────────
+def triage_one(row: dict, bundle: dict | None = None,
+               rf_kw_flags: set[str] | None = None,
+               red_flags_override: list[str] | None = None) -> dict:
+    art = row_artifacts(row, rf_kw_flags=rf_kw_flags)
+    if bundle is None:
+        rd_level = art["rd_level"]
+        dept = "" if rd_level == ABSTAIN else art["rd_dept"]
+        conf = 0.30 if rd_level == ABSTAIN else (0.85 if rd_level in (1, 2) else 0.60)
+        return {"triage_level": rd_level, "department": dept,
+                "red_flags": sorted(art["rule_flags"]), "confidence": conf,
+                "reasoning": [], "vital_rules": []}
+    if red_flags_override is not None:
+        art["red_flags_override"] = red_flags_override
+    res = D.apply_final(art, bundle)
+    return {"triage_level": res["level"], "department": res["department"],
+            "red_flags": res["red_flags"], "confidence": res["confidence"],
+            "reasoning": [], "vital_rules": []}
 
-def predict_batch(data_dir: str, model: TriageModel | None, team_id: str) -> pd.DataFrame:
-    intake_path = os.path.join(data_dir, "intake_test.csv")
-    if not os.path.exists(intake_path):
+
+def predict_batch(data_dir: str, bundle: dict | None) -> pd.DataFrame:
+    path = os.path.join(data_dir, "intake_test.csv")
+    if not os.path.exists(path):
         raise FileNotFoundError(f"intake_test.csv not found in {data_dir!r}")
-
-    df = pd.read_csv(intake_path, encoding="utf-8")
-    print(f"[predict] {len(df)} test rows")
-
-    rows_out = []
-    for _, r in df.iterrows():
-        res = triage_one(r.to_dict(), model=model)
-        rows_out.append({
-            "visit_id":     r["visit_id"],
+    df = pd.read_csv(path, encoding="utf-8")
+    print(f"[predict] {len(df)} test rows  (bundle={'yes' if bundle else 'rules-only'})")
+    rows = []
+    keyword_rows = frame_keywords(df) if bundle else [set() for _ in range(len(df))]
+    flag_rows = apply_red_flag_policies(df, bundle) if bundle else [None] * len(df)
+    for idx, r in df.iterrows():
+        res = triage_one(r.to_dict(), bundle=bundle,
+                         rf_kw_flags=keyword_rows[idx],
+                         red_flags_override=flag_rows[idx])
+        rows.append({
+            "visit_id": r["visit_id"],
             "triage_level": str(res["triage_level"]),
-            "department":   res["department"],
-            "red_flags":    ";".join(res["red_flags"]),
-            "confidence":   res["confidence"],
+            "department": res["department"] or "",
+            "red_flags": ";".join(res["red_flags"]),
+            "confidence": res["confidence"],
         })
-
-    out = pd.DataFrame(rows_out)
-    print(f"[predict] Level distribution:\n{out.triage_level.value_counts().sort_index()}")
+    out = pd.DataFrame(rows)
+    print("[predict] dist:", out.triage_level.value_counts().sort_index().to_dict())
     return out
 
 
-# ─── Interactive CLI ──────────────────────────────────────────────────────────
-
 LEVEL_LABELS = {
-    "1":      "LEVEL 1 — RESUSCITATION (immediate)",
-    "2":      "LEVEL 2 — EMERGENCY     (≤ 15 min)",
-    "3":      "LEVEL 3 — URGENT        (≤ 60 min)",
-    "4":      "LEVEL 4 — LESS URGENT   (≤ 2 hr)",
-    "5":      "LEVEL 5 — NON-URGENT    (≤ 4 hr)",
-    ABSTAIN:  "ABSTAIN — Send to nurse now",
+    "1": "LEVEL 1 — RESUSCITATION (immediate)",
+    "2": "LEVEL 2 — EMERGENCY     (<= 15 min)",
+    "3": "LEVEL 3 — URGENT       (<= 60 min)",
+    "4": "LEVEL 4 — LESS URGENT  (<= 2 hr)",
+    "5": "LEVEL 5 — NON-URGENT   (<= 4 hr)",
+    ABSTAIN: "ABSTAIN — Send to nurse now",
 }
 
-def interactive_cli(model: TriageModel | None) -> None:
-    print("\n" + "═"*60)
-    print("  H1 OPD Triage Assistant — Chandrapuri District Hospital")
-    print("  (Demo — Advisory Only)")
-    print("═"*60)
-    ask = lambda p, t=str: (lambda v: None if not v.strip() else (t(v) if t!=str else v))(input(f"  {p}: ").strip())
+
+def interactive_cli(bundle: dict | None) -> None:
+    print("\n" + "=" * 60)
+    print("  H1 OPD Triage Assistant — Chandrapuri District Hospital (DEMO)")
+    print("=" * 60)
+    ask = lambda p, t=str: (lambda v: None if not v.strip() else v)(input(f"  {p}: ").strip())
+
+    def num(p):
+        v = input(f"  {p}: ").strip()
+        try:
+            return float(v) if v else None
+        except ValueError:
+            return None
 
     row = {
-        "age_years":    ask("Age (years)", float) or 30,
-        "age_months":   ask("Age in months (infants <2 y, else blank)"),
-        "sex":          ask("Sex (M/F/Other)") or "",
-        "pregnant":     ask("Pregnant? (Y/N, blank if N/A)") or "",
-        "bp_systolic":  ask("Systolic BP (mmHg)", float),
-        "bp_diastolic": ask("Diastolic BP (mmHg)", float),
-        "pulse_bpm":    ask("Pulse (bpm)", float),
-        "temp_c":       ask("Temperature (°C)", float),
-        "spo2_pct":     ask("SpO₂ (%)", float),
+        "age_years": num("Age (years)") or 30,
+        "age_months": num("Age months (infants)"),
+        "sex": ask("Sex (M/F/Other)") or "",
+        "pregnant": ask("Pregnant? (Y/N)") or "",
+        "bp_systolic": num("Systolic BP (mmHg)"),
+        "bp_diastolic": num("Diastolic BP (mmHg)"),
+        "pulse_bpm": num("Pulse (bpm)"),
+        "temp_c": num("Temperature (C or F — auto-converts)"),
+        "spo2_pct": num("SpO2 (%)"),
         "chief_complaint": ask("Chief complaint"),
         "known_conditions": ask("Known conditions"),
         "current_medications": ask("Current medications"),
     }
-
-    res = triage_one(row, model=model)
+    res = triage_one(row, bundle=bundle)
     lvl = str(res["triage_level"])
-    print("\n" + "─"*60)
-    print(f"  🏥 {LEVEL_LABELS.get(lvl, lvl)}")
-    print(f"  📍 Department: {res['department'] or '—'}")
-    if res["vital_rules"]:
-        print(f"  ⚠️  Vital rules fired: {', '.join(res['vital_rules'])}")
+    print("\n" + "-" * 60)
+    print(f"  TRIAGE: {LEVEL_LABELS.get(lvl, lvl)}")
+    print(f"  Department: {res['department'] or '—'}")
     if res["red_flags"]:
-        print(f"  🚨 Red flags: {', '.join(res['red_flags'])}")
-    print(f"  🎯 Confidence: {res['confidence']:.0%}")
-    print(f"\n  Reasoning:")
-    for line in res["reasoning"]:
-        print(f"    • {line}")
-    print("─"*60)
-    print("  ⚠️  Advisory only. Qualified clinical staff make final decisions.")
-    print("═"*60 + "\n")
+        print(f"  Red flags: {', '.join(res['red_flags'])}")
+    print(f"  Confidence: {res['confidence']:.0%}")
+    print("-" * 60)
+    print("  Advisory only. A clinician decides.")
+    print("=" * 60 + "\n")
 
-
-# ─── Main ─────────────────────────────────────────────────────────────────────
 
 def main():
-    root = Path(__file__).resolve().parent.parent.parent
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data-dir",    default=str(root / "data"))
-    ap.add_argument("--model",       default=MODEL_PATH)
-    ap.add_argument("--out",         default=str(root / "submission" / "H1_predictions.csv"))
-    ap.add_argument("--team-id",     default="TEAM_PLACEHOLDER",
-                    help="Your hackathon team ID (replace before submitting)")
+    ap.add_argument("--data-dir", default=str(ROOT / "data"))
+    ap.add_argument("--out", default=str(ROOT / "submission" / "H1_predictions.csv"))
     ap.add_argument("--interactive", action="store_true")
-    ap.add_argument("--evaluate",    action="store_true")
-    ap.add_argument("--eval-truth",  default=str(root / "data" / "train_labels.csv"))
     args = ap.parse_args()
 
-    model = None
-    if os.path.exists(args.model):
-        model = TriageModel.load(args.model)
+    bundle = None
+    if BUNDLE_PATH.exists():
+        bundle = D.load_bundle(str(BUNDLE_PATH))
+        print(f"[predict] bundle loaded: {BUNDLE_PATH.name}")
     else:
-        print(f"[predict] No model at {args.model!r}. Using rules only. Run train.py first.")
+        print("[predict] no bundle found — rules-only mode. Run honest_eval.py first.")
 
     if args.interactive:
-        interactive_cli(model)
+        interactive_cli(bundle)
         return
 
-    out_df = predict_batch(args.data_dir, model, args.team_id)
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
-    out_df.to_csv(args.out, index=False, encoding="utf-8")
-    print(f"[predict] Submission → {args.out}")
+    out = predict_batch(args.data_dir, bundle)
+    out["red_flags"] = out["red_flags"].fillna("")
+    out["department"] = out["department"].fillna("")
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    out.to_csv(args.out, index=False, encoding="utf-8")
+    print(f"[predict] submission -> {args.out}")
 
-    if args.evaluate and os.path.exists(args.eval_truth):
-        import subprocess
-        print("\n[predict] Running evaluate.py …")
-        subprocess.run([sys.executable, str(root / "evaluate.py"),
-                        "--submission", args.out,
-                        "--truth", args.eval_truth,
-                        "--out", str(root / "score_train.json")], check=False)
+    from evaluate import load_submission
+    load_submission(args.out)
+    print("[predict] FORMAT CHECK: PASS")
 
 
 if __name__ == "__main__":

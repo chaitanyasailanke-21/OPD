@@ -749,13 +749,13 @@ export const TriageAssistantPage: React.FC = () => {
           <div className="bg-surface border border-border rounded-xl p-4">
             <div className="flex items-center gap-2 pb-2 border-b border-border mb-3">
               <CheckCircle2 className="w-4 h-4 text-teal-500" />
-              <h2 className="text-sm font-bold text-text">Emergency Recall (Train Set)</h2>
+              <h2 className="text-sm font-bold text-text">Time-Split Validation</h2>
             </div>
             <div className="grid grid-cols-3 gap-3 text-center">
               {[
-                { label: "Emergency Recall", value: "100%", sub: "855/855 caught", colour: "text-green-600 dark:text-green-400" },
-                { label: "Primary Score", value: "0.654", sub: "vs baseline 0.464", colour: "text-teal-600 dark:text-teal-300" },
-                { label: "Safety", value: "62.4%", sub: "cost vs reference", colour: "text-blue-600 dark:text-blue-400" },
+                { label: "Primary Score", value: "0.568", sub: "5,533 held-out visits", colour: "text-teal-600 dark:text-teal-300" },
+                { label: "Emergency Recall", value: "91.2%", sub: "196/215 caught", colour: "text-amber-600 dark:text-amber-400" },
+                { label: "Red-Flag F1", value: "0.631", sub: "vs baseline 0.349", colour: "text-blue-600 dark:text-blue-400" },
               ].map(stat => (
                 <div key={stat.label} className="bg-surface-muted rounded-lg p-3">
                   <div className={`text-lg font-black ${stat.colour}`}>{stat.value}</div>
@@ -765,8 +765,8 @@ export const TriageAssistantPage: React.FC = () => {
               ))}
             </div>
             <p className="text-[10px] text-text-muted mt-3">
-              Scored by official evaluate.py against 21,455 labelled training visits.
-              Missed emergency = 20× cost penalty. ABSTAIN on true emergency = 0 cost (safe).
+              Official scorer on Aug 23–29 held-out data. Safety: 42.8%; department accuracy: 66.0%.
+              Strict Level 1–2 rate: 16.4% vs 3.9% true emergencies. Earlier in-sample score: 0.654.
             </p>
           </div>
         </div>

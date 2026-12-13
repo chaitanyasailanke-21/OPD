@@ -119,3 +119,13 @@ The tracked `.rename-backup/` tree (e.g. AGENTS.md, HANDOFF.md, .kiro/steering/p
 ### G. PWA manifest
 
 No `manifest.webmanifest` / `site.webmanifest` exists in `public/`. The only manifest is `public/images/real/manifest.json` (image credit metadata, see section A). App title metadata lives in `index.html` (see section A).
+
+---
+
+## 2026-12-13 — Group 1 H1 closeout prompt and result
+
+**Prompt summary:** Revalidate the full H1 rules/model pipeline with the dated train/validation split; choose expected-cost actions with a hard Section 8 floor; optimize per-code text red flags without holdout tuning; include sex/pregnancy in department features; report emergency recall and over-triage by age, sex, and complaint style; refit on all training rows; regenerate and format-check the submission; estimate waits using predicted priority.
+
+**Result:** Validation primary 0.568273 versus same-period baseline 0.456895; emergency recall 0.911628 (196/215); safety 0.428126; department accuracy 0.659565; red-flag micro-F1 0.631148. Strict L1–2 rate is 16.37% versus 3.89% true emergency rate; over-triage cost is 2,375.0. The 8,872-row submission format check passed. Wait median for true emergencies: 21.23 min FCFS versus 0.35 min using predicted priority. Fairness gaps over 0.05 are called out in `docs/H1_RESULTS.md`.
+
+**Checks:** `npm run lint` PASS; `npm run build` PASS; `npm test` unavailable (no test script yet). Python time-split evaluator and prediction format check PASS.
