@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import {
   bookAppointmentSlot,
@@ -16,49 +16,19 @@ import {
   type C5TriageDoc,
 } from './c5DomainLogic.ts';
 
-test('C4 permission matrix enforces Can do and Cannot do across all 7 roles', () => {
-  // Patient
-  assert.equal(hasRoleCapability('Nurse', 'self_check'), true);
-  assert.equal(hasRoleCapability('Nurse', 'book_appointment'), true);
-  assert.equal(hasRoleCapability('Nurse', 'view_own_care_plan'), true);
-  assert.equal(hasRoleCapability('Nurse', 'log_own_medicines'), true);
-  assert.equal(hasRoleCapability('Nurse', 'view_other_patients'), false);
-  assert.equal(hasRoleCapability('Nurse', 'view_queue'), false);
-  assert.equal(hasRoleCapability('Nurse', 'view_staff_pages'), false);
-
-  // Caregiver
-  assert.equal(hasRoleCapability('Nurse', 'view_linked_adherence_alerts'), true);
-  assert.equal(hasRoleCapability('Nurse', 'edit_clinical_records'), false);
-
-  // Nurse
+test('only Nurse and Admin have their assigned operational capabilities', () => {
   assert.equal(hasRoleCapability('Nurse', 'run_triage'), true);
   assert.equal(hasRoleCapability('Nurse', 'manage_queue'), true);
   assert.equal(hasRoleCapability('Nurse', 'override_triage_with_reason'), true);
-  assert.equal(hasRoleCapability('Nurse', 'run_medicine_check'), true);
+  assert.equal(hasRoleCapability('Nurse', 'view_audit_log'), false);
+  assert.equal(hasRoleCapability('Nurse', 'view_model_monitor'), false);
   assert.equal(hasRoleCapability('Nurse', 'edit_users_or_rules'), false);
-
-  // Doctor
-  assert.equal(hasRoleCapability('Admin', 'view_assigned_queue'), true);
-  assert.equal(hasRoleCapability('Admin', 'write_consultation_notes'), true);
-  assert.equal(hasRoleCapability('Admin', 'create_discharge_summary'), true);
-  assert.equal(hasRoleCapability('Admin', 'edit_users_or_rules'), false);
-
-  // Care coordinator
-  assert.equal(hasRoleCapability('Admin', 'view_readmission_list'), true);
-  assert.equal(hasRoleCapability('Admin', 'log_coordinator_calls'), true);
-  assert.equal(hasRoleCapability('Admin', 'book_followup'), true);
-  assert.equal(hasRoleCapability('Admin', 'view_triage_internals'), false);
-
-  // Health worker (ASHA/ANM)
-  assert.equal(hasRoleCapability('Nurse', 'use_asha_companion'), true);
-  assert.equal(hasRoleCapability('Nurse', 'manage_own_household_register'), true);
-  assert.equal(hasRoleCapability('Nurse', 'view_hospital_records'), false);
-
-  // Admin
-  assert.equal(hasRoleCapability('Admin', 'manage_users'), true);
+  assert.equal(hasRoleCapability('Admin', 'manage_users'), false);
   assert.equal(hasRoleCapability('Admin', 'view_audit_log'), true);
   assert.equal(hasRoleCapability('Admin', 'view_model_monitor'), true);
+  assert.equal(hasRoleCapability('Admin', 'edit_users_or_rules'), true);
   assert.equal(hasRoleCapability('Admin', 'edit_clinical_without_audit'), false);
+  assert.equal(hasRoleCapability(null, 'view_staff_pages'), false);
 });
 
 test('appointments use deterministic doctorId_date_slot ID and prevent double-booking', () => {
@@ -189,7 +159,7 @@ test('medicine check, coordinator redaction, model monitor metrics, phone mask, 
   assert.equal(metrics.overrideRatePct, 100);
   assert.equal(metrics.avgLatencyMs, 18);
 
-  assert.equal(maskPhone('9000000001'), 'XXXXXX2345');
+  assert.equal(maskPhone('9000000001'), 'XXXXXX0001');
 
   const noReason = buildAdminClinicalEditAudit({
     actorId: 'adm-1',

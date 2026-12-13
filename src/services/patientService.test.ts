@@ -1,5 +1,9 @@
-import test from 'node:test';
+import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
+vi.mock('../data/mockData', async importOriginal => ({
+  ...(await importOriginal<typeof import('../data/mockData')>()),
+  INITIAL_PATIENTS: (await import('../test-data/legacyServiceFixtures')).demoPatients,
+}));
 import { getPatients, registerPatientApi } from './patientService.ts';
 
 test('getPatients gracefully falls back to synthetic mock data when backend is unreachable', async () => {

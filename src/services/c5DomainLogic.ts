@@ -265,9 +265,9 @@ export const C4_CAPABILITY_MATRIX: Record<
     cannotLabel: 'Edit users or rules',
   },
   Admin: {
-    canDo: ['manage_users','edit_users_or_rules','view_audit_log','view_model_monitor','view_staff_pages','view_queue','view_triage_internals','run_triage','manage_queue','edit_clinical_records'],
+    canDo: ['edit_users_or_rules','view_audit_log','view_model_monitor','view_staff_pages','view_queue','view_triage_internals','run_triage','manage_queue','edit_clinical_records'],
     cannotDo: ['edit_clinical_without_audit'],
-    canLabel: 'Manage users, view audit log, view model monitor, full clinical access',
+    canLabel: 'View audit log and model metrics, edit settings, full clinical access',
     cannotLabel: 'Edit a clinical record without an audit entry',
   },
 };

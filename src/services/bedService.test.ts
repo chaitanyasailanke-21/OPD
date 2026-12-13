@@ -1,5 +1,9 @@
-import test from 'node:test';
+import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
+vi.mock('../data/mockData', async importOriginal => ({
+  ...(await importOriginal<typeof import('../data/mockData')>()),
+  INITIAL_BEDS: (await import('../test-data/legacyServiceFixtures')).demoBeds,
+}));
 import { getBeds, updateBedStatusApi, reserveBedApi } from './bedService.ts';
 import { matchLocalBeds } from './hospitalLogic.ts';
 

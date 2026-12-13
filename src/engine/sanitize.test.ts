@@ -8,7 +8,7 @@
  *   node --import tsx --test src/engine/sanitize.test.ts
  */
 
-import { describe, it } from 'node:test';
+import { describe, it } from 'vitest';
 import assert from 'node:assert/strict';
 import { sanitizeIntake } from './sanitize.ts';
 import type { SanitizeInput } from './sanitize.ts';
