@@ -13,7 +13,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
   Search, Bell, AlertTriangle, X, ExternalLink,
-  Settings, ChevronDown, User, LogOut, Radio, WifiOff,
+  Settings, ChevronDown, User, LogOut,
   FileText, Shield,
 } from 'lucide-react';
 import {
@@ -25,12 +25,9 @@ import {
 
 import { useAuth } from '../context/AuthContext';
 import { useHospital } from '../context/HospitalContext';
-import { useLanguage } from '../context/LanguageContext';
 import { canAccessTab, getTabForPath } from '../config/roles';
 import { BRAND } from '../config/hospital';
-import { DisclaimerBanner } from '../components/common/DisclaimerBanner';
 import { ClinicalFooter } from '../components/common/ClinicalFooter';
-import { LanguageToggle } from '../components/common/LanguageToggle';
 import { PatientDrawer } from '../components/common/PatientDrawer';
 import { ToastContainer } from '../components/common/ToastContainer';
 import { ConfirmationModal } from '../components/common/ConfirmationModal';
@@ -39,27 +36,13 @@ import { PriorityBadge } from '../components/ui/Badge';
 import { QuickTriageDialog } from '../components/views/QuickTriageDialog';
 import conditionCatalog from '../data/conditions_catalog.json';
 
-function useOnlineStatus() {
-  const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine);
-  useEffect(() => {
-    const onOnline = () => setOnline(true);
-    const onOffline = () => setOnline(false);
-    window.addEventListener('online', onOnline);
-    window.addEventListener('offline', onOffline);
-    return () => {
-      window.removeEventListener('online', onOnline);
-      window.removeEventListener('offline', onOffline);
-    };
-  }, []);
-  return online;
-}
-
 const TAB_TO_ROUTE: Record<string, string> = {
   triage: '/staff/triage',
   queues: '/staff/queues',
   'bed-board': '/staff/bed-board',
   alerts: '/staff/alerts',
   patients: '/staff/patients',
+  logs: '/staff/logs',
   rules: '/staff/rules',
   metrics: '/staff/metrics',
   analytics: '/staff/analytics',
@@ -75,7 +58,7 @@ const STAFF_SEARCH_PAGES = [
   { label: 'Ambulances', path: '/staff/ambulances', tab: 'ambulances', keywords: 'trips drivers eta' },
   { label: 'Alerts', path: '/staff/alerts', tab: 'alerts', keywords: 'overdue overload' },
   { label: 'Patients', path: '/staff/patients', tab: 'patients', keywords: 'visit records' },
-  { label: 'Rules', path: '/staff/rules', tab: 'rules', keywords: 'section 8 costs safety' },
+  { label: 'Logs', path: '/staff/logs', tab: 'logs', keywords: 'arrival timestamp consultation token' },
   { label: 'Metrics', path: '/staff/metrics', tab: 'metrics', keywords: 'h1 validation recall' },
   { label: 'Analytics', path: '/staff/analytics', tab: 'analytics', keywords: 'flow reports' },
   { label: 'Audit Log', path: '/staff/audit-log', tab: 'audit-log', keywords: 'governance history' },
@@ -87,7 +70,6 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
   const navigate = useNavigate();
   const location = useLocation();
   const { activeRole, patients, beds, queues, labSamples, transfers, alerts, mobileSidebarOpen, setMobileSidebarOpen } = useHospital();
-  const isOnline = useOnlineStatus();
 
   const currentTab = getTabForPath(location.pathname);
 
@@ -107,14 +89,12 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
       { id: 'ambulances', label: 'Ambulances', icon: Ambulance },
       { id: 'alerts', label: 'Alerts', icon: AlertTriangle, badge: unackAlerts || undefined, badgeColor: 'bg-rose-600' },
       { id: 'patients', label: 'Patients', icon: Users, badge: patients.length },
-    ]},
-    { title: 'SAFETY', items: [
-      { id: 'rules', label: 'Rules', icon: Shield },
-      { id: 'metrics', label: 'Metrics', icon: Cpu },
+      { id: 'logs', label: 'Logs', icon: FileText },
     ]},
     { title: 'ADMIN', items: [
+      { id: 'metrics', label: 'Metrics', icon: Cpu },
       { id: 'analytics', label: 'Flow Analytics', icon: BarChart3 },
-      { id: 'audit-log', label: 'Audit & Governance', icon: FileCheck2 },
+      { id: 'audit-log', label: 'Audit Log', icon: FileCheck2 },
       { id: 'settings', label: 'Settings', icon: Settings },
     ]},
   ];
@@ -137,11 +117,10 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
       {/* Brand */}
       <div className="p-3.5 border-b border-neutral-700/80 flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0">
-              <div aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-green-300 bg-white font-bold text-green-900">GH</div>
+      <div aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-green-300 bg-white font-bold text-green-900">CH</div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <h1 className="font-bold text-white text-sm tracking-tight leading-tight truncate">Government Hospital</h1>
-              <span className="px-1 rounded text-xs font-bold bg-green-500/20 text-green-300 border border-green-500/30">TriageIQ</span>
+              <h1 className="font-bold text-white text-sm tracking-tight leading-tight truncate">Chandrapuri Government Hospital</h1>
             </div>
             <p className="text-xs text-green-400 font-medium truncate">Staff Portal</p>
           </div>
@@ -196,9 +175,6 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
 
       {/* Footer */}
       <div className="p-3 bg-neutral-800 border-t border-neutral-700/80 text-xs text-slate-400 space-y-1.5">
-        <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1.5"><span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-green-400' : 'bg-slate-400'}`} /><span className="text-slate-300 font-medium">{isOnline ? 'Online' : 'Offline'}</span></span>
-        </div>
         <div className="flex items-center gap-1.5 text-rose-300"><PhoneCall className="w-3 h-3 text-rose-400 shrink-0" /><span>Emergency: {BRAND.emergencyNumbers.join(' / ')}</span></div>
       </div>
     </div>
@@ -218,10 +194,9 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
 };
 
 /* ─── Staff Header ────────────────────────────────────────────────────────── */
-const StaffHeader: React.FC<{ onQuickTriage: () => void }> = ({ onQuickTriage }) => {
+const StaffHeader: React.FC = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { locale } = useLanguage();
   const {
     activeRole,
     globalSearch, setGlobalSearch,
@@ -232,7 +207,6 @@ const StaffHeader: React.FC<{ onQuickTriage: () => void }> = ({ onQuickTriage })
 
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
-  const isOnline = useOnlineStatus();
   const [recentSearches, setRecentSearches] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem('gh-recent-searches') ?? '[]').slice(0, 5); } catch { return []; }
   });
@@ -243,7 +217,12 @@ const StaffHeader: React.FC<{ onQuickTriage: () => void }> = ({ onQuickTriage })
   const activeAlerts = alerts.filter(a => !a.resolved);
   const criticalCount = activeAlerts.filter(a => a.severity === 'Critical').length;
 
-  const query = globalSearch.trim().toLowerCase();
+  const [searchQuery, setSearchQuery] = useState(globalSearch);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSearchQuery(globalSearch), 80);
+    return () => window.clearTimeout(timer);
+  }, [globalSearch]);
+  const query = searchQuery.trim().toLowerCase();
   const matchPatients = query.length > 1 && canAccessTab(activeRole, 'patients')
     ? patients.filter(p => p.name.toLowerCase().includes(query) || p.mrn.toLowerCase().includes(query)).slice(0,3)
     : [];
@@ -386,22 +365,6 @@ const StaffHeader: React.FC<{ onQuickTriage: () => void }> = ({ onQuickTriage })
 
         {/* Right: language + role switcher + theme toggle + notifications + profile */}
         <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto min-w-0">
-          {locale !== 'en' && (
-            <span className="hidden xl:inline-flex items-center px-2.5 py-1 rounded-lg border border-border bg-surface-muted text-xs font-medium text-text-muted">
-              Staff UI stays in English
-            </span>
-          )}
-
-          <span role="status" aria-live="polite" className={`hidden sm:inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium ${isOnline ? 'border-green-200 bg-green-50 text-green-900 dark:border-green-800 dark:bg-green-950 dark:text-green-200' : 'border-border bg-surface-muted text-text-muted'}`}>
-            {isOnline ? <Radio className="h-3.5 w-3.5" aria-hidden="true" /> : <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />}
-            {isOnline ? 'Online' : 'Offline'}
-          </span>
-
-          <button type="button" onClick={onQuickTriage} className="min-h-[44px] rounded-lg bg-primary px-3 text-xs font-semibold text-white hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-keyshortcuts="Control+Q Alt+Q">
-            Quick triage <span className="hidden xl:inline">(Ctrl+Q)</span>
-          </button>
-          <LanguageToggle />
-          
           <ThemeToggle compact />
 
           {/* Notifications */}
@@ -507,13 +470,11 @@ export const StaffLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-text antialiased">
-      <DisclaimerBanner />
-
       <div className="flex-1 flex overflow-hidden">
         <Sidebar onOpenDisplay={() => navigate('/display')} />
 
         <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-          <StaffHeader onQuickTriage={() => setQuickTriageOpen(true)} />
+          <StaffHeader />
           <main className="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto">
             <Outlet />
           </main>

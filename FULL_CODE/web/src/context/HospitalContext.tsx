@@ -67,7 +67,12 @@ interface HospitalContextType {
   submitNewTriageCase: (data: {
     name: string;
     age: number;
+    ageMonths?: number | null;
     gender: 'Female' | 'Male' | 'Other';
+    pregnant?: 'yes' | 'no' | 'unknown';
+    arrivalMode?: 'walk_in' | 'family' | 'ambulance';
+    arrivalTimestamp?: string;
+    visitCode?: string;
     department: 'Emergency' | 'Outpatient' | 'Cardiology' | 'Internal Medicine' | 'Pediatrics' | 'Trauma';
     chiefComplaint: string;
     vitals: VitalSigns;
@@ -490,7 +495,12 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
   const submitNewTriageCase = async (data: {
     name: string;
     age: number;
+    ageMonths?: number | null;
     gender: 'Female' | 'Male' | 'Other';
+    pregnant?: 'yes' | 'no' | 'unknown';
+    arrivalMode?: 'walk_in' | 'family' | 'ambulance';
+    arrivalTimestamp?: string;
+    visitCode?: string;
     department: 'Emergency' | 'Outpatient' | 'Cardiology' | 'Internal Medicine' | 'Pediatrics' | 'Trauma';
     chiefComplaint: string;
     vitals: VitalSigns;
@@ -529,8 +539,9 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
     const savedReason = (data.decisionReason ?? '').trim();
 
     const newId = crypto.randomUUID();
-    const newMrn = `DEMO-${newId.slice(0, 8)}`;
-    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const newMrn = data.visitCode ?? `OPD-${newId.slice(0, 8).toUpperCase()}`;
+    const arrivalTimestamp = data.arrivalTimestamp ?? new Date().toISOString();
+    const nowTime = new Date(arrivalTimestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
     const reviewStatus: Patient['clinicianReviewStatus'] =
       data.decision === 'confirm'
@@ -582,7 +593,7 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       age: data.age,
       gender: data.gender,
       department: data.department,
-      arrivalTime: nowTime,
+      arrivalTime: arrivalTimestamp,
       chiefComplaint: data.chiefComplaint,
       vitals: data.vitals,
       knownConditions: data.knownConditions,
@@ -614,10 +625,16 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
 
     const client = requireSupabase();
     const { error: insertError } = await client.from('visits').insert({
-      id: newId, display_name: data.name.trim() || null, age_years: data.age, sex: data.gender === 'Female' ? 'F' : data.gender === 'Male' ? 'M' : 'Other',
+      id: newId, display_name: data.name.trim() || null, age_years: data.age, age_months: data.age < 2 ? data.ageMonths ?? null : null,
+      sex: data.gender === 'Female' ? 'F' : data.gender === 'Male' ? 'M' : 'Other', pregnant: data.pregnant ?? 'unknown',
+      arrival_mode: data.arrivalMode ?? 'walk_in', created_at: arrivalTimestamp,
       vitals: data.vitals, complaint: data.chiefComplaint, known_conditions: (data.knownConditions ?? []).join(', '),
       tags: full?.matchedSymptomTags ?? [], level: String(finalPriority), department: data.department,
-      red_flags: full?.redFlags ?? [], reasons: full?.plainReasons ?? [], rule_ids: full?.criticalRuleFired ? ['section8_floor'] : [],
+      red_flags: full?.redFlags ?? [], reasons: {
+        visit_code: newMrn, token_number: `T-${newMrn.slice(-4)}`, arrival_timestamp: arrivalTimestamp,
+        consultation_minutes: null, consult_start_timestamp: null, trace: full?.plainReasons ?? [],
+        current_medications: data.currentMedicines ?? [],
+      }, rule_ids: full?.criticalRuleFired ? ['section8_floor'] : [],
       stage: 'waiting', stage_changed_by_name: actorLabel, visit_notes: '', overridden: data.decision === 'override',
       override_reason: data.decision === 'override' ? resolvedDecisionReason : null, provisional: !hasDecision,
     });

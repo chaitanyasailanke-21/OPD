@@ -53,6 +53,7 @@ import { AuditLogPage }         from './components/views/AuditLogPage';
 import { SettingsPage }         from './components/views/SettingsPage';
 import { Section8RulesPage }    from './components/views/Section8RulesPage';
 import { MetricsPage }          from './components/views/MetricsPage';
+import { ArrivalLogsPage }      from './components/views/ArrivalLogsPage';
 import { WaitingDisplayPage }   from './components/views/WaitingDisplayPage';
 import { AmbulancesPage }       from './pages/AmbulancesPage';
 
@@ -97,6 +98,7 @@ export default function App() {
                       <Route index element={<Navigate to="triage" replace />} />
                       <Route path="ambulances"              element={<AmbulancesPage />} />
                       <Route path="patients"            element={<PatientsPage />} />
+                      <Route path="logs"                element={<ArrivalLogsPage />} />
                       <Route path="patients/:id"         element={<PatientDetailPage />} />
                       <Route path="triage"              element={<TriagePage />} />
                       <Route path="bed-board"           element={<RealtimeBedBoardPage />} />

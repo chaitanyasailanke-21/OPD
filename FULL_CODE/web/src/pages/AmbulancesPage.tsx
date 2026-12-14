@@ -39,11 +39,12 @@ const hospitalIcon = L.divIcon({
   iconSize: [32, 32], iconAnchor: [16, 16], className: "",
 });
 
-function ambIcon(status: AmbulanceStatus) {
-  const bg: Record<AmbulanceStatus, string> = { dispatched: "#1976D2", en_route: "#F57C00", nearby: "#388E3C", arrived: "#2E7D32" };
+function ambIcon(status: AmbulanceStatus, etaMinutes?: number) {
+  const bg: Record<AmbulanceStatus, string> = { dispatched: "#14532D", en_route: "#14532D", nearby: "#14532D", arrived: "#14532D" };
+  const eta = status === 'arrived' ? 'Arrived' : `ETA ${etaMinutes ?? '—'} min · est.`;
   return L.divIcon({
-    html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="${bg[status]}" stroke="#fff" stroke-width="2"/><path d="M9 15h15v12H9zM24 18h6l3 4v5H24z" fill="#fff"/><path d="M15 17v8m-4-4h8" stroke="${bg[status]}" stroke-width="2.5"/><circle cx="15" cy="29" r="2.5" fill="#202720"/><circle cx="28" cy="29" r="2.5" fill="#202720"/></svg>`,
-    iconSize: [34, 34], iconAnchor: [17, 17], className: "",
+    html: `<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="white-space:nowrap;border-radius:999px;background:#fff;color:#202720;border:1px solid #14532D;padding:2px 6px;font:600 10px system-ui;box-shadow:0 1px 4px #0003">${eta}</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 34" width="46" height="31" aria-hidden="true"><path d="M3 8a4 4 0 0 1 4-4h23a4 4 0 0 1 4 4v20H3z" fill="#fff" stroke="${bg[status]}" stroke-width="2"/><path d="M34 14h8l7 8v6H34z" fill="#e8f1eb" stroke="${bg[status]}" stroke-width="2"/><path d="M9 10h19v15H9z" fill="${bg[status]}"/><path d="M17 12h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#fff"/><path d="M37 17h4l4 5h-8z" fill="#9dc6ad"/><circle cx="13" cy="29" r="4" fill="#26332b" stroke="white" stroke-width="1.5"/><circle cx="41" cy="29" r="4" fill="#26332b" stroke="white" stroke-width="1.5"/><path d="M13 3h12" stroke="#b42318" stroke-width="2.5" stroke-linecap="round"/></svg></div>`,
+    iconSize: [110, 55], iconAnchor: [55, 52], className: "",
   });
 }
 
@@ -82,7 +83,19 @@ export const AmbulancesPage: React.FC = () => {
   const demoRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const demoTokensRef = useRef<Array<{ token: string; lat: number; lng: number }>>([]);
 
-  useEffect(() => { document.title = "Ambulances — Government Hospital TriageIQ"; }, []);
+  useEffect(() => { document.title = "Ambulances — Chandrapuri District Hospital"; }, []);
+
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey || event.altKey) && event.key.toLowerCase() === 't') {
+        event.preventDefault();
+        setShowCreate(true);
+        window.setTimeout(() => document.getElementById('amb-num')?.focus(), 0);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
 
   useEffect(() => {
     if (!supabase) return;
@@ -203,7 +216,7 @@ export const AmbulancesPage: React.FC = () => {
             onClick={() => { setShowCreate(v => !v); setDriverLink(null); }}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#1a4d35] hover:bg-[#245c41] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4d35]"
           >
-            <Plus className="w-4 h-4" /> Create trip
+            <Plus className="w-4 h-4" /> Create trip <span className="text-xs font-normal opacity-85">(Ctrl+T)</span>
           </button>
         </div>
       </div>
@@ -256,7 +269,7 @@ export const AmbulancesPage: React.FC = () => {
             <Marker position={[HOSP_LAT, HOSP_LNG]} icon={hospitalIcon}><Popup>Hospital</Popup></Marker>
             {trips.map(t => (
               <React.Fragment key={t.id}>
-                <Marker position={[t.lat, t.lng]} icon={ambIcon(t.status)} eventHandlers={{ click: () => setSelectedId(t.id) }}>
+                <Marker position={[t.lat, t.lng]} icon={ambIcon(t.status, t.etaMinutes)} eventHandlers={{ click: () => setSelectedId(t.id) }}>
                   <Popup>{t.ambNumber} · {t.patientRef}<br />{STATUS_LABEL[t.status]}</Popup>
                 </Marker>
                 {t.status !== "arrived" && <Polyline positions={[[t.lat, t.lng], [HOSP_LAT, HOSP_LNG]]} color={STATUS_COLOR[t.status]} weight={2} dashArray="6 4" opacity={0.7} />}

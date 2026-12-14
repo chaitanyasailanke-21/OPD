@@ -306,9 +306,19 @@ Historical entry: its 0.568273 score and associated cost breakdown were supersed
 
 Updated the root README to match the corrected final score and wait estimate. Removed generated `dist/` and consumed validation scratch after confirming the reports and official-format-checked submission remained intact.
 
+## 2026-12-14 — Owner walkthrough: OPD intake and presentation changes
+
+**Prompt summary:** Update the hospital name and public landing, improve About contrast, simplify staff chrome, make both triage forms capture the required demographics/history/vitals, add visit IDs and automatic arrival time, add Logs, compact Arriving, show ambulance ETA on a mini-map, fix bed-grid overlap, speed search, and add Ctrl+T trip creation.
+
+**Result:** Applied the requested public/staff branding and layout changes; added `OPD-` visit codes with timestamp metadata, completed-years/months handling for under-two children, pregnancy, arrival mode, optional history/vitals/complaint, and Quick Triage output for department/red flags. Added `/staff/logs` for arrival/token/consult fields, compacted the Arriving panel, added staff ambulance mini-map/ETA pins and trip shortcut, changed the bed board to a fixed 2D grid, and debounced global search. Consultation timing is saved in visit JSON as staff move into/out of the doctor stage. `npm run lint` and `npm run build` plus secret scan pass. Build still reports the existing large-bundle and Vite config warnings. Live browser/layout and database behavior are unverified; no schema migration or ZIP was made.
+
 ## 2026-12-14 — Quick Triage keyboard and Section 8 follow-up
 
 **Prompt:** Continue F3 quick-entry behavior while applying the installed UI guidance and preserving the project’s decided design tokens.
 
 **Result:** Made the Quick Triage name optional, added the `V` shortcut and a 44px toggle for optional vitals, and applied the Section 8 vital floor/abstention check in the popup so it matches the main triage page’s hard-floor behavior. Kept the deep-green brand tokens; no unrelated palette change. Final lint PASS; 12 test files / 116 tests PASS; build and dist secret scan PASS, with `dist/` removed afterward. Browser keyboard timing remains UNVERIFIED.
+
+
+### 2026-12-14 — Arrival history correction
+Found the supplied synthetic arrival log and added its non-identifying six-column records to a DEMO-only public JSON file for the Logs page. The page separates live visits from historical FCFS examples. Removed an accidental less help dump from the repository root after confirming its contents and no code dependency.
 

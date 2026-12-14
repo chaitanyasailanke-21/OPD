@@ -1,10 +1,11 @@
 ﻿/**
- * Logo.tsx — Government Hospital premium brand mark
+ * Logo.tsx — Chandrapuri District Hospital brand mark
  * Medical emblem (shield + cross + stethoscope arc) with
- * calligraphic "Government Hospital" wordmark (Dancing Script).
+ * clean wordmark for public and staff navigation.
  */
 
 import React from 'react';
+import { BRAND } from '../../config/hospital';
 
 export type LogoSize    = 'sm' | 'md' | 'lg';
 export type LogoVariant = 'light' | 'dark';
@@ -76,17 +77,14 @@ export const Logo: React.FC<LogoProps> = ({ size = 'md', variant = 'dark', class
     <div
       className={`flex items-center ${gap} ${className}`}
       role="img"
-      aria-label="Government Hospital"
+      aria-label={BRAND.hospitalName}
     >
-      {/* Load Dancing Script once */}
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&display=swap');`}</style>
-
       <MedicalEmblem size={mark} variant={variant} />
 
       <div className="flex flex-col leading-tight min-w-0">
         <span
           style={{
-            fontFamily: "'Dancing Script', cursive",
+            fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
             fontSize:   nameSize,
             fontWeight: 700,
             color:      isDark ? '#ffffff' : '#202720',
@@ -95,7 +93,7 @@ export const Logo: React.FC<LogoProps> = ({ size = 'md', variant = 'dark', class
             textShadow: isDark ? '0 1px 8px rgba(74,222,128,0.20)' : 'none',
           }}
         >
-          Government Hospital
+          Chandrapuri District Hospital
         </span>
         <span
           style={{

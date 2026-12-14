@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { DEFAULT_WAIT_CAPS, QUEUE_STAGES, queueDeadline, queueLevel, sortFairQueue, waitCapMinutes, type QueueStage, type QueueWaitCaps } from '../../triage/queueOrder';
 
-interface Visit { id: string; display_name: string | null; age_years: number | null; level: string | number | null; department: string | null; complaint: string | null; stage: QueueStage; created_at: string; stage_changed_at: string; }
+interface Visit { id: string; display_name: string | null; age_years: number | null; level: string | number | null; department: string | null; complaint: string | null; stage: QueueStage; created_at: string; stage_changed_at: string; reasons: unknown; }
 
 export const RealtimeQueuePage: React.FC = () => {
   const { user } = useAuth();
@@ -16,7 +16,7 @@ export const RealtimeQueuePage: React.FC = () => {
   const [caps, setCaps] = useState<QueueWaitCaps>(DEFAULT_WAIT_CAPS);
   const refresh = useCallback(async () => {
     if (!supabase) { setError('Queue data is unavailable until Supabase is configured.'); setLoading(false); return; }
-    const { data, error: queryError } = await supabase.from('visits').select('id,display_name,age_years,level,department,complaint,stage,created_at,stage_changed_at').order('created_at', { ascending: true });
+    const { data, error: queryError } = await supabase.from('visits').select('id,display_name,age_years,level,department,complaint,stage,created_at,stage_changed_at,reasons').order('created_at', { ascending: true });
     if (queryError) { setError('Could not load visits. Check the staff session and database policy.'); setLoading(false); return; }
     setVisits((data ?? []) as Visit[]);
     const { data: capRow } = await supabase.from('settings').select('value').eq('key', 'queue_wait_caps').maybeSingle();
@@ -37,6 +37,17 @@ export const RealtimeQueuePage: React.FC = () => {
   const move = async (visit: Visit, stage: QueueStage) => {
     if (!supabase) return;
     setMoving(visit.id);
+    const reasons: Record<string, unknown> = visit.reasons && typeof visit.reasons === 'object' && !Array.isArray(visit.reasons)
+      ? { ...(visit.reasons as Record<string, unknown>) }
+      : { trace: Array.isArray(visit.reasons) ? visit.reasons : [] };
+    if (stage === 'with_doctor') {
+      reasons.consult_start_timestamp = new Date().toISOString();
+      reasons.consultation_minutes = null;
+    } else if (visit.stage === 'with_doctor' && typeof reasons.consult_start_timestamp === 'string') {
+      reasons.consultation_minutes = Math.max(0, Math.floor((Date.now() - Date.parse(reasons.consult_start_timestamp)) / 60000));
+    }
+    const { error: metadataError } = await supabase.from('visits').update({ reasons }).eq('id', visit.id);
+    if (metadataError) { setMoving(null); setError('Could not save consultation timing.'); return; }
     const { error: rpcError } = await supabase.rpc('set_visit_stage', { p_visit: visit.id, p_stage: stage, p_actor_name: user?.name ?? 'Staff' });
     setMoving(null);
     if (rpcError) { setError('Could not update the visit stage.'); return; }

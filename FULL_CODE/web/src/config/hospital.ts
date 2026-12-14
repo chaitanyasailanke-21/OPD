@@ -17,9 +17,9 @@
  * BRAND is the sole identity source; no facility contact or address is stored here.
  */
 export const BRAND = {
-  productName: 'Government Hospital TriageIQ',
-  shortName: 'TriageIQ',
-  hospitalName: 'Government Hospital',
+  productName: 'Chandrapuri District Hospital',
+  shortName: 'CDH',
+  hospitalName: 'Chandrapuri District Hospital',
   emergencyNumbers: ['108', '112'],
 } as const;
 

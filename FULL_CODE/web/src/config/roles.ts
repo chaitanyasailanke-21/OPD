@@ -10,6 +10,7 @@ export const ROUTE_TO_TAB: Record<string, string> = {
   '/staff':                   'triage',
   '/staff/ambulances':        'ambulances',
   '/staff/patients':          'patients',
+  '/staff/logs':              'logs',
   '/staff/triage':            'triage',
   '/staff/bed-board':         'bed-board',
   '/staff/queues':            'queues',
@@ -23,8 +24,8 @@ export const ROUTE_TO_TAB: Record<string, string> = {
 };
 
 export const ROLE_ALLOWED_TABS: Record<UserRole, readonly string[]> = {
-  Nurse: ['triage', 'queues', 'bed-board', 'ambulances', 'alerts', 'patients', 'rules'],
-  Admin: ['triage', 'queues', 'bed-board', 'ambulances', 'alerts', 'patients', 'rules', 'metrics', 'analytics', 'audit-log', 'settings'],
+  Nurse: ['triage', 'queues', 'bed-board', 'ambulances', 'alerts', 'patients', 'logs', 'rules'],
+  Admin: ['triage', 'queues', 'bed-board', 'ambulances', 'alerts', 'patients', 'logs', 'rules', 'metrics', 'analytics', 'audit-log', 'settings'],
 };
 
 export const ROLE_DEFAULT_ROUTE: Record<UserRole, string> = {

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Stethoscope,
   AlertTriangle,
@@ -31,9 +31,10 @@ import { PageErrorAlert } from '../common/PageErrorAlert';
 import { ConditionSuggestions } from '../common/ConditionSuggestions';
 import { SymptomLanguageChips, SYMPTOM_LEXICON as LANGUAGE_SYMPTOMS } from '../common/SymptomLanguageChips';
 import { useLanguage } from '../../context/LanguageContext';
-import { H1ReplayPanel } from './H1ReplayPanel';
 import { ArrivingPanel } from './ArrivingPanel';
+import { AmbulanceMiniMapCard } from '../common/AmbulanceMiniMapCard';
 import { cleanVitals as cleanSection8Vitals, evaluateSection8, shouldAbstain } from '../../triage/section8';
+import { createArrivalTimestamp, createVisitCode } from '../../triage/visitIdentity';
 
 interface PresetCase {
   label: string;
@@ -160,31 +161,38 @@ export const TriagePage: React.FC = () => {
     setSelectedPatientId,
   } = useHospital();
   const { locale } = useLanguage();
+  useEffect(() => {
+    const id = window.setInterval(() => setArrivalTimestamp(createArrivalTimestamp()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   // Step 1: Nurse Intake State
-  const [name, setName] = useState('DEMO Patient A');
-  const [ageInput, setAgeInput] = useState('64');
-  const [gender, setGender] = useState<'Female' | 'Male' | 'Other'>('Male');
+  const [name, setName] = useState('');
+  const [ageInput, setAgeInput] = useState('');
+  const [ageMonthsInput, setAgeMonthsInput] = useState('');
+  const [gender, setGender] = useState<'Female' | 'Male' | 'Other'>('Other');
+  const [pregnancy, setPregnancy] = useState<'yes' | 'no' | 'unknown'>('unknown');
+  const [arrivalMode, setArrivalMode] = useState<'walk_in' | 'family' | 'ambulance' | ''>('');
+  const [visitCode, setVisitCode] = useState(createVisitCode);
+  const [arrivalTimestamp, setArrivalTimestamp] = useState(createArrivalTimestamp);
   const [manualDepartment, setManualDepartment] = useState<Patient['department'] | 'Auto'>('Auto');
-  const [chiefComplaint, setChiefComplaint] = useState(
-    'DEMO: Severe squeezing chest pain with lightheadedness for 30 minutes',
-  );
+  const [chiefComplaint, setChiefComplaint] = useState('');
   const [selectedSymptomIds, setSelectedSymptomIds] = useState<string[]>([]);
   const [catalogUrgencyFloor, setCatalogUrgencyFloor] = useState<AcuityPriority | null>(null);
 
-  const [selectedConditions, setSelectedConditions] = useState<string[]>(['Hypertension']);
+  const [selectedConditions, setSelectedConditions] = useState<string[]>([]);
   const [customConditionsText, setCustomConditionsText] = useState('');
-  const [selectedMedicines, setSelectedMedicines] = useState<string[]>(['Metoprolol']);
+  const [selectedMedicines, setSelectedMedicines] = useState<string[]>([]);
   const [customMedicinesText, setCustomMedicinesText] = useState('');
 
   // Raw vital inputs as strings so '0', empty, and '96' °C are faithfully passed to Step 2 sanitization
-  const [heartRateInput, setHeartRateInput] = useState('115');
-  const [bpSysInput, setBpSysInput] = useState('94');
-  const [bpDiaInput, setBpDiaInput] = useState('62');
-  const [spO2Input, setSpO2Input] = useState('89');
-  const [respRateInput, setRespRateInput] = useState('25');
-  const [tempInput, setTempInput] = useState('37.2');
-  const [gcsInput, setGcsInput] = useState('15');
+  const [heartRateInput, setHeartRateInput] = useState('');
+  const [bpSysInput, setBpSysInput] = useState('');
+  const [bpDiaInput, setBpDiaInput] = useState('');
+  const [spO2Input, setSpO2Input] = useState('');
+  const [respRateInput, setRespRateInput] = useState('');
+  const [tempInput, setTempInput] = useState('');
+  const [gcsInput, setGcsInput] = useState('');
 
   // Step 4: Optional Gemini tag enrichment state
   const [geminiExtraTags, setGeminiExtraTags] = useState<SymptomTagId[]>([]);
@@ -219,12 +227,20 @@ export const TriagePage: React.FC = () => {
     [selectedMedicines, customMedicinesText],
   );
 
-  const parsedAge = useMemo(() => {
+  const parsedAgeYears = useMemo(() => {
     const trimmed = ageInput.trim();
     if (!trimmed) return 0;
     const n = Number(trimmed);
     return Number.isFinite(n) && n >= 0 ? n : 0;
   }, [ageInput]);
+  const parsedAgeMonths = useMemo(() => {
+    if (parsedAgeYears >= 2 || !ageMonthsInput.trim()) return null;
+    const n = Number(ageMonthsInput);
+    return Number.isInteger(n) && n >= 0 && n < 24 ? n : null;
+  }, [ageInput, ageMonthsInput, parsedAgeYears]);
+  const parsedAge = parsedAgeYears < 2 && parsedAgeMonths !== null
+    ? parsedAgeYears + parsedAgeMonths / 12
+    : parsedAgeYears;
 
   const rawVitals: RawVitalInputs = useMemo(
     () => ({
@@ -263,7 +279,7 @@ export const TriagePage: React.FC = () => {
       tempC: toNumber(tempInput),
       spo2: toNumber(spO2Input),
     });
-    const pregnancyReported = knownConditions.some(condition => /pregnan/i.test(condition));
+    const pregnancyReported = pregnancy === 'yes' || knownConditions.some(condition => /pregnan/i.test(condition));
     const respiratoryDistress = selectedSymptomIds.includes('s02')
       || /shortness of breath|difficulty breathing|breathless|cannot breathe/i.test(chiefComplaint);
     const section8 = evaluateSection8(section8Vitals, parsedAge, pregnancyReported, respiratoryDistress);
@@ -309,6 +325,7 @@ export const TriagePage: React.FC = () => {
     };
   }, [
     parsedAge,
+    pregnancy,
     gender,
     rawVitals,
     chiefComplaint,
@@ -352,6 +369,8 @@ export const TriagePage: React.FC = () => {
     setName(preset.name);
     setAgeInput(preset.age);
     setGender(preset.gender);
+    setPregnancy(preset.gender === 'Female' && preset.knownConditions.some(condition => /pregnan/i.test(condition)) ? 'yes' : 'no');
+    setAgeMonthsInput('');
     setSelectedConditions(preset.knownConditions);
     setCatalogUrgencyFloor(null);
     setCustomConditionsText('');
@@ -415,8 +434,16 @@ export const TriagePage: React.FC = () => {
       setDecisionError('Please enter a reason before saving (required for both accept and override).');
       return;
     }
-    if (!name.trim()) {
-      setDecisionError('Please enter the patient name before saving.');
+    if (!ageInput.trim()) {
+      setDecisionError('Enter age in completed years. Enter 0 for an infant.');
+      return;
+    }
+    if (parsedAgeYears < 2 && !ageMonthsInput.trim()) {
+      setDecisionError('Enter age in completed months for a child under 2 years.');
+      return;
+    }
+    if (!arrivalMode) {
+      setDecisionError('Select how the patient arrived.');
       return;
     }
     if (activeRole === 'Admin' && adminAuditReason.trim().length < 5) {
@@ -442,10 +469,15 @@ export const TriagePage: React.FC = () => {
       } else {
         const pid = await submitNewTriageCase({
         name: name.trim(),
-        age: parsedAge,
+        age: parsedAgeYears,
+        ageMonths: parsedAgeMonths,
         gender,
+        pregnant: pregnancy,
+        arrivalMode,
+        arrivalTimestamp,
+        visitCode,
         department: effectiveDepartment,
-        chiefComplaint: chiefComplaint.trim() || 'No verbal complaint recorded',
+        chiefComplaint: chiefComplaint.trim(),
         vitals: buildPatientVitalPayload(),
         knownConditions,
         currentMedicines,
@@ -488,28 +520,10 @@ export const TriagePage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      {/* Page Header */}
-      <div className="bg-surface p-4 rounded-xl border border-border shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <Stethoscope className="w-5 h-5 text-green-600 dark:text-green-400" />
-            <h2 className="text-base font-bold text-text">Nurse Triage Console — Single-Patient Assessment</h2>
-          </div>
-          <p className="text-xs text-text-muted mt-0.5">
-            Vitals sanitization, primer Section 8 hard floors, local + optional Gemini fixed-lexicon tagging, monotonic escalation, and safety abstention.
-          </p>
-        </div>
-
-        <div className="bg-surface-muted border border-border px-3 py-1.5 rounded-lg text-xs flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0" />
-          <span className="text-text-muted font-medium">
-            Advisory only: Nurse / clinician decision and reason are always saved as the final record.
-          </span>
-        </div>
+      <div className="grid gap-3 xl:grid-cols-[minmax(280px,0.8fr)_minmax(340px,1.2fr)]">
+        <ArrivingPanel compact />
+        <AmbulanceMiniMapCard />
       </div>
-
-      <H1ReplayPanel />
-      <ArrivingPanel />
 
       {/* Preset Test Scenarios */}
       <div className="bg-surface p-3.5 rounded-xl border border-border shadow-xs">
@@ -536,12 +550,16 @@ export const TriagePage: React.FC = () => {
         <div className="lg:col-span-7 bg-surface rounded-xl border border-border p-5 shadow-xs space-y-4">
           <div className="pb-2 border-b border-border flex items-center justify-between">
             <h3 className="text-sm font-bold text-text">1. Patient Intake, History & Vitals</h3>
-            <span className="text-xs text-text-muted">Live sanitization & scoring</span>
+            <span className="text-xs text-text-muted">Arrival time is recorded automatically</span>
+          </div>
+          <div className="grid gap-2 rounded-lg border border-border bg-surface-muted p-3 text-sm sm:grid-cols-2">
+            <p><span className="text-text-muted">Visit ID</span><br/><strong className="font-mono">{visitCode}</strong></p>
+            <p><span className="text-text-muted">Arrival time</span><br/><strong>{new Date(arrivalTimestamp).toLocaleString()}</strong></p>
           </div>
 
           <div className="space-y-4 text-xs">
             {/* Demographics */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
               <div>
                 <label htmlFor="triage-name" className="block text-text font-semibold mb-1">
                   Patient Full Name
@@ -564,8 +582,11 @@ export const TriagePage: React.FC = () => {
                 </label>
                 <input
                   id="triage-age"
-                  type="text"
+                  type="number"
                   inputMode="numeric"
+                  min="0"
+                  max="120"
+                  step="1"
                   value={ageInput}
                   onChange={e => {
                     setAgeInput(e.target.value);
@@ -574,6 +595,11 @@ export const TriagePage: React.FC = () => {
                   className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
               </div>
+
+              {parsedAgeYears < 2 && <div>
+                <label htmlFor="triage-age-months" className="block text-text font-semibold mb-1">Age (Completed Months, under 2 years)</label>
+                <input id="triage-age-months" type="number" min="0" max="23" step="1" value={ageMonthsInput} onChange={event => { setAgeMonthsInput(event.target.value); setSavedRecord(null); }} className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/40" />
+              </div>}
 
               <div>
                 <label htmlFor="triage-sex" className="block text-text font-semibold mb-1">
@@ -592,6 +618,16 @@ export const TriagePage: React.FC = () => {
                   <option value="Female">Female</option>
                   <option value="Other">Other</option>
                 </select>
+              </div>
+
+              <div>
+                <label htmlFor="triage-pregnancy" className="block text-text font-semibold mb-1">Pregnant?</label>
+                <select id="triage-pregnancy" value={pregnancy} onChange={event => setPregnancy(event.target.value as typeof pregnancy)} className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text"><option value="unknown">Not known / not asked</option><option value="no">No</option><option value="yes">Yes</option></select>
+              </div>
+
+              <div>
+                <label htmlFor="triage-arrival-mode" className="block text-text font-semibold mb-1">Arrival mode</label>
+                <select id="triage-arrival-mode" required value={arrivalMode} onChange={event => setArrivalMode(event.target.value as typeof arrivalMode)} className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text"><option value="">Select arrival mode</option><option value="walk_in">Walk-in</option><option value="family">Brought by family</option><option value="ambulance">Ambulance</option></select>
               </div>
             </div>
 
@@ -957,7 +993,7 @@ export const TriagePage: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-accent" />
-                <h3 className="text-sm font-bold text-text">2. Triage Console Output</h3>
+            <h3 className="text-sm font-bold text-text">2. Triage recommendation</h3>
               </div>
               <div className="flex items-center gap-2">
                 <span
