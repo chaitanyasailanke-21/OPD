@@ -3,9 +3,10 @@
  */
 import React, { useState } from "react";
 import { Outlet, Link, useLocation } from "react-router-dom";
-import { Menu, X, LogIn } from "lucide-react";
+import { Menu, X, LogIn, Moon, Sun } from "lucide-react";
 import { Logo } from "../components/brand/Logo";
 import { useLanguage } from "../context/LanguageContext";
+import { useTheme } from "../context/ThemeContext";
 import { SkipToContent } from "../components/common/SkipToContent";
 import { CookieBanner } from "../components/common/CookieBanner";
 
@@ -20,6 +21,7 @@ const BRAND = "#14532D";
 
 export const PublicLayout: React.FC = () => {
   const { t } = useLanguage();
+  const { toggleTheme, resolvedTheme } = useTheme();
   const location = useLocation();
   const isLanding = location.pathname === "/";
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -53,6 +55,16 @@ export const PublicLayout: React.FC = () => {
               </Link>
             ))}
           </nav>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`}
+            title={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-white/90 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+          >
+            {resolvedTheme === "dark" ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
+          </button>
 
           {/* Staff login */}
           <Link
