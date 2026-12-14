@@ -49,24 +49,15 @@ Vitals → sanitise() → hard-coded escalation rules (Section 8)
 Complaint text → extract_text() → evaluate_red_flags()
                             ↓
               rules_evaluate() → deterministic level FLOOR
-                            ↓ (level cannot increase from here)
-              ML model → suggest level → merge (take min)
+                            ↓ (this is a hard escalation floor)
+              calibrated probabilities → expected-cost action (respect floor)
                             ↓
               Output: triage_level, department, red_flag_codes
 ```
 
-### Hard-coded Escalation Rules (Section 8 — cannot be overridden by ML)
+### Section 8 authority
 
-| Rule | Trigger | Level |
-|------|---------|-------|
-| RULE-V1 | SpO₂ < 90% | 1 |
-| RULE-V2a | Pulse < 40 bpm | 1 |
-| RULE-V2b | Pulse > 150 bpm | 1 |
-| RULE-V3 | Systolic BP < 70 mmHg | 1 |
-| RULE-V4 | Systolic BP > 220 mmHg | 1 |
-| RULE-V5 | Temperature < 35 °C | 1 |
-| RULE-V6 | Temperature > 40 °C | 1 |
-| RULE-V7 | Diastolic BP > 130 mmHg | 1 |
+The supplied `data/triage_primer.md` is the clinical rubric and the sole source for Section 8 thresholds. The complete table is shown in the web app Rules page; this README intentionally does not duplicate thresholds. A Section 8 result is a hard floor: a model decision may increase urgency but cannot reduce it. The Python Section 8 implementation is unchanged.
 
 ---
 
@@ -113,19 +104,7 @@ jupyter notebook h1_triage/notebook/H1_analysis.ipynb
 
 ## Web Interface
 
-The triage assistant is also available as a React page inside the Government Hospital TriageIQ staff portal:
-
-**Route:** `/staff/triage-assistant`
-
-Features:
-- Live vital-sign entry with colour-coded warnings
-- Real-time Section 8 escalation rule display
-- 30 red-flag code results with level indicators
-- 5-level triage meter with ABSTAIN support
-- Department routing output
-- Full decision reasoning trace
-- Multilingual complaint input (English / Hinglish / Hindi / Telugu)
-- Dark mode · Keyboard navigation · `prefers-reduced-motion`
+The web app lives in FULL_CODE/web/ and its current triage route is /staff/triage. Setup, workflows, security limits and hosting instructions are in the root README.md and FULL_CODE/web/docs/.
 
 ---
 

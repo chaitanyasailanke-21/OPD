@@ -1,0 +1,366 @@
+/**
+ * AmbulancesPage — X2 full ambulance management page.
+ * Route: /staff/ambulances
+ * - Large map left, trip list right
+ * - Create trip with driver link + QR code
+ * - Trip detail panel: status steps, ETA, Prepare Bed, Mark Arrived
+ * - Unknown-patient trips raise an alert
+ */
+import React, { useState, useEffect, useRef } from "react";
+import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from "react-leaflet";
+import L from "leaflet";
+import { useSearchParams, useNavigate } from "react-router-dom";
+import { Plus, Copy, Check, Clock, ChevronRight } from "lucide-react";
+import { calcEta } from "../services/ambulanceEta";
+import { useHospital } from "../context/HospitalContext";
+import { supabase } from "../lib/supabase";
+import { createDriverTrip, driverUpdate } from "../services/driverTripService";
+
+const HOSP_LAT = parseFloat((import.meta.env.VITE_HOSPITAL_LAT as string) ?? "17.4231");
+const HOSP_LNG = parseFloat((import.meta.env.VITE_HOSPITAL_LNG as string) ?? "78.5036");
+const IS_DEMO  = import.meta.env.VITE_DEMO_MODE === "true";
+type AmbulanceStatus = 'dispatched' | 'en_route' | 'nearby' | 'arrived';
+interface AmbulanceTrip {
+  id: string; ambNumber: string; status: AmbulanceStatus; patientRef: string;
+  lat: number; lng: number; updatedAt: number; createdAt: number;
+  etaMinutes?: number; distanceKm?: number;
+}
+
+// Fix Leaflet default icon in Vite
+delete (L.Icon.Default.prototype as unknown as Record<string, unknown>)._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+});
+
+const hospitalIcon = L.divIcon({
+  html: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="#14532D" stroke="#fff" stroke-width="2"/><path d="M16 9h4v7h7v4h-7v7h-4v-7H9v-4h7z" fill="#fff"/></svg>',
+  iconSize: [32, 32], iconAnchor: [16, 16], className: "",
+});
+
+function ambIcon(status: AmbulanceStatus) {
+  const bg: Record<AmbulanceStatus, string> = { dispatched: "#1976D2", en_route: "#F57C00", nearby: "#388E3C", arrived: "#2E7D32" };
+  return L.divIcon({
+    html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="${bg[status]}" stroke="#fff" stroke-width="2"/><path d="M9 15h15v12H9zM24 18h6l3 4v5H24z" fill="#fff"/><path d="M15 17v8m-4-4h8" stroke="${bg[status]}" stroke-width="2.5"/><circle cx="15" cy="29" r="2.5" fill="#202720"/><circle cx="28" cy="29" r="2.5" fill="#202720"/></svg>`,
+    iconSize: [34, 34], iconAnchor: [17, 17], className: "",
+  });
+}
+
+function FitBounds({ trips }: { trips: AmbulanceTrip[] }) {
+  const map = useMap();
+  useEffect(() => {
+    const pts: [number, number][] = [[HOSP_LAT, HOSP_LNG], ...trips.map(t => [t.lat, t.lng] as [number, number])];
+    if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { padding: [40, 40] });
+  }, [trips.length]); // eslint-disable-line
+  return null;
+}
+
+const STATUS_LABEL: Record<AmbulanceStatus, string> = { dispatched: "Dispatched", en_route: "On the way", nearby: "Nearby (< 3 min)", arrived: "Arrived" };
+const STATUS_COLOR: Record<AmbulanceStatus, string> = { dispatched: "#1976D2", en_route: "#F57C00", nearby: "#388E3C", arrived: "#2E7D32" };
+const STEPS: AmbulanceStatus[] = ["dispatched", "en_route", "nearby", "arrived"];
+
+type TabFilter = "active" | "arrived" | "all";
+
+export const AmbulancesPage: React.FC = () => {
+  const navigate = useNavigate();
+  const { notify } = useHospital();
+  const [searchParams] = useSearchParams();
+  const [trips, setTrips]       = useState<AmbulanceTrip[]>([]);
+  const [filter, setFilter]     = useState<TabFilter>("active");
+  const [selectedId, setSelectedId] = useState<string | null>(searchParams.get("trip"));
+  const [showCreate, setShowCreate] = useState(false);
+
+  // Create form state
+  const [ambNumber, setAmbNumber]   = useState("");
+  const [patientRef, setPatientRef] = useState("");
+  const [driverLink, setDriverLink] = useState<string | null>(null);
+  const [copied, setCopied]         = useState(false);
+  const [demoRunning, setDemoRunning] = useState(false);
+  const [createError, setCreateError] = useState("");
+  const [creating, setCreating] = useState(false);
+  const demoRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const demoTokensRef = useRef<Array<{ token: string; lat: number; lng: number }>>([]);
+
+  useEffect(() => { document.title = "Ambulances — Government Hospital TriageIQ"; }, []);
+
+  useEffect(() => {
+    if (!supabase) return;
+    const client = supabase;
+    let active = true;
+    const reload = async () => {
+      const { data, error } = await client.from('ambulance_trips').select('id,ambulance_no,patient_ref,status,lat,lng,updated_at,created_at');
+      if (!active || error || !data) return;
+      setTrips(data.flatMap(row => {
+        if (row.lat == null || row.lng == null) return [];
+        const { distanceKm, etaMinutes } = calcEta(row.lat, row.lng, HOSP_LAT, HOSP_LNG);
+        const status: AmbulanceStatus = row.status === 'arrived' ? 'arrived' : row.status === 'requested' ? 'dispatched' : etaMinutes <= 3 ? 'nearby' : 'en_route';
+        return [{ id: row.id, ambNumber: row.ambulance_no, patientRef: row.patient_ref, status,
+          lat: row.lat, lng: row.lng, updatedAt: new Date(row.updated_at).getTime(), createdAt: new Date(row.created_at).getTime(), distanceKm, etaMinutes }];
+      }));
+    };
+    void reload();
+    const channel = client.channel('ambulance-trips-live').on('postgres_changes', { event: '*', schema: 'public', table: 'ambulance_trips' }, () => { void reload(); }).subscribe();
+    return () => { active = false; void client.removeChannel(channel); };
+  }, []);
+
+  // ETA recalc
+  useEffect(() => {
+    const id = setInterval(() => {
+      setTrips(current => current.map(t => {
+        if (t.status === "arrived") return t;
+        const { distanceKm, etaMinutes } = calcEta(t.lat, t.lng, HOSP_LAT, HOSP_LNG);
+        const status: AmbulanceStatus = etaMinutes <= 0 ? "arrived" : etaMinutes <= 3 ? "nearby" : "en_route";
+        return { ...t, distanceKm, etaMinutes, status };
+      }));
+    }, 5000);
+    return () => clearInterval(id);
+  }, []);
+
+  const selected = trips.find(t => t.id === selectedId) ?? null;
+
+  const filtered = trips.filter(t =>
+    filter === "all" ? true : filter === "arrived" ? t.status === "arrived" : t.status !== "arrived"
+  );
+
+  async function createTrip() {
+    if (!ambNumber.trim()) return;
+    const ref = patientRef.trim() || "Unknown patient";
+    setCreating(true);
+    setCreateError("");
+    try {
+      const trip = await createDriverTrip(ambNumber.trim(), ref);
+      setDriverLink(`${window.location.origin}/driver/${trip.token}`);
+      setSelectedId(trip.id);
+      if (ref === "Unknown patient") notify("Unknown-patient ambulance dispatched", `${ambNumber.trim()} has no patient ID. Register on arrival.`, "warning");
+      setAmbNumber("");
+      setPatientRef("");
+    } catch {
+      setCreateError("Could not create the trip. Check your staff session and Supabase setup.");
+    } finally { setCreating(false); }
+  }
+
+  function copyLink() {
+    if (!driverLink) return;
+    navigator.clipboard.writeText(driverLink).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  async function markArrived(tripId: string) {
+    if (!supabase) return;
+    const { error } = await supabase.from('ambulance_trips').update({ status: 'arrived', updated_at: new Date().toISOString() }).eq('id', tripId);
+    if (error) setCreateError('Could not update the trip. Check your staff session and Supabase setup.');
+  }
+
+  async function startDemo() {
+    try {
+      const [one, two] = await Promise.all([
+        createDriverTrip('DEMO-AMB-01', 'DEMO case A001'),
+        createDriverTrip('DEMO-AMB-02', 'Unknown patient'),
+      ]);
+      demoTokensRef.current = [
+        { token: one.token, lat: HOSP_LAT + 0.08, lng: HOSP_LNG - 0.09 },
+        { token: two.token, lat: HOSP_LAT - 0.06, lng: HOSP_LNG + 0.07 },
+      ];
+    } catch {
+      setCreateError('Could not start the demo trips. Check your staff session and Supabase setup.');
+      return;
+    }
+    notify("DEMO ambulance dispatched", "DEMO trips use invented locations.", "warning");
+    setDemoRunning(true);
+    demoRef.current = setInterval(() => { void Promise.all(demoTokensRef.current.map(async trip => {
+      trip.lat += (HOSP_LAT - trip.lat) * 0.12;
+      trip.lng += (HOSP_LNG - trip.lng) * 0.12;
+      const { etaMinutes } = calcEta(trip.lat, trip.lng, HOSP_LAT, HOSP_LNG);
+      await driverUpdate(trip.token, trip.lat, trip.lng, etaMinutes <= 1 ? 'arrived' : 'on_the_way').catch(() => false);
+    }));
+    }, 3000);
+  }
+
+  function stopDemo() {
+    if (demoRef.current) clearInterval(demoRef.current);
+    demoTokensRef.current = [];
+    setDemoRunning(false);
+    setSelectedId(null);
+  }
+
+  return (
+    <div className="flex flex-col h-full gap-4">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-text">Ambulances</h1>
+          <p className="text-sm text-text-muted">Live tracking · ETA is estimated</p>
+        </div>
+        <div className="flex items-center gap-2">
+          {IS_DEMO && (
+            demoRunning
+              ? <button onClick={stopDemo} className="px-3 py-2 rounded-lg text-sm bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 font-medium hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">■ Stop demo</button>
+              : <button onClick={startDemo} className="px-3 py-2 rounded-lg text-sm bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 font-medium hover:bg-amber-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">▶ Start demo ambulance</button>
+          )}
+          <button
+            onClick={() => { setShowCreate(v => !v); setDriverLink(null); }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#1a4d35] hover:bg-[#245c41] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4d35]"
+          >
+            <Plus className="w-4 h-4" /> Create trip
+          </button>
+        </div>
+      </div>
+
+      {/* Create form */}
+      {showCreate && (
+        <div className="bg-surface border border-border rounded-xl p-4 space-y-3">
+          <h2 className="font-semibold text-text text-sm">New ambulance trip</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-text-muted mb-1" htmlFor="amb-num">Ambulance number *</label>
+              <input id="amb-num" type="text" value={ambNumber} onChange={e => setAmbNumber(e.target.value)}
+                placeholder="e.g. GH-AMB-03" className="w-full min-h-[44px] border border-border rounded-lg px-3 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-[#1a4d35]" />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-text-muted mb-1" htmlFor="pt-ref">Patient reference (optional)</label>
+              <input id="pt-ref" type="text" value={patientRef} onChange={e => setPatientRef(e.target.value)}
+                placeholder="Leave blank for unknown patient" className="w-full min-h-[44px] border border-border rounded-lg px-3 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-[#1a4d35]" />
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button onClick={() => void createTrip()} disabled={!ambNumber.trim() || creating} className="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#1a4d35] hover:bg-[#245c41] disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4d35]">
+              {creating ? 'Creating…' : 'Create & generate driver link'}
+            </button>
+            <button onClick={() => setShowCreate(false)} className="px-4 py-2 rounded-lg text-sm text-text-muted hover:text-text transition-colors">Cancel</button>
+          </div>
+          {createError && <p role="alert" className="text-sm text-red-700">{createError}</p>}
+          {driverLink && (
+            <div className="bg-surface-muted border border-border rounded-lg p-3 space-y-2">
+              <p className="text-xs font-semibold text-text">Driver link — share with the ambulance driver:</p>
+              <div className="flex items-center gap-2 flex-wrap">
+                <code className="text-xs bg-surface border border-border rounded px-2 py-1 font-mono text-text-muted truncate max-w-xs">{driverLink}</code>
+                <button onClick={copyLink} className="inline-flex items-center gap-1 text-xs font-medium text-[#1a4d35] dark:text-green-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4d35] rounded">
+                  {copied ? <><Check className="w-3.5 h-3.5" /> Copied</> : <><Copy className="w-3.5 h-3.5" /> Copy</>}
+                </button>
+              </div>
+              <p className="text-xs text-text-muted">The driver opens this link on their phone. Their location is shared in real time (requires browser location permission).</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Main layout: map + list + detail */}
+      <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-4 flex-1 min-h-0">
+
+        {/* Map */}
+        <div className="bg-surface border border-border rounded-xl overflow-hidden" style={{ minHeight: 400 }}>
+          <MapContainer center={[HOSP_LAT, HOSP_LNG]} zoom={12} style={{ width: "100%", height: "100%" }} zoomControl>
+            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
+            <Marker position={[HOSP_LAT, HOSP_LNG]} icon={hospitalIcon}><Popup>Hospital</Popup></Marker>
+            {trips.map(t => (
+              <React.Fragment key={t.id}>
+                <Marker position={[t.lat, t.lng]} icon={ambIcon(t.status)} eventHandlers={{ click: () => setSelectedId(t.id) }}>
+                  <Popup>{t.ambNumber} · {t.patientRef}<br />{STATUS_LABEL[t.status]}</Popup>
+                </Marker>
+                {t.status !== "arrived" && <Polyline positions={[[t.lat, t.lng], [HOSP_LAT, HOSP_LNG]]} color={STATUS_COLOR[t.status]} weight={2} dashArray="6 4" opacity={0.7} />}
+              </React.Fragment>
+            ))}
+            <FitBounds trips={trips} />
+          </MapContainer>
+        </div>
+
+        {/* Right panel: list + detail */}
+        <div className="flex flex-col gap-3 overflow-y-auto">
+
+          {/* Filter tabs */}
+          <div className="flex border border-border rounded-lg overflow-hidden text-xs font-semibold">
+            {(["active","arrived","all"] as TabFilter[]).map(f => (
+              <button key={f} onClick={() => setFilter(f)} className={`flex-1 py-2 capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1a4d35] ${filter === f ? "bg-[#1a4d35] text-white" : "bg-surface text-text-muted hover:text-text"}`}>
+                {f}
+              </button>
+            ))}
+          </div>
+
+          {/* Trip list */}
+          {filtered.length === 0 ? (
+            <div className="bg-surface border border-border rounded-xl p-6 text-center text-sm text-text-muted">No trips</div>
+          ) : (
+            <ul className="space-y-2">
+              {filtered.map(t => {
+                const stale = Date.now() - t.updatedAt > 30000;
+                const hl = (t.etaMinutes ?? 999) <= 3 && t.status !== "arrived";
+                return (
+                  <li key={t.id}>
+                    <button onClick={() => setSelectedId(selectedId === t.id ? null : t.id)}
+                      className={`w-full text-left bg-surface border rounded-xl px-4 py-3 flex items-start justify-between gap-2 hover:border-[#1a4d35]/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4d35] ${selectedId === t.id ? "border-[#1a4d35] ring-1 ring-[#1a4d35]" : "border-border"} ${hl ? "bg-orange-50 dark:bg-orange-900/10" : ""}`}>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm text-text truncate">{t.ambNumber}</p>
+                        <p className="text-xs text-text-muted truncate">{t.patientRef}</p>
+                        <p className="text-xs mt-1">
+                          <span className="font-semibold text-white px-1.5 py-0.5 rounded-full text-xs" style={{ background: STATUS_COLOR[t.status] }}>{STATUS_LABEL[t.status]}</span>
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0 space-y-1">
+                        {stale ? <p className="text-xs text-red-500 font-medium">Position lost</p>
+                          : t.etaMinutes !== undefined ? <p className="text-xs text-text-muted"><strong className="text-text">{t.etaMinutes} min</strong> est.</p>
+                          : null}
+                        {t.distanceKm !== undefined && <p className="text-xs text-text-muted">{t.distanceKm} km</p>}
+                        <Clock className="w-3 h-3 text-text-muted ml-auto" aria-hidden="true" />
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {/* Trip detail panel */}
+          {selected && (
+            <div className="bg-surface border border-border rounded-xl p-4 space-y-4">
+              <h2 className="font-bold text-text text-sm">{selected.ambNumber}</h2>
+              <p className="text-xs text-text-muted">Patient: {selected.patientRef}</p>
+
+              {/* Status steps */}
+              <div className="flex items-center gap-1">
+                {STEPS.map((step, i) => {
+                  const done = STEPS.indexOf(selected.status) >= i;
+                  return (
+                    <React.Fragment key={step}>
+                      <div className="flex flex-col items-center gap-1 flex-1">
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${done ? "text-white" : "bg-surface-muted text-text-muted border border-border"}`} style={done ? { background: STATUS_COLOR[step] } : {}}>
+                          {i + 1}
+                        </div>
+                        <span className="text-xs text-text-muted text-center leading-tight capitalize">{step.replace("_", " ")}</span>
+                      </div>
+                      {i < STEPS.length - 1 && <div className={`flex-1 h-px ${done ? "bg-[#1a4d35]" : "bg-border"}`} />}
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+
+              {/* ETA */}
+              {selected.etaMinutes !== undefined && selected.status !== "arrived" && (
+                <p className="text-sm text-text">ETA: <strong>{selected.etaMinutes} min</strong> <span className="text-text-muted text-xs">(estimated)</span> · {selected.distanceKm} km</p>
+              )}
+
+              {/* Actions */}
+              <div className="flex flex-col gap-2">
+                <button
+                  onClick={() => navigate('/staff/bed-board')}
+                  className="w-full min-h-[44px] rounded-lg text-sm font-semibold text-white bg-[#1a4d35] hover:bg-[#245c41] transition-colors flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4d35]"
+                >
+                  Prepare bed <ChevronRight className="w-4 h-4" />
+                </button>
+                {selected.status !== "arrived" && (
+                  <button
+                    onClick={() => markArrived(selected.id)}
+                    className="w-full min-h-[44px] rounded-lg text-sm font-semibold border border-[#1a4d35] text-[#1a4d35] dark:text-green-400 dark:border-green-500 hover:bg-[#1a4d35]/5 transition-colors flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4d35]"
+                  >
+                    Mark arrived ✓
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

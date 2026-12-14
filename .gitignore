@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 build/
 dist/
 coverage/
@@ -40,3 +40,17 @@ env/
 
 # DO NOT ignore submission/ — it must be committed
 # DO NOT add: submission/H1_predictions.csv
+
+# Nested web build output and model artifacts
+FULL_CODE/web/node_modules/
+FULL_CODE/web/dist/
+*.pkl
+
+# Local source data, model bundles and evaluation scratch output
+/data/
+/*.json
+/*_predictions*.csv
+/valid_truth.csv
+/H1_OPD_Triage_Assistant/
+
+/FULL_CODE/h1_triage/models/cv_report.txt

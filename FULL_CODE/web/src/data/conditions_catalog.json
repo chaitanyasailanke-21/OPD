@@ -1,0 +1,9431 @@
+[
+  {
+    "typicalSymptoms": [
+      "abdominal_back_pain",
+      "pulsatile_mass",
+      "haemodynamic_instability"
+    ],
+    "frequency": "less common",
+    "id": "C036",
+    "category": "Cardiovascular",
+    "name": "Abdominal Aortic Aneurysm",
+    "minLevelHint": 1,
+    "aliases": [
+      "AAA",
+      "aortic aneurysm",
+      "ruptured AAA",
+      "abdominal pulsatile mass"
+    ],
+    "redFlags": [
+      "rupture",
+      "haemodynamic shock"
+    ]
+  },
+  {
+    "id": "GS003",
+    "name": "Abdominal Pain",
+    "aliases": [
+      "stomach pain",
+      "belly pain",
+      "pet dard",
+      "padu noppi",
+      "stomach ache"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "abdominal_pain"
+    ],
+    "redFlags": [
+      "peritonism",
+      "haemodynamic instability",
+      "guarding",
+      "rigid abdomen"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "W009",
+    "name": "Achilles Tendon Rupture",
+    "aliases": [
+      "Achilles rupture",
+      "heel cord rupture",
+      "Achilles tendon snap",
+      "footdrop running"
+    ],
+    "category": "Orthopaedic",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "sudden_calf_pain",
+      "gap_palpable",
+      "positive_Simmond_test",
+      "after_running"
+    ],
+    "redFlags": [],
+    "minLevelHint": 3
+  },
+  {
+    "typicalSymptoms": [
+      "chronic_sinus_tract",
+      "jaw_swelling",
+      "sulfur_granules"
+    ],
+    "frequency": "rare",
+    "id": "I040",
+    "category": "Infectious",
+    "name": "Actinomycosis",
+    "minLevelHint": 4,
+    "aliases": [
+      "actinomycosis",
+      "jaw lumpy jaw",
+      "sulfur granules infection"
+    ],
+    "redFlags": []
+  },
+  {
+    "typicalSymptoms": [
+      "severe_eye_pain",
+      "halos",
+      "reduced_vision",
+      "nausea",
+      "fixed_pupil"
+    ],
+    "frequency": "less common",
+    "id": "GS048",
+    "category": "General",
+    "name": "Acute Angle Closure Glaucoma",
+    "minLevelHint": 2,
+    "aliases": [
+      "acute glaucoma",
+      "painful eye halos",
+      "fixed mid-dilated pupil",
+      "angle closure"
+    ],
+    "redFlags": [
+      "IOP >50",
+      "corneal oedema",
+      "irreversible visual loss risk"
+    ]
+  },
+  {
+    "id": "P002",
+    "name": "Acute Bronchiolitis",
+    "aliases": [
+      "bronchiolitis",
+      "infant wheeze",
+      "RSV bronchiolitis",
+      "baby wheeze"
+    ],
+    "category": "Paediatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "wheeze",
+      "tachypnoea",
+      "poor_feeding",
+      "infant"
+    ],
+    "redFlags": [
+      "SpO2 <92%",
+      "apnoea",
+      "respiratory failure",
+      "severe recession"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "R019",
+    "name": "Acute Bronchitis",
+    "aliases": [
+      "chest cold",
+      "bronchitis",
+      "khasi",
+      "productive cough viral"
+    ],
+    "category": "Respiratory",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "cough",
+      "fever",
+      "chest_discomfort"
+    ],
+    "redFlags": [],
+    "minLevelHint": 5
+  },
+  {
+    "id": "CO001",
+    "name": "Acute Cholangiopancreatitis",
+    "aliases": [
+      "gallstone pancreatitis",
+      "biliary pancreatitis",
+      "gallstone obstructing bile duct"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "epigastric_pain",
+      "jaundice",
+      "vomiting",
+      "fever"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "septic shock",
+      "organ failure"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "M015",
+    "name": "Acute Drug Withdrawal Opioid",
+    "aliases": [
+      "opioid withdrawal",
+      "heroin withdrawal",
+      "opiate withdrawal",
+      "cold turkey"
+    ],
+    "category": "Psychiatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "agitation",
+      "vomiting",
+      "diarrhoea",
+      "myalgia",
+      "rhinorrhoea"
+    ],
+    "redFlags": [
+      "dehydration",
+      "seizure",
+      "cardiovascular stress"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "typicalSymptoms": [
+      "fever",
+      "drooling",
+      "stridor",
+      "dysphagia",
+      "tripod_position"
+    ],
+    "frequency": "rare",
+    "id": "P025",
+    "category": "Paediatric",
+    "name": "Acute Epiglottitis Child",
+    "minLevelHint": 1,
+    "aliases": [
+      "epiglottitis child",
+      "cherry red epiglottis",
+      "drooling stridor child"
+    ],
+    "redFlags": [
+      "airway compromise",
+      "cherry red epiglottis"
+    ]
+  },
+  {
+    "id": "Q001",
+    "name": "Acute Eye Injury",
+    "aliases": [
+      "eye injury",
+      "corneal laceration",
+      "chemical eye burn",
+      "aankhon mein chot",
+      "kallu noppi"
+    ],
+    "category": "Ophthalmology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "eye_pain",
+      "visual_loss",
+      "redness",
+      "photophobia"
+    ],
+    "redFlags": [
+      "penetrating injury",
+      "chemical burn",
+      "sudden vision loss"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "G001",
+    "name": "Acute Gastroenteritis",
+    "aliases": [
+      "stomach bug",
+      "gastro",
+      "food poisoning",
+      "upset stomach",
+      "pet dard ulti",
+      "padu noppi",
+      "loose motions"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "vomiting",
+      "diarrhoea",
+      "abdominal_pain",
+      "fever"
+    ],
+    "redFlags": [
+      "severe dehydration",
+      "bloody diarrhoea",
+      "signs of sepsis"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "Q002",
+    "name": "Acute Glaucoma",
+    "aliases": [
+      "angle closure glaucoma",
+      "painful red eye",
+      "acute glaucoma"
+    ],
+    "category": "Ophthalmology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "severe_eye_pain",
+      "red_eye",
+      "visual_halo",
+      "nausea"
+    ],
+    "redFlags": [
+      "IOP >50",
+      "corneal oedema",
+      "fixed mid-dilated pupil"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "sudden_joint_pain",
+      "erythema",
+      "warmth",
+      "big_toe_or_ankle"
+    ],
+    "frequency": "common",
+    "id": "GS039",
+    "category": "General",
+    "name": "Acute Gout",
+    "minLevelHint": 3,
+    "aliases": [
+      "gout",
+      "gouty arthritis",
+      "big toe joint pain acute",
+      "hyperuricaemia joint",
+      "dard gathiya"
+    ],
+    "redFlags": [
+      "septic arthritis excluded",
+      "renal failure from urate"
+    ]
+  },
+  {
+    "id": "C004",
+    "name": "Acute Heart Failure",
+    "aliases": [
+      "pulmonary oedema",
+      "flash pulmonary oedema",
+      "acute cardiac failure"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "dyspnoea",
+      "orthopnoea",
+      "oedema"
+    ],
+    "redFlags": [
+      "respiratory failure",
+      "SpO2 <90%",
+      "frothy sputum"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "abdominal_pain",
+      "vomiting",
+      "hypertension",
+      "confusion",
+      "dark_urine"
+    ],
+    "frequency": "rare",
+    "id": "GS043",
+    "category": "General",
+    "name": "Acute Intermittent Porphyria",
+    "minLevelHint": 1,
+    "aliases": [
+      "AIP",
+      "porphyria attack",
+      "abdominal pain neurological porphyria"
+    ],
+    "redFlags": [
+      "respiratory paralysis",
+      "hyponatraemia",
+      "neurological crisis"
+    ]
+  },
+  {
+    "id": "K001",
+    "name": "Acute Kidney Injury",
+    "aliases": [
+      "AKI",
+      "acute renal failure",
+      "kidney failure",
+      "gurdey ki taqleef"
+    ],
+    "category": "Renal",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "oliguria",
+      "elevated_creatinine",
+      "oedema",
+      "confusion"
+    ],
+    "redFlags": [
+      "anuria",
+      "hyperkalaemia",
+      "pulmonary oedema",
+      "uraemic encephalopathy"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "acute_vertigo",
+      "nausea",
+      "vomiting",
+      "hearing_loss"
+    ],
+    "frequency": "common",
+    "id": "N038",
+    "category": "Neurology",
+    "name": "Acute Labyrinthitis",
+    "minLevelHint": 3,
+    "aliases": [
+      "vestibular neuronitis",
+      "viral labyrinthitis",
+      "sudden vertigo virus"
+    ],
+    "redFlags": [
+      "stroke features",
+      "new neurological deficit"
+    ]
+  },
+  {
+    "id": "H003",
+    "name": "Acute Leukaemia",
+    "aliases": [
+      "leukaemia",
+      "blood cancer",
+      "white blood cell cancer",
+      "khoon ka cancer"
+    ],
+    "category": "Haematology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "fatigue",
+      "fever",
+      "bruising",
+      "lymphadenopathy"
+    ],
+    "redFlags": [
+      "leukostasis",
+      "DIC",
+      "neutropenic sepsis",
+      "TLS"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "C020",
+    "name": "Acute Limb Ischaemia",
+    "aliases": [
+      "acute ischaemia",
+      "limb ischaemia",
+      "cold leg"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "leg_pain",
+      "pallor",
+      "cold_limb",
+      "absent_pulse"
+    ],
+    "redFlags": [
+      "absent pulse",
+      "paralysis",
+      "paraesthesia"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "G020",
+    "name": "Acute Liver Failure",
+    "aliases": [
+      "fulminant liver failure",
+      "ALF",
+      "liver shutdown"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "jaundice",
+      "encephalopathy",
+      "coagulopathy"
+    ],
+    "redFlags": [
+      "grade 3-4 encephalopathy",
+      "coagulopathy",
+      "cerebral oedema"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "MS001",
+    "name": "Acute Low Back Pain",
+    "aliases": [
+      "LBP",
+      "lower back pain",
+      "lumbar pain",
+      "kamar dard",
+      "peeth dard kuch uthane se"
+    ],
+    "category": "Musculoskeletal",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "lumbar_pain",
+      "muscle_spasm",
+      "restricted_movement"
+    ],
+    "redFlags": [
+      "cauda equina",
+      "spinal fracture",
+      "malignancy red flags",
+      "infection"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "M005",
+    "name": "Acute Mania",
+    "aliases": [
+      "mania",
+      "bipolar mania",
+      "manic episode",
+      "elevated mood aggression"
+    ],
+    "category": "Psychiatric",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "elevated_mood",
+      "grandiosity",
+      "decreased_sleep",
+      "disorganised_behaviour"
+    ],
+    "redFlags": [
+      "violence risk",
+      "self-harm",
+      "dangerous behaviour"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "S004",
+    "name": "Acute Mastoiditis",
+    "aliases": [
+      "mastoiditis",
+      "ear bone infection",
+      "post ear swelling"
+    ],
+    "category": "ENT",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "post_auricular_swelling",
+      "ear_pain",
+      "fever",
+      "protruding_ear"
+    ],
+    "redFlags": [
+      "intracranial complication",
+      "meningitis",
+      "brain abscess"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "right_iliac_fossa_pain",
+      "fever",
+      "tender_lymph_nodes"
+    ],
+    "frequency": "common",
+    "id": "G030",
+    "category": "Gastroenterology",
+    "name": "Acute Mesenteric Adenitis",
+    "minLevelHint": 4,
+    "aliases": [
+      "mesenteric adenitis",
+      "lymph node abdomen pain",
+      "mimic appendix"
+    ],
+    "redFlags": []
+  },
+  {
+    "id": "C001",
+    "name": "Acute Myocardial Infarction",
+    "aliases": [
+      "heart attack",
+      "MI",
+      "dil ka dora",
+      "gunde noppi",
+      "haart aetaek"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "chest_pain",
+      "dyspnoea",
+      "diaphoresis",
+      "nausea"
+    ],
+    "redFlags": [
+      "crushing chest pain",
+      "radiation to jaw/arm",
+      "diaphoresis",
+      "ST elevation"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "MS002",
+    "name": "Acute Neck Pain",
+    "aliases": [
+      "cervical pain",
+      "neck pain acute",
+      "stiff neck",
+      "gardan ka dard",
+      "neck spasm"
+    ],
+    "category": "Musculoskeletal",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "neck_pain",
+      "muscle_spasm",
+      "restricted_rotation"
+    ],
+    "redFlags": [
+      "neurological deficit",
+      "instability",
+      "infection",
+      "malignancy"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "S002",
+    "name": "Acute Otitis Media",
+    "aliases": [
+      "ear infection",
+      "kaan dard",
+      "ear ache AOM",
+      "middle ear infection"
+    ],
+    "category": "ENT",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "ear_pain",
+      "fever",
+      "hearing_loss",
+      "child"
+    ],
+    "redFlags": [
+      "mastoiditis",
+      "meningitis complication"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "G005",
+    "name": "Acute Pancreatitis",
+    "aliases": [
+      "pancreatitis",
+      "severe epigastric pain",
+      "pancreas attack"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "severe_epigastric_pain",
+      "vomiting",
+      "radiates_to_back"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "organ failure",
+      "Cullen sign"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "UR001",
+    "name": "Acute Prostatitis",
+    "aliases": [
+      "prostate infection",
+      "prostatitis acute",
+      "painful prostate",
+      "prostate swollen infected"
+    ],
+    "category": "Urology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "pelvic_pain",
+      "dysuria",
+      "fever",
+      "tender_prostate"
+    ],
+    "redFlags": [
+      "sepsis",
+      "urinary retention",
+      "prostatic abscess"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "M001",
+    "name": "Acute Psychosis",
+    "aliases": [
+      "psychosis",
+      "psychiatric emergency",
+      "hallucinations",
+      "schizophrenia acute",
+      "manovikaar"
+    ],
+    "category": "Psychiatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "hallucinations",
+      "delusions",
+      "disorganised_behaviour",
+      "agitation"
+    ],
+    "redFlags": [
+      "violence risk",
+      "self-harm risk",
+      "medical cause excluded"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "F001",
+    "name": "Acute Rheumatic Fever",
+    "aliases": [
+      "rheumatic fever",
+      "ARF",
+      "post streptococcal fever",
+      "Jones criteria"
+    ],
+    "category": "Autoimmune",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "fever",
+      "migratory_arthritis",
+      "carditis",
+      "erythema_marginatum",
+      "Sydenham_chorea"
+    ],
+    "redFlags": [
+      "carditis",
+      "pancarditis",
+      "haemodynamic instability"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "R001",
+    "name": "Acute Severe Asthma",
+    "aliases": [
+      "asthma attack",
+      "acute asthma",
+      "dama attack",
+      "shwas",
+      "dam",
+      "saans ki bimari"
+    ],
+    "category": "Respiratory",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "wheeze",
+      "dyspnoea",
+      "cough",
+      "accessory_muscle_use"
+    ],
+    "redFlags": [
+      "unable to speak",
+      "SpO2 <92%",
+      "silent chest",
+      "cyanosis"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "M018",
+    "name": "Acute Stress Reaction",
+    "aliases": [
+      "acute stress",
+      "grief reaction",
+      "acute trauma response"
+    ],
+    "category": "Psychiatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "emotional_numbing",
+      "derealization",
+      "intrusive_thoughts"
+    ],
+    "redFlags": [
+      "suicide risk",
+      "violence risk"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "M002",
+    "name": "Acute Suicidal Ideation",
+    "aliases": [
+      "suicidal",
+      "self harm",
+      "suicide attempt",
+      "khudkushi",
+      "aatmahatya"
+    ],
+    "category": "Psychiatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "suicidal_ideation",
+      "hopelessness",
+      "recent_attempt"
+    ],
+    "redFlags": [
+      "active attempt",
+      "method available",
+      "serious intent"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "oliguria",
+      "elevated_creatinine",
+      "granular_casts"
+    ],
+    "frequency": "less common",
+    "id": "K014",
+    "category": "Renal",
+    "name": "Acute Tubular Necrosis",
+    "minLevelHint": 2,
+    "aliases": [
+      "ATN",
+      "acute tubular necrosis",
+      "post-ischaemic AKI"
+    ],
+    "redFlags": [
+      "hyperkalaemia",
+      "pulmonary oedema",
+      "uraemic encephalopathy"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "inability_to_void",
+      "suprapubic_pain",
+      "lower_abdominal_distension",
+      "elderly_male"
+    ],
+    "frequency": "common",
+    "id": "GS035",
+    "category": "General",
+    "name": "Acute Urinary Retention Elderly",
+    "minLevelHint": 3,
+    "aliases": [
+      "URE",
+      "urine hold elderly",
+      "catheter needed elderly",
+      "BPH acute retention"
+    ],
+    "redFlags": [
+      "post-renal AKI",
+      "haematuria",
+      "sepsis from infection"
+    ]
+  },
+  {
+    "id": "E006",
+    "name": "Addisonian Crisis",
+    "aliases": [
+      "Addison crisis",
+      "adrenal crisis",
+      "steroid crisis",
+      "cortisol deficiency crisis"
+    ],
+    "category": "Endocrine",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "hypotension",
+      "vomiting",
+      "abdominal_pain",
+      "confusion"
+    ],
+    "redFlags": [
+      "haemodynamic shock",
+      "hyponatraemia",
+      "hyperkalaemia"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "X005",
+    "name": "Alcohol Intoxication",
+    "aliases": [
+      "drunk",
+      "alcohol poisoning",
+      "acute alcohol",
+      "sharaab ka nasha",
+      "ethanl overdose"
+    ],
+    "category": "Toxicology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "impaired_consciousness",
+      "ataxia",
+      "vomiting",
+      "smell_of_alcohol"
+    ],
+    "redFlags": [
+      "GCS <13",
+      "aspiration risk",
+      "hypothermia",
+      "Wernicke"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "M006",
+    "name": "Alcohol Withdrawal",
+    "aliases": [
+      "delirium tremens",
+      "DT",
+      "alcohol withdrawal seizure",
+      "shakes after alcohol stop"
+    ],
+    "category": "Psychiatric",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "tremor",
+      "agitation",
+      "diaphoresis",
+      "hallucinations"
+    ],
+    "redFlags": [
+      "seizure",
+      "DTs",
+      "Wernicke encephalopathy"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "GS018",
+    "name": "Altered Consciousness",
+    "aliases": [
+      "confusion",
+      "altered GCS",
+      "unresponsive",
+      "unconscious",
+      "behosh",
+      "GCS change"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "impaired_consciousness",
+      "confusion"
+    ],
+    "redFlags": [
+      "GCS <13",
+      "airway at risk",
+      "focal deficit",
+      "metabolic cause"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "headache",
+      "nausea",
+      "dizziness",
+      "at_altitude"
+    ],
+    "frequency": "less common",
+    "id": "GS032",
+    "category": "General",
+    "name": "Altitude Sickness",
+    "minLevelHint": 2,
+    "aliases": [
+      "AMS",
+      "high altitude sickness",
+      "mountain sickness",
+      "HAPE",
+      "HACE"
+    ],
+    "redFlags": [
+      "HACE",
+      "HAPE",
+      "haemodynamic compromise"
+    ]
+  },
+  {
+    "id": "N019",
+    "name": "Alzheimer Dementia",
+    "aliases": [
+      "dementia",
+      "memory loss",
+      "Alzheimer"
+    ],
+    "category": "Neurology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "memory_loss",
+      "confusion",
+      "personality_change"
+    ],
+    "redFlags": [
+      "acute on chronic confusion with sepsis"
+    ],
+    "minLevelHint": 5
+  },
+  {
+    "typicalSymptoms": [
+      "anal_pain",
+      "blood_on_tissue_post_defecation"
+    ],
+    "frequency": "common",
+    "id": "G033",
+    "category": "Gastroenterology",
+    "name": "Anal Fissure",
+    "minLevelHint": 5,
+    "aliases": [
+      "fissure in ano",
+      "painful defecation bleeding",
+      "anal tear"
+    ],
+    "redFlags": []
+  },
+  {
+    "id": "SK001",
+    "name": "Anaphylaxis",
+    "aliases": [
+      "severe allergic reaction",
+      "anaphylaxis",
+      "allergy shock",
+      "angioedema severe",
+      "epinephrine needed"
+    ],
+    "category": "Allergy",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "urticaria",
+      "angioedema",
+      "dyspnoea",
+      "hypotension"
+    ],
+    "redFlags": [
+      "airway compromise",
+      "haemodynamic shock",
+      "biphasic reaction"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "W003",
+    "name": "Ankle Fracture",
+    "aliases": [
+      "ankle fracture",
+      "twisted ankle fracture",
+      "malleolus fracture"
+    ],
+    "category": "Orthopaedic",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "ankle_pain",
+      "swelling",
+      "deformity",
+      "inability_weight_bear"
+    ],
+    "redFlags": [
+      "vascular compromise",
+      "open fracture",
+      "Maisonneuve fracture"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "W004",
+    "name": "Anterior Cruciate Ligament Injury",
+    "aliases": [
+      "ACL tear",
+      "ACL injury",
+      "knee ligament tear",
+      "cruciate rupture"
+    ],
+    "category": "Orthopaedic",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "knee_pain",
+      "haemarthrosis",
+      "instability",
+      "pop_sensation"
+    ],
+    "redFlags": [
+      "vascular injury",
+      "compartment syndrome",
+      "multiple ligament injury"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "F005",
+    "name": "Antiphospholipid Syndrome",
+    "aliases": [
+      "APS",
+      "Hughes syndrome",
+      "recurrent clots autoimmune",
+      "sticky blood syndrome"
+    ],
+    "category": "Autoimmune",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "recurrent_thrombosis",
+      "recurrent_miscarriage",
+      "livedo_reticularis"
+    ],
+    "redFlags": [
+      "catastrophic APS",
+      "haemodynamic instability",
+      "multi-organ thrombosis"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "C016",
+    "name": "Aortic Dissection",
+    "aliases": [
+      "aortic tear",
+      "dissection",
+      "aortic rupture"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "chest_pain",
+      "back_pain",
+      "unequal_pulses"
+    ],
+    "redFlags": [
+      "tearing chest/back pain",
+      "unequal pulses",
+      "haemodynamic shock"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "chest_pain",
+      "syncope",
+      "dyspnoea"
+    ],
+    "frequency": "less common",
+    "id": "C027",
+    "category": "Cardiovascular",
+    "name": "Aortic Stenosis",
+    "minLevelHint": 3,
+    "aliases": [
+      "AS",
+      "aortic valve stenosis",
+      "heart valve narrowing"
+    ],
+    "redFlags": [
+      "syncope on exertion",
+      "heart failure",
+      "critical stenosis"
+    ]
+  },
+  {
+    "id": "G002",
+    "name": "Appendicitis",
+    "aliases": [
+      "appendix pain",
+      "appendix",
+      "right lower abdominal pain",
+      "appendicitis"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "right_iliac_fossa_pain",
+      "nausea",
+      "vomiting",
+      "fever"
+    ],
+    "redFlags": [
+      "peritonism",
+      "perforation",
+      "sepsis"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "R010",
+    "name": "ARDS",
+    "aliases": [
+      "acute respiratory distress syndrome",
+      "acute lung injury"
+    ],
+    "category": "Respiratory",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "dyspnoea",
+      "bilateral_infiltrates",
+      "hypoxia"
+    ],
+    "redFlags": [
+      "SpO2 <88%",
+      "bilateral infiltrates on CXR"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "R020",
+    "name": "Aspiration Pneumonia",
+    "aliases": [
+      "aspiration",
+      "aspiration pneumonitis",
+      "inhaled vomitus"
+    ],
+    "category": "Respiratory",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "cough",
+      "fever",
+      "dyspnoea",
+      "right_lower_lobe_findings"
+    ],
+    "redFlags": [
+      "respiratory failure",
+      "sepsis"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "C010",
+    "name": "Atrial Fibrillation",
+    "aliases": [
+      "AF",
+      "Afib",
+      "irregular heartbeat",
+      "dhadkan",
+      "heart fluttering"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "palpitations",
+      "dyspnoea",
+      "irregular_pulse"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "very rapid rate",
+      "stroke symptoms"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "GS011",
+    "name": "Back Pain",
+    "aliases": [
+      "back pain",
+      "kamar dard",
+      "peeth dard",
+      "lumbar pain",
+      "back ache"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "back_pain"
+    ],
+    "redFlags": [
+      "cauda equina",
+      "AAA rupture",
+      "infection",
+      "malignancy red flags"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "N006",
+    "name": "Bacterial Meningitis",
+    "aliases": [
+      "meningitis",
+      "brain fever",
+      "brain infection",
+      "menstingitis"
+    ],
+    "category": "Neurology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "severe_headache",
+      "neck_stiffness",
+      "fever",
+      "photophobia",
+      "rash"
+    ],
+    "redFlags": [
+      "petechial rash",
+      "impaired consciousness",
+      "Kernig sign"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "N014",
+    "name": "Bell Palsy",
+    "aliases": [
+      "facial palsy",
+      "facial weakness",
+      "unilateral facial paralysis"
+    ],
+    "category": "Neurology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "unilateral_facial_droop",
+      "inability_to_close_eye"
+    ],
+    "redFlags": [
+      "bilateral palsy",
+      "parotid swelling"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "M011",
+    "name": "Bipolar Disorder",
+    "aliases": [
+      "bipolar",
+      "manic depression",
+      "bipolar affective disorder"
+    ],
+    "category": "Psychiatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "alternating_mania_depression",
+      "impulsivity"
+    ],
+    "redFlags": [
+      "manic psychosis",
+      "suicide risk",
+      "rapid cycling"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "UR002",
+    "name": "Bladder Cancer",
+    "aliases": [
+      "transitional cell carcinoma",
+      "bladder tumour",
+      "painless haematuria bladder"
+    ],
+    "category": "Urology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "painless_haematuria",
+      "frequency",
+      "dysuria"
+    ],
+    "redFlags": [
+      "massive haematuria",
+      "clot retention",
+      "obstruction"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "T007",
+    "name": "Blunt Abdominal Trauma",
+    "aliases": [
+      "blunt belly trauma",
+      "abdominal injury",
+      "kicked in abdomen",
+      "belly trauma"
+    ],
+    "category": "Trauma",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "abdominal_pain",
+      "bruising",
+      "haemodynamic_instability"
+    ],
+    "redFlags": [
+      "haemodynamic compromise",
+      "peritonism",
+      "solid organ injury"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "bone_pain",
+      "pathological_fracture",
+      "hypercalcaemia"
+    ],
+    "frequency": "less common",
+    "id": "GS044",
+    "category": "General",
+    "name": "Bone Metastases",
+    "minLevelHint": 2,
+    "aliases": [
+      "bone mets",
+      "metastatic bone cancer",
+      "pathological fracture",
+      "secondary bone cancer"
+    ],
+    "redFlags": [
+      "cord compression",
+      "pathological fracture",
+      "hypercalcaemia severe"
+    ]
+  },
+  {
+    "id": "C012",
+    "name": "Bradycardia",
+    "aliases": [
+      "slow heart rate",
+      "heart block",
+      "slow pulse"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "dizziness",
+      "syncope",
+      "fatigue"
+    ],
+    "redFlags": [
+      "HR <40",
+      "haemodynamic compromise"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "SP005",
+    "name": "Brain Metastases",
+    "aliases": [
+      "cerebral metastases",
+      "secondary brain tumour",
+      "brain mets cancer"
+    ],
+    "category": "Oncological",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "headache",
+      "focal_deficit",
+      "seizure",
+      "known_malignancy"
+    ],
+    "redFlags": [
+      "herniation",
+      "haemorrhage into met",
+      "haemodynamic compromise"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "undulant_fever",
+      "arthralgia",
+      "hepatosplenomegaly"
+    ],
+    "frequency": "less common",
+    "id": "I030",
+    "category": "Infectious",
+    "name": "Brucellosis",
+    "minLevelHint": 3,
+    "aliases": [
+      "undulant fever",
+      "brucellosis",
+      "Malta fever",
+      "Bang disease"
+    ],
+    "redFlags": [
+      "neurobrucellosis",
+      "endocarditis"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "syncope",
+      "nocturnal_SCD",
+      "family_history"
+    ],
+    "frequency": "rare",
+    "id": "C033",
+    "category": "Cardiovascular",
+    "name": "Brugada Syndrome",
+    "minLevelHint": 2,
+    "aliases": [
+      "Brugada",
+      "sudden cardiac death young",
+      "right bundle morphology ECG"
+    ],
+    "redFlags": [
+      "VF",
+      "cardiac arrest"
+    ]
+  },
+  {
+    "id": "SK013",
+    "name": "Bullous Pemphigoid",
+    "aliases": [
+      "bullous pemphigoid",
+      "autoimmune blisters elderly"
+    ],
+    "category": "Dermatology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "tense_bullae",
+      "pruritus",
+      "elderly"
+    ],
+    "redFlags": [
+      "sepsis from open skin",
+      "large BSA involvement"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "T004",
+    "name": "Burn Injury",
+    "aliases": [
+      "burns",
+      "thermal burn",
+      "chemical burn",
+      "jalna",
+      "aag se jalana"
+    ],
+    "category": "Trauma",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "burn_wound",
+      "pain",
+      "blister"
+    ],
+    "redFlags": [
+      "TBSA >20%",
+      "airway burns",
+      "circumferential burns",
+      "chemical burns face"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "W006",
+    "name": "Calcaneal Fracture",
+    "aliases": [
+      "heel fracture",
+      "calcaneus fracture",
+      "heel bone fracture"
+    ],
+    "category": "Orthopaedic",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "heel_pain",
+      "swelling",
+      "after_fall_height"
+    ],
+    "redFlags": [
+      "compartment syndrome",
+      "spine fracture concurrent"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "X009",
+    "name": "Carbon Monoxide Poisoning",
+    "aliases": [
+      "CO poisoning",
+      "gas poisoning",
+      "carbon monoxide",
+      "heater gas poisoning"
+    ],
+    "category": "Toxicology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "headache",
+      "confusion",
+      "cherry_red_skin"
+    ],
+    "redFlags": [
+      "impaired consciousness",
+      "COHb >25%",
+      "cardiac arrhythmia"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "flushing",
+      "diarrhoea",
+      "bronchospasm",
+      "carcinoid_crisis"
+    ],
+    "frequency": "rare",
+    "id": "G040",
+    "category": "Gastroenterology",
+    "name": "Carcinoid Syndrome",
+    "minLevelHint": 2,
+    "aliases": [
+      "carcinoid",
+      "carcinoid flush",
+      "flushing diarrhoea bronchospasm"
+    ],
+    "redFlags": [
+      "carcinoid crisis",
+      "right heart failure"
+    ]
+  },
+  {
+    "id": "C008",
+    "name": "Cardiac Arrest",
+    "aliases": [
+      "no pulse",
+      "cardiac arrest",
+      "dil band",
+      "cardiopulmonary arrest"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "unresponsive",
+      "no_pulse",
+      "apnoea"
+    ],
+    "redFlags": [
+      "no pulse",
+      "unresponsive",
+      "apnoea"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "C015",
+    "name": "Cardiac Tamponade",
+    "aliases": [
+      "pericardial effusion tamponade",
+      "tamponade",
+      "pericardial compression"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "dyspnoea",
+      "hypotension",
+      "elevated_JVP"
+    ],
+    "redFlags": [
+      "Beck triad",
+      "JVP raised",
+      "hypotension",
+      "muffled heart sounds"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "C021",
+    "name": "Cardiogenic Shock",
+    "aliases": [
+      "pump failure",
+      "cardiac shock",
+      "low output state"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "hypotension",
+      "cold_peripheries",
+      "oliguria"
+    ],
+    "redFlags": [
+      "BP <90 systolic",
+      "cold clammy peripheries"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "MS006",
+    "name": "Carpal Tunnel Syndrome",
+    "aliases": [
+      "CTS",
+      "carpal tunnel",
+      "hand tingling at night",
+      "median nerve compression hand"
+    ],
+    "category": "Musculoskeletal",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "hand_tingling",
+      "nocturnal_paraesthesia",
+      "weak_grip",
+      "Tinel_sign"
+    ],
+    "redFlags": [
+      "severe thenar_wasting",
+      "urgent cause excluded"
+    ],
+    "minLevelHint": 5
+  },
+  {
+    "id": "I011",
+    "name": "Cellulitis",
+    "aliases": [
+      "skin infection",
+      "soft tissue infection",
+      "cellulitis"
+    ],
+    "category": "Infectious",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "erythema",
+      "warmth",
+      "swelling",
+      "fever"
+    ],
+    "redFlags": [
+      "necrotising fasciitis",
+      "sepsis",
+      "gas in tissue"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "PE004",
+    "name": "Central Retinal Artery Occlusion",
+    "aliases": [
+      "CRAO",
+      "sudden painless visual loss",
+      "cherry red spot retina"
+    ],
+    "category": "Ophthalmology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "sudden_painless_visual_loss",
+      "cherry_red_spot",
+      "afferent_pupillary_defect"
+    ],
+    "redFlags": [
+      "embolic source",
+      "cardiac cause",
+      "90 min treatment window"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "PE005",
+    "name": "Central Retinal Vein Occlusion",
+    "aliases": [
+      "CRVO",
+      "venous occlusion retina",
+      "blood and thunder fundus"
+    ],
+    "category": "Ophthalmology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "painless_visual_loss",
+      "tortuous_veins",
+      "haemorrhages_all_quadrants"
+    ],
+    "redFlags": [
+      "neovascular glaucoma",
+      "secondary haemorrhage"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "typicalSymptoms": [
+      "headache",
+      "fever",
+      "focal_deficit",
+      "vomiting"
+    ],
+    "frequency": "rare",
+    "id": "N037",
+    "category": "Neurology",
+    "name": "Cerebral Abscess",
+    "minLevelHint": 1,
+    "aliases": [
+      "brain abscess",
+      "intracranial abscess",
+      "cerebral infection abscess"
+    ],
+    "redFlags": [
+      "herniation",
+      "raised ICP",
+      "immunocompromised"
+    ]
+  },
+  {
+    "id": "GS004",
+    "name": "Chest Pain",
+    "aliases": [
+      "chest pain",
+      "seene mein dard",
+      "chhati noppi",
+      "heart pain",
+      "chest tightness"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "chest_pain"
+    ],
+    "redFlags": [
+      "radiation to jaw/arm",
+      "diaphoresis",
+      "haemodynamic instability",
+      "pleuritic"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "I006",
+    "name": "Chikungunya",
+    "aliases": [
+      "chikungunya fever",
+      "joint pain fever",
+      "chiku fever"
+    ],
+    "category": "Infectious",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "fever",
+      "arthralgia",
+      "rash",
+      "myalgia"
+    ],
+    "redFlags": [
+      "encephalitis",
+      "myocarditis",
+      "haemorrhage"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "typicalSymptoms": [
+      "bruising",
+      "fractures",
+      "inconsistent_history",
+      "behaviour_change"
+    ],
+    "frequency": "less common",
+    "id": "P024",
+    "category": "Paediatric",
+    "name": "Child Abuse",
+    "minLevelHint": 2,
+    "aliases": [
+      "non-accidental injury",
+      "NAI",
+      "physical abuse child",
+      "child safeguarding"
+    ],
+    "redFlags": [
+      "discrepant history",
+      "unusual injury pattern",
+      "delayed presentation"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "wheeze",
+      "cough",
+      "dyspnoea",
+      "child"
+    ],
+    "frequency": "common",
+    "id": "P022",
+    "category": "Paediatric",
+    "name": "Childhood Asthma",
+    "minLevelHint": 2,
+    "aliases": [
+      "paediatric asthma",
+      "wheeze child",
+      "asthma child"
+    ],
+    "redFlags": [
+      "SpO2 <92%",
+      "severe recession",
+      "silent chest"
+    ]
+  },
+  {
+    "id": "P005",
+    "name": "Childhood Fever",
+    "aliases": [
+      "fever child",
+      "paediatric fever",
+      "bacha bokhar",
+      "chinna bukhar",
+      "shishu jwaram"
+    ],
+    "category": "Paediatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "fever",
+      "irritability",
+      "poor_feeding"
+    ],
+    "redFlags": [
+      "<3 months age",
+      "petechial rash",
+      "meningism",
+      "bulging fontanelle"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "G015",
+    "name": "Cholangitis",
+    "aliases": [
+      "bile duct infection",
+      "ascending cholangitis",
+      "Charcot triad"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "jaundice",
+      "fever",
+      "right_upper_quadrant_pain"
+    ],
+    "redFlags": [
+      "septic shock",
+      "Charcot triad",
+      "Reynold pentad"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "G013",
+    "name": "Cholecystitis",
+    "aliases": [
+      "gallbladder attack",
+      "gallstone pain",
+      "right upper quadrant pain",
+      "pitt ki thali"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "right_upper_quadrant_pain",
+      "fever",
+      "nausea",
+      "vomiting"
+    ],
+    "redFlags": [
+      "gangrenous cholecystitis",
+      "sepsis",
+      "Charcot triad"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "G014",
+    "name": "Cholelithiasis",
+    "aliases": [
+      "gallstones",
+      "biliary colic",
+      "pitt ki pathri"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "right_upper_quadrant_pain",
+      "nausea",
+      "fat_food_intolerance"
+    ],
+    "redFlags": [],
+    "minLevelHint": 4
+  },
+  {
+    "id": "I009",
+    "name": "Cholera",
+    "aliases": [
+      "rice water diarrhoea",
+      "cholera",
+      "profuse watery diarrhoea"
+    ],
+    "category": "Infectious",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "profuse_watery_diarrhoea",
+      "vomiting",
+      "severe_dehydration"
+    ],
+    "redFlags": [
+      "haemodynamic shock",
+      "severe dehydration",
+      "electrolyte crisis"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "maternal_fever",
+      "uterine_tenderness",
+      "foul_amniotic_fluid",
+      "fetal_tachycardia"
+    ],
+    "frequency": "less common",
+    "id": "O012",
+    "category": "Obstetric",
+    "name": "Chorioamnionitis",
+    "minLevelHint": 1,
+    "aliases": [
+      "intrauterine infection",
+      "amniotic fluid infection",
+      "intrapartum infection",
+      "chorioamnionitis"
+    ],
+    "redFlags": [
+      "sepsis",
+      "fetal distress",
+      "haemodynamic instability"
+    ]
+  },
+  {
+    "id": "C005",
+    "name": "Chronic Heart Failure",
+    "aliases": [
+      "CCF",
+      "congestive cardiac failure",
+      "dil ki kamzori"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "dyspnoea",
+      "oedema",
+      "fatigue",
+      "orthopnoea"
+    ],
+    "redFlags": [],
+    "minLevelHint": 4
+  },
+  {
+    "id": "K002",
+    "name": "Chronic Kidney Disease",
+    "aliases": [
+      "CKD",
+      "chronic renal failure",
+      "kidney disease",
+      "gurdey ki bimari"
+    ],
+    "category": "Renal",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "fatigue",
+      "oedema",
+      "hypertension",
+      "anaemia"
+    ],
+    "redFlags": [
+      "acute on chronic AKI",
+      "dangerous hyperkalaemia"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "typicalSymptoms": [
+      "jaundice",
+      "spider_naevi",
+      "ascites",
+      "palmar_erythema"
+    ],
+    "frequency": "common",
+    "id": "G037",
+    "category": "Gastroenterology",
+    "name": "Chronic Liver Disease",
+    "minLevelHint": 4,
+    "aliases": [
+      "cirrhosis",
+      "chronic hepatitis",
+      "liver disease chronic"
+    ],
+    "redFlags": [
+      "SBP",
+      "variceal bleed",
+      "encephalopathy"
+    ]
+  },
+  {
+    "id": "N010",
+    "name": "Cluster Headache",
+    "aliases": [
+      "cluster headache",
+      "ice pick headache",
+      "unilateral eye pain headache"
+    ],
+    "category": "Neurology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "severe_unilateral_headache",
+      "eye_tearing",
+      "nasal_congestion"
+    ],
+    "redFlags": [],
+    "minLevelHint": 3
+  },
+  {
+    "id": "R004",
+    "name": "Community-Acquired Pneumonia",
+    "aliases": [
+      "pneumonia",
+      "chest infection",
+      "niwmonia",
+      "lung infection"
+    ],
+    "category": "Respiratory",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "fever",
+      "cough",
+      "dyspnoea",
+      "pleuritic_pain"
+    ],
+    "redFlags": [
+      "SpO2 <90%",
+      "confusion",
+      "sepsis",
+      "bilateral pneumonia"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "T009",
+    "name": "Compartment Syndrome",
+    "aliases": [
+      "compartment syndrome",
+      "tight cast",
+      "severe limb pain after fracture"
+    ],
+    "category": "Trauma",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "severe_pain",
+      "tense_compartment",
+      "pain_on_passive_stretch",
+      "paraesthesia"
+    ],
+    "redFlags": [
+      "6 P signs",
+      "absent pulse",
+      "neurological deficit"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "C013",
+    "name": "Complete Heart Block",
+    "aliases": [
+      "3rd degree AV block",
+      "CHB",
+      "complete AV block"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "syncope",
+      "bradycardia",
+      "dizziness"
+    ],
+    "redFlags": [
+      "HR <40",
+      "Stokes-Adams attack"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "PE001",
+    "name": "Conjunctival Foreign Body",
+    "aliases": [
+      "FB eye",
+      "foreign body eye",
+      "grit in eye",
+      "aankhon mein kuch"
+    ],
+    "category": "Ophthalmology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "eye_pain",
+      "foreign_body_sensation",
+      "lacrimation"
+    ],
+    "redFlags": [
+      "penetrating injury",
+      "corneal ulcer"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "Q004",
+    "name": "Conjunctivitis",
+    "aliases": [
+      "pink eye",
+      "eye infection",
+      "aankhon mein lali",
+      "red eye",
+      "conjunctivitis"
+    ],
+    "category": "Ophthalmology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "red_eye",
+      "discharge",
+      "grittiness"
+    ],
+    "redFlags": [
+      "gonococcal",
+      "corneal involvement"
+    ],
+    "minLevelHint": 5
+  },
+  {
+    "id": "M016",
+    "name": "Conversion Disorder",
+    "aliases": [
+      "functional neurological disorder",
+      "conversion",
+      "psychogenic seizure",
+      "non-epileptic attack"
+    ],
+    "category": "Psychiatric",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "neurological_symptoms_no_organic_cause",
+      "pseudoseizure",
+      "functional_weakness"
+    ],
+    "redFlags": [
+      "organic cause excluded",
+      "safety risk"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "R003",
+    "name": "COPD Exacerbation",
+    "aliases": [
+      "COPD flare",
+      "chronic bronchitis flare",
+      "emphysema flare",
+      "smoker chest"
+    ],
+    "category": "Respiratory",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "dyspnoea",
+      "productive_cough",
+      "wheeze"
+    ],
+    "redFlags": [
+      "SpO2 <88%",
+      "cyanosis",
+      "altered consciousness"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "cord_at_introitus",
+      "fetal_bradycardia"
+    ],
+    "frequency": "rare",
+    "id": "O014",
+    "category": "Obstetric",
+    "name": "Cord Prolapse",
+    "minLevelHint": 1,
+    "aliases": [
+      "umbilical cord prolapse",
+      "cord presentation",
+      "cord prolapse delivery"
+    ],
+    "redFlags": [
+      "fetal bradycardia",
+      "cord compression"
+    ]
+  },
+  {
+    "id": "PE002",
+    "name": "Corneal Ulcer",
+    "aliases": [
+      "corneal ulcer",
+      "corneal abrasion infected",
+      "contact lens ulcer",
+      "keratitis"
+    ],
+    "category": "Ophthalmology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "eye_pain",
+      "photophobia",
+      "visual_disturbance",
+      "corneal_white_spot"
+    ],
+    "redFlags": [
+      "impending perforation",
+      "fungal keratitis",
+      "severe visual loss"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "X010",
+    "name": "Corrosive Ingestion",
+    "aliases": [
+      "acid ingestion",
+      "alkali ingestion",
+      "corrosive swallowing",
+      "drain cleaner ingestion"
+    ],
+    "category": "Toxicology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "oral_burns",
+      "drooling",
+      "vomiting",
+      "dysphagia"
+    ],
+    "redFlags": [
+      "airway burns",
+      "haemodynamic instability",
+      "oesophageal perforation"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "R005",
+    "name": "COVID-19",
+    "aliases": [
+      "coronavirus",
+      "COVID",
+      "corona",
+      "covid infection"
+    ],
+    "category": "Respiratory",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "fever",
+      "cough",
+      "dyspnoea",
+      "anosmia",
+      "fatigue"
+    ],
+    "redFlags": [
+      "SpO2 <93%",
+      "cytokine storm",
+      "respiratory failure"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "crush_mechanism",
+      "dark_urine",
+      "limb_swelling",
+      "AKI"
+    ],
+    "frequency": "rare",
+    "id": "T029",
+    "category": "Trauma",
+    "name": "Crush Injury",
+    "minLevelHint": 1,
+    "aliases": [
+      "crush syndrome",
+      "traumatic rhabdomyolysis",
+      "rhabdomyolysis trauma",
+      "crushed limb"
+    ],
+    "redFlags": [
+      "rhabdomyolysis",
+      "AKI",
+      "hyperkalaemia",
+      "compartment syndrome"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "joint_pain",
+      "rash",
+      "confusion",
+      "after_diving"
+    ],
+    "frequency": "rare",
+    "id": "GS033",
+    "category": "General",
+    "name": "Decompression Sickness",
+    "minLevelHint": 1,
+    "aliases": [
+      "the bends",
+      "decompression illness",
+      "diver disease"
+    ],
+    "redFlags": [
+      "neurological deficit",
+      "pulmonary features",
+      "haemodynamic compromise"
+    ]
+  },
+  {
+    "id": "C018",
+    "name": "Deep Vein Thrombosis",
+    "aliases": [
+      "DVT",
+      "leg clot",
+      "leg swelling clot",
+      "deep vein clot"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "leg_swelling",
+      "leg_pain",
+      "warmth"
+    ],
+    "redFlags": [
+      "high PE risk"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "N020",
+    "name": "Delirium",
+    "aliases": [
+      "acute confusion",
+      "acute confusional state",
+      "agitation elderly"
+    ],
+    "category": "Neurology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "acute_confusion",
+      "fluctuating_consciousness",
+      "agitation"
+    ],
+    "redFlags": [
+      "GCS <13",
+      "airway compromise",
+      "underlying sepsis"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "M019",
+    "name": "Dementia Behavioural Crisis",
+    "aliases": [
+      "BPSD",
+      "dementia agitation",
+      "Alzheimer aggression",
+      "dementia wandering"
+    ],
+    "category": "Psychiatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "agitation",
+      "aggression",
+      "wandering",
+      "sleep_disturbance",
+      "dementia"
+    ],
+    "redFlags": [
+      "safety risk",
+      "delirium overlying dementia",
+      "medical cause excluded"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "I003",
+    "name": "Dengue Fever",
+    "aliases": [
+      "dengue",
+      "breakbone fever",
+      "dengu",
+      "dengue haemorrhagic fever"
+    ],
+    "category": "Infectious",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "high_fever",
+      "myalgia",
+      "headache",
+      "rash",
+      "thrombocytopenia"
+    ],
+    "redFlags": [
+      "haemorrhagic features",
+      "plasma leak",
+      "thrombocytopenia <20,000"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "D001",
+    "name": "Dental Abscess",
+    "aliases": [
+      "tooth abscess",
+      "toothache abscess",
+      "dant dard pus",
+      "dant noppi abscess"
+    ],
+    "category": "Dental",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "severe_toothache",
+      "swelling",
+      "fever",
+      "trismus"
+    ],
+    "redFlags": [
+      "Ludwig angina",
+      "airway compromise",
+      "descending neck infection"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "F007",
+    "name": "Dermatomyositis",
+    "aliases": [
+      "dermatomyositis",
+      "heliotrope rash muscle weakness",
+      "inflammatory myopathy rash"
+    ],
+    "category": "Autoimmune",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "heliotrope_rash",
+      "Gottron_papules",
+      "proximal_weakness"
+    ],
+    "redFlags": [
+      "respiratory failure",
+      "underlying malignancy",
+      "cardiac involvement"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "E001",
+    "name": "Diabetic Ketoacidosis",
+    "aliases": [
+      "DKA",
+      "sugar crisis",
+      "diabetic emergency",
+      "sugar kharab",
+      "madhumeh crisis"
+    ],
+    "category": "Endocrine",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "polyuria",
+      "polydipsia",
+      "vomiting",
+      "abdominal_pain",
+      "Kussmaul_breathing"
+    ],
+    "redFlags": [
+      "GCS decline",
+      "haemodynamic instability",
+      "pH <7.0",
+      "severe acidosis"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "H004",
+    "name": "DIC",
+    "aliases": [
+      "disseminated intravascular coagulation",
+      "DIC",
+      "clotting failure",
+      "coagulopathy severe"
+    ],
+    "category": "Haematology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "bleeding",
+      "thrombosis",
+      "petechiae",
+      "organ_failure"
+    ],
+    "redFlags": [
+      "massive haemorrhage",
+      "organ failure",
+      "haemodynamic shock"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "W008",
+    "name": "Dislocated Shoulder",
+    "aliases": [
+      "shoulder dislocation",
+      "anterior dislocation shoulder",
+      "dislocated shoulder",
+      "popped shoulder"
+    ],
+    "category": "Orthopaedic",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "shoulder_pain",
+      "deformity",
+      "restricted_movement",
+      "arm_held_in_abduction"
+    ],
+    "redFlags": [
+      "axillary nerve injury",
+      "vascular injury",
+      "Hill-Sachs"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "T008",
+    "name": "Dislocation",
+    "aliases": [
+      "joint dislocation",
+      "dislocated shoulder",
+      "dislocated hip",
+      "dislocation joint"
+    ],
+    "category": "Trauma",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "pain",
+      "deformity",
+      "inability_to_move_joint"
+    ],
+    "redFlags": [
+      "vascular injury",
+      "nerve injury",
+      "irreducible"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "typicalSymptoms": [
+      "left_iliac_fossa_pain",
+      "fever",
+      "altered_bowel_habit"
+    ],
+    "frequency": "common",
+    "id": "G034",
+    "category": "Gastroenterology",
+    "name": "Diverticulitis",
+    "minLevelHint": 2,
+    "aliases": [
+      "diverticular disease acute",
+      "left lower abdominal pain fever",
+      "diverticulitis"
+    ],
+    "redFlags": [
+      "perforation",
+      "peritonitis",
+      "sepsis"
+    ]
+  },
+  {
+    "id": "GS006",
+    "name": "Dizziness",
+    "aliases": [
+      "dizziness",
+      "giddiness",
+      "chakkar",
+      "vertigo",
+      "head spinning",
+      "sir ghoomna"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "dizziness",
+      "vertigo",
+      "nausea"
+    ],
+    "redFlags": [
+      "new neurological deficit",
+      "haemodynamic instability",
+      "posterior circulation stroke"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "X007",
+    "name": "Drowning",
+    "aliases": [
+      "near drowning",
+      "submersion",
+      "water accident"
+    ],
+    "category": "Toxicology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "respiratory_distress",
+      "cyanosis",
+      "hypothermia",
+      "impaired_consciousness"
+    ],
+    "redFlags": [
+      "respiratory failure",
+      "cardiac arrest",
+      "hypothermia"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "respiratory_distress",
+      "cyanosis",
+      "hypothermia",
+      "hypoxia"
+    ],
+    "frequency": "less common",
+    "id": "T027",
+    "category": "Trauma",
+    "name": "Drowning Near-Miss",
+    "minLevelHint": 1,
+    "aliases": [
+      "near drowning",
+      "water submersion",
+      "swimming accident"
+    ],
+    "redFlags": [
+      "respiratory failure",
+      "cardiac arrest",
+      "secondary drowning"
+    ]
+  },
+  {
+    "id": "X004",
+    "name": "Drug Overdose",
+    "aliases": [
+      "overdose",
+      "OD",
+      "paracetamol overdose",
+      "sleeping pill overdose",
+      "dawa ki zyada matra"
+    ],
+    "category": "Toxicology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "impaired_consciousness",
+      "respiratory_depression",
+      "vomiting"
+    ],
+    "redFlags": [
+      "respiratory depression",
+      "GCS <13",
+      "haemodynamic instability"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "GYN003",
+    "name": "Dysmenorrhoea",
+    "aliases": [
+      "period pain",
+      "dysmenorrhoea",
+      "menstrual cramps",
+      "period cramps"
+    ],
+    "category": "Gynaecology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "menstrual_pelvic_pain",
+      "cramping"
+    ],
+    "redFlags": [
+      "secondary cause endometriosis",
+      "structural cause"
+    ],
+    "minLevelHint": 5
+  },
+  {
+    "id": "M013",
+    "name": "Eating Disorder",
+    "aliases": [
+      "anorexia",
+      "bulimia",
+      "anorexia nervosa",
+      "eating disorder"
+    ],
+    "category": "Psychiatric",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "weight_loss",
+      "body_image_distortion",
+      "electrolyte_abnormality"
+    ],
+    "redFlags": [
+      "severe electrolyte crisis",
+      "cardiac arrhythmia",
+      "BMI <14",
+      "refeeding syndrome"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "O002",
+    "name": "Eclampsia",
+    "aliases": [
+      "seizure pregnancy",
+      "eclamptic seizure",
+      "fits in pregnancy"
+    ],
+    "category": "Obstetric",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "seizure",
+      "hypertension",
+      "pregnancy"
+    ],
+    "redFlags": [
+      "maternal seizure",
+      "placental abruption",
+      "fetal distress"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "O003",
+    "name": "Ectopic Pregnancy",
+    "aliases": [
+      "tubal pregnancy",
+      "ectopic",
+      "rupture ectopic pregnancy",
+      "pain pregnancy"
+    ],
+    "category": "Obstetric",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "abdominal_pain",
+      "missed_period",
+      "vaginal_bleeding",
+      "shoulder_pain"
+    ],
+    "redFlags": [
+      "haemodynamic shock",
+      "peritonism",
+      "ruptured ectopic"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "SK011",
+    "name": "Eczema Acute",
+    "aliases": [
+      "atopic dermatitis",
+      "eczema flare",
+      "atopic eczema",
+      "khujli daadh wet"
+    ],
+    "category": "Dermatology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "pruritus",
+      "erythema",
+      "weeping_skin",
+      "chronic_history"
+    ],
+    "redFlags": [
+      "eczema herpeticum",
+      "secondary infection",
+      "erythroderma"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "X008",
+    "name": "Electric Shock",
+    "aliases": [
+      "electrocution",
+      "electric injury",
+      "bijli ka jhatka",
+      "lightning strike"
+    ],
+    "category": "Toxicology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "burns",
+      "arrhythmia",
+      "loss_of_consciousness",
+      "entry_exit_wounds"
+    ],
+    "redFlags": [
+      "cardiac arrhythmia",
+      "respiratory arrest",
+      "burns",
+      "neurological deficit"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "entry_exit_wound",
+      "arrhythmia",
+      "muscle_necrosis"
+    ],
+    "frequency": "less common",
+    "id": "T028",
+    "category": "Trauma",
+    "name": "Electrical Burns",
+    "minLevelHint": 1,
+    "aliases": [
+      "electrical injury",
+      "electric burn",
+      "high-voltage injury",
+      "bijli se jalana"
+    ],
+    "redFlags": [
+      "cardiac arrhythmia",
+      "rhabdomyolysis",
+      "AKI"
+    ]
+  },
+  {
+    "id": "N008",
+    "name": "Encephalitis",
+    "aliases": [
+      "brain inflammation",
+      "viral encephalitis",
+      "herpes encephalitis"
+    ],
+    "category": "Neurology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "fever",
+      "confusion",
+      "seizures",
+      "focal_deficit"
+    ],
+    "redFlags": [
+      "impaired consciousness",
+      "seizures",
+      "focal deficit"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "AB004",
+    "name": "Encopresis",
+    "aliases": [
+      "faecal soiling",
+      "faecal incontinence child",
+      "chronic constipation overflow"
+    ],
+    "category": "Paediatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "faecal_soiling",
+      "chronic_constipation",
+      "abdominal_distension",
+      "child"
+    ],
+    "redFlags": [
+      "Hirschsprung",
+      "spinal cause",
+      "secondary cause"
+    ],
+    "minLevelHint": 5
+  },
+  {
+    "typicalSymptoms": [
+      "severe_pain",
+      "weight_loss",
+      "known_malignancy"
+    ],
+    "frequency": "common",
+    "id": "GS050",
+    "category": "General",
+    "name": "End Stage Cancer Pain",
+    "minLevelHint": 2,
+    "aliases": [
+      "cancer pain",
+      "terminal cancer pain",
+      "palliative pain",
+      "cancer pain management"
+    ],
+    "redFlags": [
+      "cord compression",
+      "pathological fracture",
+      "hypercalcaemia"
+    ]
+  },
+  {
+    "id": "GYN004",
+    "name": "Endometriosis",
+    "aliases": [
+      "endometriosis",
+      "pelvic pain cyclic",
+      "chocolate cyst"
+    ],
+    "category": "Gynaecology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "cyclical_pelvic_pain",
+      "dyspareunia",
+      "dysmenorrhoea",
+      "infertility"
+    ],
+    "redFlags": [
+      "acute torsion",
+      "rupture endometrioma",
+      "haemodynamic instability"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "UR004",
+    "name": "Epididymo-orchitis",
+    "aliases": [
+      "epididymitis",
+      "orchitis",
+      "testicular pain infection",
+      "testicle infection"
+    ],
+    "category": "Urology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "scrotal_pain",
+      "swelling",
+      "fever"
+    ],
+    "redFlags": [
+      "sepsis",
+      "excluded torsion",
+      "abscess"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "R016",
+    "name": "Epiglottitis",
+    "aliases": [
+      "epiglottic inflammation",
+      "supraglottitis",
+      "drooling airway"
+    ],
+    "category": "Respiratory",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "sore_throat",
+      "drooling",
+      "stridor",
+      "dysphagia"
+    ],
+    "redFlags": [
+      "stridor",
+      "airway compromise",
+      "drooling"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "S001",
+    "name": "Epistaxis",
+    "aliases": [
+      "nosebleed",
+      "naak se khoon",
+      "nasale bleeding",
+      "blood from nose",
+      "naak se rakt"
+    ],
+    "category": "ENT",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "nasal_bleeding"
+    ],
+    "redFlags": [
+      "massive haemorrhage",
+      "haemodynamic instability",
+      "posterior epistaxis"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "SK019",
+    "name": "Erysipelas",
+    "aliases": [
+      "erysipelas",
+      "superficial cellulitis",
+      "butterfly rash face infection",
+      "streptococcal skin"
+    ],
+    "category": "Dermatology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "sharply_demarcated_erythema",
+      "fever",
+      "oedema",
+      "skin_hot"
+    ],
+    "redFlags": [
+      "sepsis",
+      "necrotising progression"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "SK012",
+    "name": "Erythroderma",
+    "aliases": [
+      "exfoliative dermatitis",
+      "red man syndrome",
+      "total body erythema"
+    ],
+    "category": "Dermatology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "total_body_erythema",
+      "skin_exfoliation",
+      "oedema"
+    ],
+    "redFlags": [
+      "temperature_dysregulation",
+      "haemodynamic_instability",
+      "secondary_infection"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "postural_tremor",
+      "action_tremor",
+      "family_history"
+    ],
+    "frequency": "common",
+    "id": "N040",
+    "category": "Neurology",
+    "name": "Essential Tremor",
+    "minLevelHint": 5,
+    "aliases": [
+      "benign tremor",
+      "essential tremor",
+      "action tremor",
+      "hand shaking"
+    ],
+    "redFlags": []
+  },
+  {
+    "id": "N013",
+    "name": "Extradural Haematoma",
+    "aliases": [
+      "epidural haematoma",
+      "EDH",
+      "lucid interval then collapse"
+    ],
+    "category": "Neurology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "headache",
+      "lucid_interval",
+      "then_deterioration"
+    ],
+    "redFlags": [
+      "GCS decline after lucid interval",
+      "blown pupil"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "eye_pain",
+      "visual_loss",
+      "periorbital_haematoma"
+    ],
+    "frequency": "common",
+    "id": "T025",
+    "category": "Trauma",
+    "name": "Eye Trauma",
+    "minLevelHint": 2,
+    "aliases": [
+      "ocular trauma",
+      "eye injury",
+      "periorbital trauma",
+      "blow-out fracture"
+    ],
+    "redFlags": [
+      "penetrating injury",
+      "visual loss",
+      "blown pupil"
+    ]
+  },
+  {
+    "id": "CO002",
+    "name": "Faecal Impaction",
+    "aliases": [
+      "constipation severe",
+      "impacted faeces",
+      "hard stool obstruction",
+      "taped stool"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "constipation",
+      "abdominal_distension",
+      "overflow_diarrhoea",
+      "elderly"
+    ],
+    "redFlags": [
+      "bowel obstruction",
+      "stercoral ulcer perforation"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "typicalSymptoms": [
+      "poor_weight_gain",
+      "developmental_delay",
+      "wasting"
+    ],
+    "frequency": "common",
+    "id": "P023",
+    "category": "Paediatric",
+    "name": "Failure to Thrive",
+    "minLevelHint": 3,
+    "aliases": [
+      "FTT",
+      "poor weight gain infant",
+      "marasmus",
+      "malnutrition child"
+    ],
+    "redFlags": [
+      "marasmus",
+      "kwashiorkor",
+      "severe malnutrition with infection"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "fall",
+      "elderly",
+      "possible_injury",
+      "medical_cause"
+    ],
+    "frequency": "common",
+    "id": "GS036",
+    "category": "General",
+    "name": "Falls in Elderly",
+    "minLevelHint": 2,
+    "aliases": [
+      "fall elderly",
+      "mechanical fall",
+      "elderly fall",
+      "geriatric fall"
+    ],
+    "redFlags": [
+      "head injury",
+      "hip fracture",
+      "syncope cause",
+      "haemodynamic instability"
+    ]
+  },
+  {
+    "id": "P001",
+    "name": "Febrile Convulsion",
+    "aliases": [
+      "febrile seizure",
+      "convulsion with fever",
+      "fits with fever child",
+      "fever fits"
+    ],
+    "category": "Paediatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "fever",
+      "seizure",
+      "post_ictal",
+      "child"
+    ],
+    "redFlags": [
+      "prolonged >15min",
+      "focal seizure",
+      "recurrence",
+      "meningism"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "GS001",
+    "name": "Fever",
+    "aliases": [
+      "fever",
+      "bukhar",
+      "jwaram",
+      "temperature high",
+      "garmi",
+      "body hot"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "fever",
+      "malaise"
+    ],
+    "redFlags": [
+      "immunocompromised",
+      "temperature >40",
+      "rigors with hypotension",
+      "source not found"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "typicalSymptoms": [
+      "paradoxical_chest_wall_movement",
+      "respiratory_failure",
+      "multiple_rib_fractures"
+    ],
+    "frequency": "rare",
+    "id": "T021",
+    "category": "Trauma",
+    "name": "Flail Chest",
+    "minLevelHint": 1,
+    "aliases": [
+      "flail chest",
+      "multiple rib fractures",
+      "paradoxical chest movement"
+    ],
+    "redFlags": [
+      "respiratory failure",
+      "haemodynamic compromise"
+    ]
+  },
+  {
+    "id": "R017",
+    "name": "Foreign Body Airway Obstruction",
+    "aliases": [
+      "choking",
+      "inhaled foreign body",
+      "Heimlich"
+    ],
+    "category": "Respiratory",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "sudden_cough",
+      "dyspnoea",
+      "cyanosis"
+    ],
+    "redFlags": [
+      "complete obstruction",
+      "cyanosis",
+      "no phonation"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "ENT005",
+    "name": "Foreign Body in Ear",
+    "aliases": [
+      "ear foreign body",
+      "bug in ear",
+      "FB ear",
+      "kaan mein kuch ghus gaya"
+    ],
+    "category": "ENT",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "ear_pain",
+      "reduced_hearing",
+      "sensation_of_FB"
+    ],
+    "redFlags": [
+      "live insect",
+      "tympanic membrane perforation",
+      "child"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "ENT006",
+    "name": "Foreign Body in Nose",
+    "aliases": [
+      "nasal foreign body",
+      "FB nose",
+      "naak mein kuch ghusa",
+      "child nose foreign body"
+    ],
+    "category": "ENT",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "unilateral_nasal_discharge",
+      "obstruction",
+      "child"
+    ],
+    "redFlags": [
+      "button battery urgency",
+      "aspiration risk"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "ENT007",
+    "name": "Foreign Body in Throat",
+    "aliases": [
+      "fish bone throat",
+      "FB throat",
+      "swallowed bone",
+      "fishbone throat",
+      "nigal gaya"
+    ],
+    "category": "ENT",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "dysphagia",
+      "odynophagia",
+      "sensation_of_FB",
+      "drooling"
+    ],
+    "redFlags": [
+      "complete obstruction",
+      "airway compromise",
+      "oesophageal perforation"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "typicalSymptoms": [
+      "perineal_pain",
+      "crepitus",
+      "skin_necrosis",
+      "sepsis"
+    ],
+    "frequency": "rare",
+    "id": "K019",
+    "category": "Renal",
+    "name": "Fournier Gangrene",
+    "minLevelHint": 1,
+    "aliases": [
+      "Fournier gangrene",
+      "necrotising fasciitis perineum",
+      "scrotal necrotising fasciitis"
+    ],
+    "redFlags": [
+      "haemodynamic shock",
+      "spreading rapidly",
+      "gas in tissue"
+    ]
+  },
+  {
+    "id": "T002",
+    "name": "Fracture Long Bone",
+    "aliases": [
+      "broken bone",
+      "fracture",
+      "haddi toot gayi",
+      "aapu padi",
+      "toot gaya"
+    ],
+    "category": "Trauma",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "pain",
+      "swelling",
+      "deformity",
+      "inability_to_weight_bear"
+    ],
+    "redFlags": [
+      "open fracture",
+      "vascular compromise",
+      "compartment syndrome"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "MS004",
+    "name": "Frozen Shoulder",
+    "aliases": [
+      "adhesive capsulitis",
+      "frozen shoulder",
+      "shoulder stiffness",
+      "glenohumeral frozen"
+    ],
+    "category": "Musculoskeletal",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "progressive_shoulder_stiffness",
+      "pain",
+      "restricted_movement"
+    ],
+    "redFlags": [],
+    "minLevelHint": 5
+  },
+  {
+    "id": "M017",
+    "name": "Generalised Anxiety Disorder",
+    "aliases": [
+      "GAD",
+      "anxiety disorder",
+      "chronic anxiety",
+      "worry disorder"
+    ],
+    "category": "Psychiatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "excessive_worry",
+      "muscle_tension",
+      "sleep_disturbance",
+      "fatigue"
+    ],
+    "redFlags": [
+      "suicide risk",
+      "comorbid depression"
+    ],
+    "minLevelHint": 5
+  },
+  {
+    "id": "N004",
+    "name": "Generalised Tonic-Clonic Seizure",
+    "aliases": [
+      "grand mal seizure",
+      "epileptic fit",
+      "fits",
+      "mirgi",
+      "dora",
+      "convulsion"
+    ],
+    "category": "Neurology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "convulsions",
+      "post_ictal_confusion",
+      "tongue_bite",
+      "incontinence"
+    ],
+    "redFlags": [
+      "status epilepticus",
+      "first seizure",
+      "focal deficit post-ictal"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "G019",
+    "name": "GERD",
+    "aliases": [
+      "acid reflux",
+      "heartburn",
+      "GORD",
+      "seene mein jalan",
+      "gastro reflux"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "heartburn",
+      "regurgitation",
+      "dysphagia"
+    ],
+    "redFlags": [],
+    "minLevelHint": 5
+  },
+  {
+    "typicalSymptoms": [
+      "polyuria",
+      "polydipsia",
+      "large_baby",
+      "pregnancy"
+    ],
+    "frequency": "common",
+    "id": "O011",
+    "category": "Obstetric",
+    "name": "Gestational Diabetes",
+    "minLevelHint": 4,
+    "aliases": [
+      "GDM",
+      "gestational diabetes",
+      "sugar in pregnancy",
+      "pregnancy diabetes"
+    ],
+    "redFlags": [
+      "hypoglycaemia",
+      "DKA",
+      "macrosomia complications"
+    ]
+  },
+  {
+    "id": "N016",
+    "name": "Guillain-Barre Syndrome",
+    "aliases": [
+      "GBS",
+      "ascending paralysis",
+      "acute flaccid paralysis"
+    ],
+    "category": "Neurology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "ascending_weakness",
+      "areflexia",
+      "paraesthesia"
+    ],
+    "redFlags": [
+      "respiratory muscle weakness",
+      "bulbar palsy"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "haematuria"
+    ],
+    "frequency": "common",
+    "id": "K016",
+    "category": "Renal",
+    "name": "Haematuria",
+    "minLevelHint": 3,
+    "aliases": [
+      "blood in urine",
+      "haematuria",
+      "red urine",
+      "khoon pishaab mein"
+    ],
+    "redFlags": [
+      "painless visible haematuria over 50",
+      "haemodynamic instability",
+      "clot retention"
+    ]
+  },
+  {
+    "id": "H006",
+    "name": "Haemophilia Crisis",
+    "aliases": [
+      "haemophilia bleed",
+      "factor deficiency bleed",
+      "joint bleed haemophilia"
+    ],
+    "category": "Haematology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "haemarthrosis",
+      "muscle_haemorrhage",
+      "prolonged_bleeding"
+    ],
+    "redFlags": [
+      "intracranial haemorrhage",
+      "airway haemorrhage",
+      "haemodynamic instability"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "R009",
+    "name": "Haemoptysis",
+    "aliases": [
+      "coughing blood",
+      "blood in sputum",
+      "khoon ki khansi"
+    ],
+    "category": "Respiratory",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "haemoptysis",
+      "cough"
+    ],
+    "redFlags": [
+      "massive haemoptysis greater than 200ml"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "N002",
+    "name": "Haemorrhagic Stroke",
+    "aliases": [
+      "brain bleed",
+      "intracerebral haemorrhage",
+      "subarachnoid haemorrhage",
+      "brain haemorrhage"
+    ],
+    "category": "Neurology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "thunderclap_headache",
+      "vomiting",
+      "impaired_consciousness",
+      "focal_deficit"
+    ],
+    "redFlags": [
+      "GCS <13",
+      "herniation signs",
+      "haemodynamic instability"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "oral_ulcers",
+      "rash_palms_soles",
+      "fever",
+      "child"
+    ],
+    "frequency": "common",
+    "id": "P020",
+    "category": "Paediatric",
+    "name": "Hand Foot Mouth Disease",
+    "minLevelHint": 4,
+    "aliases": [
+      "HFMD",
+      "coxsackievirus",
+      "hand foot mouth",
+      "viral mouth ulcer child"
+    ],
+    "redFlags": [
+      "encephalitis",
+      "pulmonary oedema"
+    ]
+  },
+  {
+    "id": "T001",
+    "name": "Head Injury",
+    "aliases": [
+      "TBI",
+      "traumatic brain injury",
+      "head trauma",
+      "concussion",
+      "sir pe chot",
+      "matthi guppe"
+    ],
+    "category": "Trauma",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "headache",
+      "confusion",
+      "loss_of_consciousness",
+      "vomiting"
+    ],
+    "redFlags": [
+      "GCS <13",
+      "focal deficit",
+      "pupil asymmetry",
+      "penetrating injury"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "GS005",
+    "name": "Headache",
+    "aliases": [
+      "headache",
+      "sir dard",
+      "mathalo noppi",
+      "head pain",
+      "mathe mein dard"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "headache"
+    ],
+    "redFlags": [
+      "thunderclap",
+      "worst ever",
+      "fever with meningism",
+      "new neurological deficit"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "typicalSymptoms": [
+      "dizziness",
+      "headache",
+      "nausea",
+      "excessive_sweating",
+      "weakness"
+    ],
+    "frequency": "common",
+    "id": "GS031",
+    "category": "General",
+    "name": "Heat Exhaustion",
+    "minLevelHint": 3,
+    "aliases": [
+      "heat exhaustion",
+      "heat stress",
+      "dehydration heat"
+    ],
+    "redFlags": [
+      "progress to heat stroke",
+      "haemodynamic instability"
+    ]
+  },
+  {
+    "id": "X006",
+    "name": "Heat Stroke",
+    "aliases": [
+      "heat stroke",
+      "sun stroke",
+      "hypothermia hot",
+      "hyperthermia",
+      "garmi se behoshi",
+      "looh lagna"
+    ],
+    "category": "Toxicology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "hyperthermia",
+      "altered_consciousness",
+      "anhidrosis"
+    ],
+    "redFlags": [
+      "temperature >40",
+      "impaired consciousness",
+      "multi-organ failure"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "G009",
+    "name": "Hepatitis A",
+    "aliases": [
+      "Hep A",
+      "jaundice viral",
+      "infectious hepatitis",
+      "palio"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "jaundice",
+      "fatigue",
+      "dark_urine",
+      "right_upper_quadrant_pain"
+    ],
+    "redFlags": [
+      "fulminant hepatic failure",
+      "encephalopathy"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "G010",
+    "name": "Hepatitis B",
+    "aliases": [
+      "Hep B",
+      "chronic hepatitis B",
+      "viral hepatitis B"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "jaundice",
+      "fatigue",
+      "abdominal_pain",
+      "dark_urine"
+    ],
+    "redFlags": [
+      "fulminant failure",
+      "coagulopathy"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "G011",
+    "name": "Hepatitis C",
+    "aliases": [
+      "Hep C",
+      "chronic hepatitis C",
+      "viral hepatitis C"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "fatigue",
+      "jaundice",
+      "dark_urine"
+    ],
+    "redFlags": [
+      "cirrhosis decompensation",
+      "hepatocellular carcinoma"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "typicalSymptoms": [
+      "groin_pain",
+      "irreducible_hernia",
+      "vomiting"
+    ],
+    "frequency": "less common",
+    "id": "G031",
+    "category": "Gastroenterology",
+    "name": "Hernia Incarcerated",
+    "minLevelHint": 1,
+    "aliases": [
+      "incarcerated hernia",
+      "strangulated hernia",
+      "hernia pain",
+      "groin hernia obstruction"
+    ],
+    "redFlags": [
+      "strangulation",
+      "intestinal obstruction",
+      "peritonism"
+    ]
+  },
+  {
+    "id": "SK018",
+    "name": "Herpes Zoster",
+    "aliases": [
+      "shingles",
+      "zoster",
+      "painful rash one side",
+      "chickenpox reactivation",
+      "belt ki bimari"
+    ],
+    "category": "Dermatology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "dermatomal_pain",
+      "vesicular_rash",
+      "post_herpetic_neuralgia"
+    ],
+    "redFlags": [
+      "ophthalmic zoster",
+      "disseminated zoster",
+      "immunocompromised"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "W002",
+    "name": "Hip Fracture",
+    "aliases": [
+      "neck of femur fracture",
+      "hip fracture",
+      "NOF fracture",
+      "elderly hip fracture",
+      "kamar ki haddi tooti"
+    ],
+    "category": "Orthopaedic",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "hip_pain",
+      "shortened_externally_rotated_limb",
+      "inability_weight_bear",
+      "elderly_fall"
+    ],
+    "redFlags": [
+      "haemodynamic compromise",
+      "vascular injury",
+      "avascular necrosis risk"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "failure_to_pass_meconium",
+      "abdominal_distension",
+      "constipation_newborn"
+    ],
+    "frequency": "rare",
+    "id": "P026",
+    "category": "Paediatric",
+    "name": "Hirschsprung Disease",
+    "minLevelHint": 2,
+    "aliases": [
+      "Hirschsprung",
+      "congenital megacolon",
+      "no meconium newborn"
+    ],
+    "redFlags": [
+      "enterocolitis",
+      "bowel perforation"
+    ]
+  },
+  {
+    "id": "I010",
+    "name": "HIV/AIDS",
+    "aliases": [
+      "HIV",
+      "AIDS",
+      "immunodeficiency",
+      "Human Immunodeficiency Virus"
+    ],
+    "category": "Infectious",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "weight_loss",
+      "recurrent_infections",
+      "lymphadenopathy"
+    ],
+    "redFlags": [
+      "opportunistic infection",
+      "Pneumocystis pneumonia",
+      "cryptococcal meningitis"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "E008",
+    "name": "Hypercalcaemia",
+    "aliases": [
+      "high calcium",
+      "hypercalcaemia",
+      "calcium toxicity"
+    ],
+    "category": "Endocrine",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "confusion",
+      "weakness",
+      "constipation",
+      "polyuria",
+      "abdominal_pain"
+    ],
+    "redFlags": [
+      "corrected calcium >3.5",
+      "cardiac arrhythmia",
+      "coma"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "SP003",
+    "name": "Hypercalcaemia of Malignancy",
+    "aliases": [
+      "malignant hypercalcaemia",
+      "cancer high calcium",
+      "bone metastasis hypercalcaemia"
+    ],
+    "category": "Oncological",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "confusion",
+      "constipation",
+      "nausea",
+      "polyuria",
+      "known_malignancy"
+    ],
+    "redFlags": [
+      "Ca >3.5",
+      "cardiac arrhythmia",
+      "coma"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "intractable_vomiting",
+      "weight_loss",
+      "dehydration",
+      "pregnancy"
+    ],
+    "frequency": "common",
+    "id": "O010",
+    "category": "Obstetric",
+    "name": "Hyperemesis Gravidarum",
+    "minLevelHint": 2,
+    "aliases": [
+      "severe morning sickness",
+      "hyperemesis",
+      "vomiting pregnancy severe",
+      "pregnancy vomiting hospitalisation"
+    ],
+    "redFlags": [
+      "severe dehydration",
+      "Wernicke encephalopathy",
+      "electrolyte crisis"
+    ]
+  },
+  {
+    "id": "E010",
+    "name": "Hyperkalaemia",
+    "aliases": [
+      "high potassium",
+      "hyperkalaemia",
+      "dangerous potassium"
+    ],
+    "category": "Endocrine",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "weakness",
+      "palpitations",
+      "ECG_changes"
+    ],
+    "redFlags": [
+      "K >6.5",
+      "ECG changes",
+      "cardiac arrest risk"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "E002",
+    "name": "Hyperosmolar Hyperglycaemic State",
+    "aliases": [
+      "HHS",
+      "HONK",
+      "non-ketotic hyperglycaemia"
+    ],
+    "category": "Endocrine",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "polyuria",
+      "confusion",
+      "severe_dehydration"
+    ],
+    "redFlags": [
+      "impaired consciousness",
+      "haemodynamic instability",
+      "osmolality >320"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "dyspnoea",
+      "cough",
+      "fever_after_exposure"
+    ],
+    "frequency": "rare",
+    "id": "R033",
+    "category": "Respiratory",
+    "name": "Hypersensitivity Pneumonitis",
+    "minLevelHint": 3,
+    "aliases": [
+      "extrinsic allergic alveolitis",
+      "bird fancier lung",
+      "farmer lung"
+    ],
+    "redFlags": [
+      "respiratory failure"
+    ]
+  },
+  {
+    "id": "C007",
+    "name": "Hypertension",
+    "aliases": [
+      "high blood pressure",
+      "hypertension",
+      "elevated BP"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "headache"
+    ],
+    "redFlags": [],
+    "minLevelHint": 5
+  },
+  {
+    "id": "C006",
+    "name": "Hypertensive Crisis",
+    "aliases": [
+      "hypertensive emergency",
+      "BP crisis",
+      "high BP",
+      "BP zyada",
+      "rakta chaap"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "headache",
+      "vision_change",
+      "chest_pain"
+    ],
+    "redFlags": [
+      "BP >180/120",
+      "end-organ damage",
+      "encephalopathy"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "E013",
+    "name": "Hyperthyroidism",
+    "aliases": [
+      "overactive thyroid",
+      "hyperthyroid",
+      "Graves disease",
+      "thyroid zyada"
+    ],
+    "category": "Endocrine",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "weight_loss",
+      "palpitations",
+      "heat_intolerance",
+      "tremor"
+    ],
+    "redFlags": [
+      "thyroid storm"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "typicalSymptoms": [
+      "visual_disturbance",
+      "confusion",
+      "bleeding",
+      "dyspnoea"
+    ],
+    "frequency": "rare",
+    "id": "GS046",
+    "category": "General",
+    "name": "Hyperviscosity Syndrome",
+    "minLevelHint": 1,
+    "aliases": [
+      "hyperviscosity",
+      "myeloma hyperviscosity",
+      "Waldenstrom",
+      "thick blood syndrome"
+    ],
+    "redFlags": [
+      "visual loss",
+      "stroke",
+      "haemorrhage"
+    ]
+  },
+  {
+    "id": "E003",
+    "name": "Hypoglycaemia",
+    "aliases": [
+      "low blood sugar",
+      "hypo",
+      "sugar low",
+      "sugar girna",
+      "blood glucose low"
+    ],
+    "category": "Endocrine",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "sweating",
+      "tremor",
+      "confusion",
+      "palpitations"
+    ],
+    "redFlags": [
+      "unconsciousness",
+      "seizure",
+      "BG <2.5"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "E009",
+    "name": "Hyponatraemia",
+    "aliases": [
+      "low sodium",
+      "salt depletion",
+      "hyponatraemia"
+    ],
+    "category": "Endocrine",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "nausea",
+      "confusion",
+      "seizure",
+      "headache"
+    ],
+    "redFlags": [
+      "Na <120",
+      "seizure",
+      "coma"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "shivering",
+      "confusion",
+      "bradycardia",
+      "cold_skin"
+    ],
+    "frequency": "less common",
+    "id": "GS030",
+    "category": "General",
+    "name": "Hypothermia",
+    "minLevelHint": 1,
+    "aliases": [
+      "cold exposure",
+      "hypothermia",
+      "core temperature low",
+      "freezing",
+      "body temp low"
+    ],
+    "redFlags": [
+      "temp <32",
+      "cardiac arrhythmia",
+      "coma"
+    ]
+  },
+  {
+    "id": "AB001",
+    "name": "Hypothermia Neonatal",
+    "aliases": [
+      "cold baby",
+      "newborn cold",
+      "neonatal hypothermia"
+    ],
+    "category": "Paediatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "cold_body",
+      "poor_feeding",
+      "lethargy",
+      "bradycardia"
+    ],
+    "redFlags": [
+      "temperature <36",
+      "haemodynamic compromise",
+      "infection"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "E012",
+    "name": "Hypothyroidism",
+    "aliases": [
+      "underactive thyroid",
+      "hypothyroid",
+      "thyroid kam",
+      "thyroid"
+    ],
+    "category": "Endocrine",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "fatigue",
+      "weight_gain",
+      "cold_intolerance",
+      "constipation"
+    ],
+    "redFlags": [],
+    "minLevelHint": 5
+  },
+  {
+    "typicalSymptoms": [
+      "dry_cough",
+      "dyspnoea",
+      "clubbing",
+      "fine_crepitations"
+    ],
+    "frequency": "less common",
+    "id": "R031",
+    "category": "Respiratory",
+    "name": "Idiopathic Pulmonary Fibrosis",
+    "minLevelHint": 3,
+    "aliases": [
+      "IPF",
+      "cryptogenic fibrosing alveolitis"
+    ],
+    "redFlags": [
+      "respiratory failure"
+    ]
+  },
+  {
+    "id": "H005",
+    "name": "Immune Thrombocytopenia",
+    "aliases": [
+      "ITP",
+      "low platelets",
+      "thrombocytopenia",
+      "petechiae low platelets"
+    ],
+    "category": "Haematology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "petechiae",
+      "bruising",
+      "mucosal_bleeding"
+    ],
+    "redFlags": [
+      "intracranial haemorrhage",
+      "platelets <10,000",
+      "active bleeding"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "SK015",
+    "name": "Impetigo",
+    "aliases": [
+      "impetigo",
+      "honey crust skin infection",
+      "school sores",
+      "crusty skin infection child"
+    ],
+    "category": "Dermatology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "crusted_lesions",
+      "honey_crusts",
+      "contagious"
+    ],
+    "redFlags": [
+      "cellulitis",
+      "post-streptococcal GN"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "typicalSymptoms": [
+      "hot_swollen_joint",
+      "fever",
+      "reduced_movement"
+    ],
+    "frequency": "less common",
+    "id": "I036",
+    "category": "Infectious",
+    "name": "Infective Arthritis",
+    "minLevelHint": 1,
+    "aliases": [
+      "septic arthritis",
+      "joint infection",
+      "hot swollen joint infection"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "prosthetic joint",
+      "multiple joints"
+    ]
+  },
+  {
+    "id": "C023",
+    "name": "Infective Endocarditis",
+    "aliases": [
+      "heart valve infection",
+      "endocarditis",
+      "IE"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "fever",
+      "murmur",
+      "emboli",
+      "splinter_haemorrhages"
+    ],
+    "redFlags": [
+      "septic emboli",
+      "heart failure",
+      "neurological deficit"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "G017",
+    "name": "Inflammatory Bowel Disease",
+    "aliases": [
+      "IBD",
+      "Crohn disease",
+      "ulcerative colitis",
+      "UC",
+      "chronic bowel disease"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "chronic_diarrhoea",
+      "rectal_bleeding",
+      "abdominal_pain",
+      "weight_loss"
+    ],
+    "redFlags": [
+      "toxic megacolon",
+      "haemorrhage",
+      "perforation"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "R012",
+    "name": "Influenza",
+    "aliases": [
+      "body ache fever",
+      "bukhar khansi",
+      "flu",
+      "influenza",
+      "influenza A",
+      "influenza B",
+      "seasonal flu",
+      "viral fever flu"
+    ],
+    "category": "Infectious / Respiratory",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "cough",
+      "fever",
+      "headache",
+      "myalgia",
+      "rhinorrhoea"
+    ],
+    "redFlags": [
+      "respiratory compromise",
+      "secondary bacterial pneumonia",
+      "secondary pneumonia"
+    ],
+    "minLevelHint": 4.0
+  },
+  {
+    "typicalSymptoms": [
+      "AKI",
+      "drug_history",
+      "fever",
+      "rash",
+      "eosinophilia"
+    ],
+    "frequency": "less common",
+    "id": "K015",
+    "category": "Renal",
+    "name": "Interstitial Nephritis",
+    "minLevelHint": 2,
+    "aliases": [
+      "AIN",
+      "drug-induced nephritis",
+      "acute interstitial nephritis"
+    ],
+    "redFlags": [
+      "rapid AKI progression",
+      "anuria"
+    ]
+  },
+  {
+    "id": "G008",
+    "name": "Intestinal Obstruction",
+    "aliases": [
+      "bowel obstruction",
+      "ileus",
+      "vomiting fecal matter",
+      "no stool gas"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "abdominal_distension",
+      "vomiting",
+      "colicky_pain",
+      "no_flatus"
+    ],
+    "redFlags": [
+      "strangulation",
+      "bowel ischaemia",
+      "peritonism"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "P007",
+    "name": "Intussusception",
+    "aliases": [
+      "telescoping bowel child",
+      "currant jelly stool baby",
+      "intestinal intussusception"
+    ],
+    "category": "Paediatric",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "intermittent_colicky_pain",
+      "vomiting",
+      "currant_jelly_stool",
+      "infant"
+    ],
+    "redFlags": [
+      "peritonism",
+      "haemodynamic instability"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "G018",
+    "name": "Irritable Bowel Syndrome",
+    "aliases": [
+      "IBS",
+      "spastic colon",
+      "functional bowel disorder"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "abdominal_pain",
+      "alternating_bowel_habit",
+      "bloating"
+    ],
+    "redFlags": [],
+    "minLevelHint": 5
+  },
+  {
+    "id": "N001",
+    "name": "Ischaemic Stroke",
+    "aliases": [
+      "brain attack",
+      "stroke",
+      "CVA",
+      "dil ka dora dimag mein",
+      "paksha ghat",
+      "brain stroke"
+    ],
+    "category": "Neurology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "facial_droop",
+      "arm_weakness",
+      "speech_difficulty",
+      "sudden_headache"
+    ],
+    "redFlags": [
+      "FAST positive",
+      "haemodynamic compromise",
+      "impaired consciousness"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "GS012",
+    "name": "Joint Pain",
+    "aliases": [
+      "arthralgia",
+      "joint pain",
+      "gathiya",
+      "arthritis",
+      "joint swelling pain",
+      "jodo mein dard"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "joint_pain",
+      "joint_swelling"
+    ],
+    "redFlags": [
+      "septic arthritis",
+      "monoarthritis hot swollen",
+      "haemarthrosis"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "P006",
+    "name": "Kawasaki Disease",
+    "aliases": [
+      "mucocutaneous lymph node syndrome",
+      "Kawasaki",
+      "coronary artery disease child"
+    ],
+    "category": "Paediatric",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "fever >5days",
+      "rash",
+      "conjunctivitis",
+      "oral_changes",
+      "lymphadenopathy"
+    ],
+    "redFlags": [
+      "coronary artery aneurysm",
+      "cardiac involvement"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "U002",
+    "name": "Kidney Transplant Rejection",
+    "aliases": [
+      "acute rejection transplant",
+      "renal transplant rejection",
+      "kidney graft rejection"
+    ],
+    "category": "Renal",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "oliguria",
+      "elevated_creatinine",
+      "graft_tenderness",
+      "post_transplant"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "anuria",
+      "sepsis"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "O008",
+    "name": "Labour",
+    "aliases": [
+      "normal labour",
+      "active labour",
+      "contractions",
+      "prasava vedana"
+    ],
+    "category": "Obstetric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "regular_contractions",
+      "cervical_dilation",
+      "show"
+    ],
+    "redFlags": [
+      "obstructed labour",
+      "fetal distress",
+      "cord prolapse"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "R018",
+    "name": "Laryngotracheitis",
+    "aliases": [
+      "croup",
+      "barking cough",
+      "croup in child"
+    ],
+    "category": "Respiratory",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "barking_cough",
+      "stridor",
+      "hoarseness",
+      "fever"
+    ],
+    "redFlags": [
+      "stridor at rest",
+      "respiratory distress"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "GS010",
+    "name": "Leg Swelling",
+    "aliases": [
+      "oedema legs",
+      "leg swelling",
+      "paon ki soojan",
+      "pair mein sujan",
+      "lower limb swelling"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "oedema",
+      "leg_swelling"
+    ],
+    "redFlags": [
+      "DVT",
+      "heart failure decompensation",
+      "massive bilateral oedema"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "I007",
+    "name": "Leptospirosis",
+    "aliases": [
+      "Weil disease",
+      "rat fever",
+      "leptospira",
+      "jaundice with fever"
+    ],
+    "category": "Infectious",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "fever",
+      "myalgia",
+      "jaundice",
+      "conjunctival_suffusion"
+    ],
+    "redFlags": [
+      "Weil syndrome",
+      "pulmonary haemorrhage",
+      "AKI",
+      "meningitis"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "CO004",
+    "name": "Liver Abscess",
+    "aliases": [
+      "hepatic abscess",
+      "amebic abscess liver",
+      "pyogenic liver abscess"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "fever",
+      "right_upper_quadrant_pain",
+      "hepatomegaly",
+      "elevated_LFTs"
+    ],
+    "redFlags": [
+      "septic shock",
+      "rupture",
+      "haemodynamic compromise"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "G012",
+    "name": "Liver Cirrhosis with Decompensation",
+    "aliases": [
+      "cirrhosis",
+      "liver failure",
+      "ascites liver",
+      "shayath jaun",
+      "liver kharab"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "ascites",
+      "jaundice",
+      "encephalopathy",
+      "variceal_bleed"
+    ],
+    "redFlags": [
+      "hepatic encephalopathy",
+      "variceal haemorrhage",
+      "SBP"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "syncope",
+      "palpitations",
+      "family_history_SCD"
+    ],
+    "frequency": "rare",
+    "id": "C032",
+    "category": "Cardiovascular",
+    "name": "Long QT Syndrome",
+    "minLevelHint": 2,
+    "aliases": [
+      "LQTS",
+      "prolonged QT",
+      "Torsades de pointes risk"
+    ],
+    "redFlags": [
+      "Torsades de Pointes",
+      "VF",
+      "cardiac arrest"
+    ]
+  },
+  {
+    "id": "G004",
+    "name": "Lower GI Bleed",
+    "aliases": [
+      "rectal bleeding",
+      "blood in stool",
+      "blood per rectum",
+      "haematochezia"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "fresh_rectal_bleeding",
+      "anaemia"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "profuse bleeding"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "floor_mouth_swelling",
+      "trismus",
+      "drooling",
+      "fever"
+    ],
+    "frequency": "rare",
+    "id": "I034",
+    "category": "Infectious",
+    "name": "Ludwig Angina",
+    "minLevelHint": 1,
+    "aliases": [
+      "floor of mouth infection",
+      "Ludwig angina",
+      "submandibular space infection"
+    ],
+    "redFlags": [
+      "airway compromise",
+      "descending infection",
+      "mediastinitis"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "chronic_cough",
+      "haemoptysis",
+      "weight_loss",
+      "dyspnoea"
+    ],
+    "frequency": "less common",
+    "id": "R034",
+    "category": "Respiratory",
+    "name": "Lung Cancer",
+    "minLevelHint": 3,
+    "aliases": [
+      "lung carcinoma",
+      "lung mass",
+      "lung tumour",
+      "bronchogenic carcinoma"
+    ],
+    "redFlags": [
+      "SVC obstruction",
+      "haemoptysis massive",
+      "respiratory failure"
+    ]
+  },
+  {
+    "id": "I004",
+    "name": "Malaria",
+    "aliases": [
+      "malarial fever",
+      "plasmodium",
+      "malaria",
+      "thitha jwaram"
+    ],
+    "category": "Infectious",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "cyclical_fever",
+      "chills",
+      "headache",
+      "myalgia",
+      "splenomegaly"
+    ],
+    "redFlags": [
+      "cerebral malaria",
+      "severe anaemia",
+      "respiratory failure",
+      "impaired consciousness"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "I017",
+    "name": "Malaria Cerebral",
+    "aliases": [
+      "cerebral malaria",
+      "complicated malaria",
+      "paludism"
+    ],
+    "category": "Infectious",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "impaired_consciousness",
+      "convulsions",
+      "fever"
+    ],
+    "redFlags": [
+      "coma",
+      "seizures",
+      "haemoglubinuria"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "wasting",
+      "oedema",
+      "low_BMI",
+      "weakness"
+    ],
+    "frequency": "common",
+    "id": "GS038",
+    "category": "General",
+    "name": "Malnutrition",
+    "minLevelHint": 2,
+    "aliases": [
+      "starvation",
+      "severe malnutrition",
+      "kwashiorkor",
+      "marasmus"
+    ],
+    "redFlags": [
+      "refeeding syndrome risk",
+      "infection",
+      "organ failure"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "aortic_root_dilatation",
+      "lens_dislocation",
+      "tall_stature"
+    ],
+    "frequency": "rare",
+    "id": "C030",
+    "category": "Cardiovascular",
+    "name": "Marfan Syndrome",
+    "minLevelHint": 2,
+    "aliases": [
+      "Marfan syndrome",
+      "tall aortic dissection",
+      "aortic root dilatation"
+    ],
+    "redFlags": [
+      "aortic dissection",
+      "haemodynamic instability"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "breast_pain",
+      "erythema",
+      "fever",
+      "breastfeeding_mother"
+    ],
+    "frequency": "common",
+    "id": "O016",
+    "category": "Obstetric",
+    "name": "Mastitis",
+    "minLevelHint": 4,
+    "aliases": [
+      "breast infection breastfeeding",
+      "mastitis",
+      "breast engorgement infection"
+    ],
+    "redFlags": [
+      "breast abscess",
+      "sepsis"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "fever",
+      "pneumonia",
+      "skin_abscesses"
+    ],
+    "frequency": "rare",
+    "id": "I039",
+    "category": "Infectious",
+    "name": "Melioidosis",
+    "minLevelHint": 2,
+    "aliases": [
+      "Burkholderia pseudomallei",
+      "tropical pneumonia abscesses",
+      "melioidosis"
+    ],
+    "redFlags": [
+      "haemodynamic shock",
+      "disseminated infection"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "vertigo",
+      "tinnitus",
+      "hearing_loss",
+      "fullness"
+    ],
+    "frequency": "less common",
+    "id": "N032",
+    "category": "Neurology",
+    "name": "Menieres Disease",
+    "minLevelHint": 4,
+    "aliases": [
+      "Meniere",
+      "endolymphatic hydrops",
+      "episodic vertigo hearing loss tinnitus"
+    ],
+    "redFlags": []
+  },
+  {
+    "id": "P009",
+    "name": "Meningitis in Child",
+    "aliases": [
+      "meningitis child",
+      "bacterial meningitis child",
+      "rash meningitis baby"
+    ],
+    "category": "Paediatric",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "fever",
+      "bulging_fontanelle",
+      "rash",
+      "photophobia",
+      "neck_stiffness"
+    ],
+    "redFlags": [
+      "petechial rash",
+      "haemodynamic instability",
+      "impaired consciousness"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "fever",
+      "non_blanching_rash",
+      "haemodynamic_instability",
+      "child"
+    ],
+    "frequency": "rare",
+    "id": "P029",
+    "category": "Paediatric",
+    "name": "Meningococcal Disease Child",
+    "minLevelHint": 1,
+    "aliases": [
+      "meningococcal child",
+      "purpuric rash child",
+      "septicaemia child"
+    ],
+    "redFlags": [
+      "non-blanching rash",
+      "haemodynamic shock",
+      "DIC"
+    ]
+  },
+  {
+    "id": "SK004",
+    "name": "Meningococcal Rash",
+    "aliases": [
+      "purpuric rash",
+      "non-blanching rash",
+      "petechiae fever"
+    ],
+    "category": "Dermatology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "non_blanching_rash",
+      "fever",
+      "haemodynamic_instability"
+    ],
+    "redFlags": [
+      "non-blanching",
+      "spreading rapidly",
+      "haemodynamic compromise"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "I015",
+    "name": "Meningococcal Septicaemia",
+    "aliases": [
+      "meningococcal disease",
+      "non-blanching rash fever",
+      "purpura fulminans"
+    ],
+    "category": "Infectious",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "fever",
+      "non_blanching_rash",
+      "haemodynamic_shock",
+      "meningism"
+    ],
+    "redFlags": [
+      "non-blanching rash",
+      "haemodynamic shock",
+      "DIC"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "W005",
+    "name": "Meniscal Tear",
+    "aliases": [
+      "torn cartilage knee",
+      "meniscus tear",
+      "knee click pain",
+      "knee locking"
+    ],
+    "category": "Orthopaedic",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "knee_pain",
+      "locking",
+      "swelling",
+      "click"
+    ],
+    "redFlags": [
+      "locked knee",
+      "haemarthrosis",
+      "compartment syndrome"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "GYN002",
+    "name": "Menorrhagia",
+    "aliases": [
+      "heavy periods",
+      "menorrhagia",
+      "excessive menstrual bleeding",
+      "heavy menstrual bleeding"
+    ],
+    "category": "Gynaecology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "heavy_menstrual_bleeding",
+      "anaemia",
+      "clots"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "haemoglobin <8"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "G016",
+    "name": "Mesenteric Ischaemia",
+    "aliases": [
+      "gut ischaemia",
+      "bowel infarction",
+      "mesenteric thrombosis"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "severe_abdominal_pain",
+      "vomiting",
+      "bloody_stool"
+    ],
+    "redFlags": [
+      "peritonism",
+      "haemodynamic shock",
+      "lactic acidosis"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "abdominal_pain",
+      "diarrhoea",
+      "GI_bleed"
+    ],
+    "frequency": "rare",
+    "id": "C037",
+    "category": "Cardiovascular",
+    "name": "Mesenteric Vein Thrombosis",
+    "minLevelHint": 1,
+    "aliases": [
+      "splanchnic vein thrombosis",
+      "portal vein thrombosis"
+    ],
+    "redFlags": [
+      "bowel ischaemia",
+      "sepsis"
+    ]
+  },
+  {
+    "id": "N009",
+    "name": "Migraine with Aura",
+    "aliases": [
+      "classic migraine",
+      "migraine",
+      "sir dard",
+      "sar ka dard",
+      "matthi noppi"
+    ],
+    "category": "Neurology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "severe_unilateral_headache",
+      "nausea",
+      "photophobia",
+      "aura"
+    ],
+    "redFlags": [
+      "thunderclap",
+      "first worst",
+      "focal deficit persisting",
+      "fever with headache"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "O004",
+    "name": "Miscarriage",
+    "aliases": [
+      "threatened abortion",
+      "miscarriage",
+      "spontaneous abortion",
+      "pregnancy loss",
+      "garbhpat"
+    ],
+    "category": "Obstetric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "vaginal_bleeding",
+      "abdominal_pain",
+      "pregnancy <20_weeks"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "septic abortion"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "dyspnoea",
+      "AF",
+      "haemoptysis"
+    ],
+    "frequency": "less common",
+    "id": "C026",
+    "category": "Cardiovascular",
+    "name": "Mitral Stenosis",
+    "minLevelHint": 3,
+    "aliases": [
+      "mitral valve stenosis",
+      "rheumatic heart disease"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "pulmonary oedema"
+    ]
+  },
+  {
+    "id": "F010",
+    "name": "Mixed Connective Tissue Disease",
+    "aliases": [
+      "MCTD",
+      "overlap syndrome",
+      "undifferentiated connective tissue disease"
+    ],
+    "category": "Autoimmune",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "Raynaud",
+      "arthritis",
+      "myositis",
+      "features_multiple_CTD"
+    ],
+    "redFlags": [
+      "pulmonary hypertension",
+      "haemodynamic compromise"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "R002",
+    "name": "Moderate Asthma",
+    "aliases": [
+      "asthma exacerbation",
+      "dama",
+      "bronchial asthma",
+      "wheezing"
+    ],
+    "category": "Respiratory",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "wheeze",
+      "dyspnoea",
+      "cough"
+    ],
+    "redFlags": [],
+    "minLevelHint": 3
+  },
+  {
+    "id": "SK020",
+    "name": "Molluscum Contagiosum",
+    "aliases": [
+      "molluscum",
+      "viral skin bumps",
+      "water warts child"
+    ],
+    "category": "Dermatology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "umbilicated_papules",
+      "painless",
+      "child_or_HIV"
+    ],
+    "redFlags": [
+      "immunocompromised disseminated"
+    ],
+    "minLevelHint": 5
+  },
+  {
+    "typicalSymptoms": [
+      "progressive_weakness",
+      "fasciculations",
+      "dysarthria",
+      "dysphagia"
+    ],
+    "frequency": "rare",
+    "id": "N036",
+    "category": "Neurology",
+    "name": "Motor Neuron Disease",
+    "minLevelHint": 3,
+    "aliases": [
+      "MND",
+      "ALS",
+      "amyotrophic lateral sclerosis",
+      "progressive muscle weakness"
+    ],
+    "redFlags": [
+      "respiratory failure",
+      "aspiration"
+    ]
+  },
+  {
+    "id": "N015",
+    "name": "Multiple Sclerosis",
+    "aliases": [
+      "MS",
+      "demyelination",
+      "optic neuritis"
+    ],
+    "category": "Neurology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "focal_neurological_deficit",
+      "visual_loss",
+      "paraesthesia"
+    ],
+    "redFlags": [
+      "acute relapse with disability"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "N017",
+    "name": "Myasthenia Gravis Crisis",
+    "aliases": [
+      "myasthenia crisis",
+      "MG",
+      "muscle weakness autoimmune"
+    ],
+    "category": "Neurology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "ptosis",
+      "diplopia",
+      "dysphagia",
+      "muscle_weakness"
+    ],
+    "redFlags": [
+      "respiratory failure",
+      "bulbar weakness"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "C022",
+    "name": "Myocarditis",
+    "aliases": [
+      "heart muscle inflammation",
+      "viral myocarditis"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "chest_pain",
+      "dyspnoea",
+      "fever",
+      "palpitations"
+    ],
+    "redFlags": [
+      "troponin rise",
+      "haemodynamic instability"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "E005",
+    "name": "Myxoedema Coma",
+    "aliases": [
+      "hypothyroid coma",
+      "severe hypothyroidism coma"
+    ],
+    "category": "Endocrine",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "hypothermia",
+      "impaired_consciousness",
+      "bradycardia",
+      "hyponatraemia"
+    ],
+    "redFlags": [
+      "hypothermia <32",
+      "impaired consciousness"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "sudden_sleep_attacks",
+      "cataplexy",
+      "sleep_paralysis"
+    ],
+    "frequency": "rare",
+    "id": "N039",
+    "category": "Neurology",
+    "name": "Narcolepsy",
+    "minLevelHint": 4,
+    "aliases": [
+      "narcolepsy",
+      "sudden sleep attacks",
+      "cataplexy",
+      "excessive daytime sleepiness"
+    ],
+    "redFlags": [
+      "dangerous situation while asleep",
+      "secondary cause"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "neck_pain",
+      "neurological_deficit",
+      "mechanism_of_injury"
+    ],
+    "frequency": "less common",
+    "id": "T024",
+    "category": "Trauma",
+    "name": "Neck Injury",
+    "minLevelHint": 1,
+    "aliases": [
+      "cervical spine injury",
+      "whiplash severe",
+      "neck trauma",
+      "C-spine injury"
+    ],
+    "redFlags": [
+      "neurological deficit",
+      "haemodynamic instability",
+      "airway compromise"
+    ]
+  },
+  {
+    "id": "I012",
+    "name": "Necrotising Fasciitis",
+    "aliases": [
+      "flesh eating disease",
+      "necrotising fasciitis",
+      "gas gangrene"
+    ],
+    "category": "Infectious",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "pain_out_of_proportion",
+      "skin_changes",
+      "crepitus"
+    ],
+    "redFlags": [
+      "crepitus",
+      "haemodynamic instability",
+      "gas on imaging"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "GS020",
+    "name": "Neonatal Emergency",
+    "aliases": [
+      "newborn emergency",
+      "neonatal distress",
+      "baby unwell",
+      "newborn sick"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "poor_feeding",
+      "apnoea",
+      "temperature_instability",
+      "cyanosis"
+    ],
+    "redFlags": [
+      "apnoea",
+      "cyanosis",
+      "haemodynamic compromise",
+      "seizure"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "P004",
+    "name": "Neonatal Jaundice",
+    "aliases": [
+      "newborn jaundice",
+      "neonatal hyperbilirubinaemia",
+      "yellow baby",
+      "jaundice newborn"
+    ],
+    "category": "Paediatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "jaundice",
+      "yellow_sclera",
+      "lethargy",
+      "poor_feeding"
+    ],
+    "redFlags": [
+      "Bilirubin approaching exchange level",
+      "kernicterus signs"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "P010",
+    "name": "Neonatal Sepsis",
+    "aliases": [
+      "newborn sepsis",
+      "neonatal infection",
+      "early-onset neonatal sepsis"
+    ],
+    "category": "Paediatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "fever_or_hypothermia",
+      "poor_feeding",
+      "lethargy",
+      "apnoea"
+    ],
+    "redFlags": [
+      "haemodynamic compromise",
+      "temperature instability"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "K006",
+    "name": "Nephritic Syndrome",
+    "aliases": [
+      "blood in urine haematuria",
+      "glomerulonephritis"
+    ],
+    "category": "Renal",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "haematuria",
+      "hypertension",
+      "oliguria",
+      "oedema"
+    ],
+    "redFlags": [
+      "rapidly progressive GN",
+      "pulmonary renal syndrome"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "K003",
+    "name": "Nephrolithiasis",
+    "aliases": [
+      "kidney stones",
+      "renal colic",
+      "ureteric colic",
+      "pathri",
+      "gurde ki pathri"
+    ],
+    "category": "Renal",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "loin_to_groin_pain",
+      "haematuria",
+      "vomiting"
+    ],
+    "redFlags": [
+      "obstructed infected kidney",
+      "sepsis",
+      "anuria"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "K005",
+    "name": "Nephrotic Syndrome",
+    "aliases": [
+      "protein in urine",
+      "nephrotic",
+      "oedema kidney"
+    ],
+    "category": "Renal",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "periorbital_oedema",
+      "proteinuria",
+      "hypoalbuminaemia"
+    ],
+    "redFlags": [
+      "thrombosis risk",
+      "infection risk",
+      "severe hypoalbuminaemia"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "U003",
+    "name": "Nocturia",
+    "aliases": [
+      "frequent night urination",
+      "nocturia",
+      "up at night urination"
+    ],
+    "category": "Urology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "nocturia",
+      "frequency"
+    ],
+    "redFlags": [
+      "new symptom in context of cardiac failure",
+      "diabetes"
+    ],
+    "minLevelHint": 5
+  },
+  {
+    "typicalSymptoms": [
+      "gait_disturbance",
+      "dementia",
+      "urinary_incontinence"
+    ],
+    "frequency": "rare",
+    "id": "N035",
+    "category": "Neurology",
+    "name": "Normal Pressure Hydrocephalus",
+    "minLevelHint": 5,
+    "aliases": [
+      "NPH",
+      "wet gait dementia",
+      "Hakim Adams triad"
+    ],
+    "redFlags": []
+  },
+  {
+    "id": "SP004",
+    "name": "Oncological Spinal Cord Compression",
+    "aliases": [
+      "MSCC",
+      "malignant cord compression",
+      "spine metastasis with paralysis"
+    ],
+    "category": "Oncological",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "back_pain",
+      "leg_weakness",
+      "bladder_dysfunction",
+      "known_malignancy"
+    ],
+    "redFlags": [
+      "paraplegia",
+      "sphincter dysfunction",
+      "rapid progression"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "eye_pain",
+      "proptosis",
+      "reduced_eye_movement",
+      "fever"
+    ],
+    "frequency": "rare",
+    "id": "I033",
+    "category": "Infectious",
+    "name": "Orbital Cellulitis",
+    "minLevelHint": 1,
+    "aliases": [
+      "orbital cellulitis",
+      "eye socket infection",
+      "periorbital cellulitis"
+    ],
+    "redFlags": [
+      "intracranial extension",
+      "visual loss",
+      "cavernous sinus thrombosis"
+    ]
+  },
+  {
+    "id": "X003",
+    "name": "Organophosphate Poisoning",
+    "aliases": [
+      "OP poisoning",
+      "pesticide poisoning",
+      "keetnashak zeher",
+      "cholinergic toxidrome"
+    ],
+    "category": "Toxicology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "miosis",
+      "bradycardia",
+      "secretions",
+      "seizures",
+      "SLUDGE"
+    ],
+    "redFlags": [
+      "respiratory failure",
+      "seizures",
+      "bradycardia severe"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "bone_pain",
+      "fever",
+      "local_swelling",
+      "redness"
+    ],
+    "frequency": "less common",
+    "id": "I037",
+    "category": "Infectious",
+    "name": "Osteomyelitis",
+    "minLevelHint": 2,
+    "aliases": [
+      "bone infection",
+      "osteomyelitis",
+      "bone abscess"
+    ],
+    "redFlags": [
+      "sepsis",
+      "pathological fracture",
+      "multifocal"
+    ]
+  },
+  {
+    "id": "W010",
+    "name": "Osteomyelitis Long Bone",
+    "aliases": [
+      "bone infection limb",
+      "acute osteomyelitis bone",
+      "bone abscess limb"
+    ],
+    "category": "Orthopaedic",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "bone_pain",
+      "fever",
+      "erythema_overlying_bone",
+      "elevated_inflammatory_markers"
+    ],
+    "redFlags": [
+      "sepsis",
+      "pathological fracture",
+      "spread to joint"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "MS010",
+    "name": "Osteomyelitis Vertebral",
+    "aliases": [
+      "vertebral osteomyelitis",
+      "discitis",
+      "spinal infection",
+      "spondylodiscitis"
+    ],
+    "category": "Musculoskeletal",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "back_pain",
+      "fever",
+      "elevated_inflammatory_markers"
+    ],
+    "redFlags": [
+      "epidural abscess",
+      "cord compression",
+      "sepsis"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "MS007",
+    "name": "Osteoporotic Fracture",
+    "aliases": [
+      "compression fracture spine",
+      "fragility fracture",
+      "osteoporosis fracture",
+      "pathological fracture elderly"
+    ],
+    "category": "Musculoskeletal",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "sudden_back_pain",
+      "height_loss",
+      "elderly",
+      "after_minimal_trauma"
+    ],
+    "redFlags": [
+      "cord compression",
+      "multiple fractures",
+      "haemodynamic instability"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "typicalSymptoms": [
+      "sudden_unilateral_pelvic_pain",
+      "vomiting",
+      "tender_adnexal_mass"
+    ],
+    "frequency": "less common",
+    "id": "O017",
+    "category": "Obstetric",
+    "name": "Ovarian Cyst Torsion",
+    "minLevelHint": 1,
+    "aliases": [
+      "ovarian torsion",
+      "twisted ovary",
+      "adnexal torsion",
+      "ovary twist pain"
+    ],
+    "redFlags": [
+      "ovarian infarction",
+      "peritonism",
+      "haemodynamic instability"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "abdominal_pain",
+      "abdominal_distension",
+      "dyspnoea",
+      "after_IVF"
+    ],
+    "frequency": "less common",
+    "id": "O019",
+    "category": "Obstetric",
+    "name": "Ovarian Hyperstimulation",
+    "minLevelHint": 2,
+    "aliases": [
+      "OHSS",
+      "IVF complication",
+      "ovarian hyperstimulation syndrome"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "VTE risk",
+      "severe OHSS"
+    ]
+  },
+  {
+    "id": "P003",
+    "name": "Paediatric Dehydration",
+    "aliases": [
+      "dehydration child",
+      "diarrhoea dehydration baby",
+      "infant dehydration"
+    ],
+    "category": "Paediatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "reduced_urine",
+      "dry_mucous_membranes",
+      "sunken_eyes",
+      "tachycardia"
+    ],
+    "redFlags": [
+      "severe dehydration",
+      "haemodynamic shock",
+      "altered consciousness"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "AB008",
+    "name": "Paediatric Drowning",
+    "aliases": [
+      "child drowning",
+      "toddler pool",
+      "near drowning child"
+    ],
+    "category": "Paediatric",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "respiratory_distress",
+      "cyanosis",
+      "hypothermia",
+      "child_water_submersion"
+    ],
+    "redFlags": [
+      "cardiac arrest",
+      "respiratory failure",
+      "hypothermia"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "AB006",
+    "name": "Paediatric Foreign Body Ingestion",
+    "aliases": [
+      "swallowed foreign body child",
+      "coin ingestion",
+      "button battery swallowed",
+      "child ingestion"
+    ],
+    "category": "Paediatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "drooling",
+      "dysphagia",
+      "coughing",
+      "child"
+    ],
+    "redFlags": [
+      "button battery urgent",
+      "airway compromise",
+      "oesophageal impaction"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "AB007",
+    "name": "Paediatric Head Injury",
+    "aliases": [
+      "child head injury",
+      "toddler fall head",
+      "paediatric TBI",
+      "child concussion"
+    ],
+    "category": "Paediatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "head_trauma",
+      "vomiting",
+      "altered_consciousness",
+      "child"
+    ],
+    "redFlags": [
+      "GCS decline",
+      "non-accidental injury",
+      "intracranial haemorrhage",
+      "focal deficit"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "hot_swollen_joint",
+      "fever",
+      "refusal_to_weight_bear",
+      "child"
+    ],
+    "frequency": "less common",
+    "id": "P027",
+    "category": "Paediatric",
+    "name": "Paediatric Septic Arthritis",
+    "minLevelHint": 1,
+    "aliases": [
+      "septic arthritis child",
+      "hot joint child",
+      "osteomyelitis child"
+    ],
+    "redFlags": [
+      "sepsis",
+      "avascular necrosis risk"
+    ]
+  },
+  {
+    "id": "AB003",
+    "name": "Paediatric UTI",
+    "aliases": [
+      "UTI child",
+      "urine infection child",
+      "bacha pishaab infection"
+    ],
+    "category": "Paediatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "fever",
+      "dysuria",
+      "vomiting",
+      "child"
+    ],
+    "redFlags": [
+      "pyelonephritis",
+      "sepsis",
+      "underlying structural anomaly"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "GS008",
+    "name": "Palpitations",
+    "aliases": [
+      "palpitations",
+      "heart racing",
+      "dhadkan tez",
+      "heart fluttering",
+      "dil ki dhadkan"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "palpitations",
+      "tachycardia"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "syncope with palpitations",
+      "very fast rate"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "M003",
+    "name": "Panic Attack",
+    "aliases": [
+      "panic attack",
+      "anxiety attack",
+      "phobia attack",
+      "dil ghabrana"
+    ],
+    "category": "Psychiatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "palpitations",
+      "dyspnoea",
+      "dizziness",
+      "fear_of_dying",
+      "tremor"
+    ],
+    "redFlags": [
+      "rule out organic cause",
+      "arrhythmia",
+      "PE"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "typicalSymptoms": [
+      "penile_pain",
+      "foreskin_trapped_retracted",
+      "oedema_glans"
+    ],
+    "frequency": "less common",
+    "id": "K018",
+    "category": "Renal",
+    "name": "Paraphimosis",
+    "minLevelHint": 2,
+    "aliases": [
+      "paraphimosis",
+      "foreskin trapped behind glans",
+      "tight foreskin retracted"
+    ],
+    "redFlags": [
+      "ischaemia of glans",
+      "vascular compromise"
+    ]
+  },
+  {
+    "id": "N018",
+    "name": "Parkinson Disease",
+    "aliases": [
+      "Parkinson",
+      "tremor disease",
+      "shaking palsy"
+    ],
+    "category": "Neurology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "resting_tremor",
+      "rigidity",
+      "bradykinesia"
+    ],
+    "redFlags": [],
+    "minLevelHint": 5
+  },
+  {
+    "typicalSymptoms": [
+      "parotid_swelling",
+      "fever",
+      "tender_parotid"
+    ],
+    "frequency": "less common",
+    "id": "I035",
+    "category": "Infectious",
+    "name": "Parotitis",
+    "minLevelHint": 4,
+    "aliases": [
+      "mumps",
+      "parotid gland infection",
+      "parotid swelling",
+      "mumps parotitis"
+    ],
+    "redFlags": [
+      "pancreatitis",
+      "encephalitis",
+      "orchitis"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "pelvis_pain",
+      "instability",
+      "lower_limb_shortening"
+    ],
+    "frequency": "less common",
+    "id": "T023",
+    "category": "Trauma",
+    "name": "Pelvic Fracture",
+    "minLevelHint": 1,
+    "aliases": [
+      "pelvis fracture",
+      "pelvic ring fracture",
+      "hip fracture major"
+    ],
+    "redFlags": [
+      "haemorrhagic shock",
+      "urological injury",
+      "vascular injury"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "lower_abdominal_pain",
+      "vaginal_discharge",
+      "fever",
+      "cervical_excitation"
+    ],
+    "frequency": "common",
+    "id": "O018",
+    "category": "Obstetric",
+    "name": "Pelvic Inflammatory Disease",
+    "minLevelHint": 2,
+    "aliases": [
+      "PID",
+      "salpingitis",
+      "tubo-ovarian abscess",
+      "lower abdominal pain STI"
+    ],
+    "redFlags": [
+      "tubo-ovarian abscess",
+      "peritonitis",
+      "sepsis"
+    ]
+  },
+  {
+    "id": "T006",
+    "name": "Penetrating Trauma",
+    "aliases": [
+      "stab wound",
+      "gunshot",
+      "knife wound",
+      "sharp injury",
+      "chaku ghav"
+    ],
+    "category": "Trauma",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "wound",
+      "haemorrhage",
+      "pain"
+    ],
+    "redFlags": [
+      "haemodynamic shock",
+      "pneumothorax",
+      "evisceration"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "G006",
+    "name": "Peptic Ulcer Disease",
+    "aliases": [
+      "PUD",
+      "gastric ulcer",
+      "duodenal ulcer",
+      "stomach ulcer",
+      "pet mein chhale"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "epigastric_pain",
+      "nausea",
+      "haematemesis"
+    ],
+    "redFlags": [
+      "perforation",
+      "GI bleed",
+      "haemodynamic instability"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "G007",
+    "name": "Perforated Viscus",
+    "aliases": [
+      "perforated ulcer",
+      "intestinal perforation",
+      "abdominal perforation"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "sudden_severe_abdominal_pain",
+      "board_like_rigidity",
+      "peritonism"
+    ],
+    "redFlags": [
+      "peritonism",
+      "free air on X-ray",
+      "sepsis"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "dyspnoea",
+      "chest_fullness",
+      "muffled_heart_sounds"
+    ],
+    "frequency": "less common",
+    "id": "C040",
+    "category": "Cardiovascular",
+    "name": "Pericardial Effusion",
+    "minLevelHint": 2,
+    "aliases": [
+      "pericardial effusion",
+      "fluid around heart",
+      "pericarditis effusion"
+    ],
+    "redFlags": [
+      "tamponade signs",
+      "haemodynamic instability"
+    ]
+  },
+  {
+    "id": "C014",
+    "name": "Pericarditis",
+    "aliases": [
+      "pericardial inflammation",
+      "heart sac inflammation"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "chest_pain",
+      "fever",
+      "pericardial_rub"
+    ],
+    "redFlags": [
+      "tamponade signs",
+      "haemodynamic instability"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "C017",
+    "name": "Peripheral Arterial Disease",
+    "aliases": [
+      "PAD",
+      "limb ischaemia",
+      "claudication",
+      "vascular disease legs"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "leg_pain",
+      "claudication"
+    ],
+    "redFlags": [
+      "rest pain",
+      "gangrene",
+      "absent pulses"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "typicalSymptoms": [
+      "paraesthesia",
+      "weakness",
+      "sensory_loss"
+    ],
+    "frequency": "common",
+    "id": "N030",
+    "category": "Neurology",
+    "name": "Peripheral Neuropathy",
+    "minLevelHint": 4,
+    "aliases": [
+      "nerve damage",
+      "neuropathy",
+      "tingling hands feet",
+      "peripheral nerve disease"
+    ],
+    "redFlags": [
+      "rapid progression",
+      "GBS features",
+      "respiratory compromise"
+    ]
+  },
+  {
+    "id": "S003",
+    "name": "Peritonsillar Abscess",
+    "aliases": [
+      "quinsy",
+      "tonsil abscess",
+      "uvula deviation",
+      "severe sore throat"
+    ],
+    "category": "ENT",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "severe_sore_throat",
+      "uvula_deviation",
+      "trismus",
+      "drooling"
+    ],
+    "redFlags": [
+      "airway compromise",
+      "descending infection"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "E007",
+    "name": "Phaeochromocytoma",
+    "aliases": [
+      "pheo",
+      "pheochromocytoma",
+      "catecholamine crisis",
+      "adrenal tumour crisis"
+    ],
+    "category": "Endocrine",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "hypertensive_crisis",
+      "diaphoresis",
+      "palpitations",
+      "headache"
+    ],
+    "redFlags": [
+      "hypertensive crisis",
+      "arrhythmia",
+      "haemorrhage"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "U001",
+    "name": "Phimosis",
+    "aliases": [
+      "phimosis",
+      "tight foreskin",
+      "foreskin not retractable",
+      "prepuce stenosis"
+    ],
+    "category": "Urology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "non_retractile_foreskin",
+      "pain",
+      "voiding_difficulty"
+    ],
+    "redFlags": [
+      "paraphimosis",
+      "urinary retention"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "O006",
+    "name": "Placenta Praevia",
+    "aliases": [
+      "placenta praevia",
+      "placenta covering cervix",
+      "painless antepartum bleed"
+    ],
+    "category": "Obstetric",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "painless_antepartum_haemorrhage"
+    ],
+    "redFlags": [
+      "haemodynamic compromise",
+      "massive bleed"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "O007",
+    "name": "Placental Abruption",
+    "aliases": [
+      "abruptio placentae",
+      "painful antepartum bleed",
+      "placenta separated"
+    ],
+    "category": "Obstetric",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "painful_antepartum_haemorrhage",
+      "uterine_tenderness",
+      "fetal_distress"
+    ],
+    "redFlags": [
+      "fetal distress",
+      "haemodynamic compromise",
+      "DIC"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "MS009",
+    "name": "Plantar Fasciitis",
+    "aliases": [
+      "heel pain",
+      "plantar fasciitis",
+      "heel spur",
+      "morning heel pain"
+    ],
+    "category": "Musculoskeletal",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "heel_pain",
+      "morning_first_steps",
+      "tenderness_plantar_fascia"
+    ],
+    "redFlags": [],
+    "minLevelHint": 5
+  },
+  {
+    "id": "R014",
+    "name": "Pleural Effusion",
+    "aliases": [
+      "fluid in lung",
+      "pleural fluid",
+      "water in chest"
+    ],
+    "category": "Respiratory",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "dyspnoea",
+      "dullness_percussion",
+      "reduced_breath_sounds"
+    ],
+    "redFlags": [
+      "respiratory failure",
+      "massive effusion"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "R006",
+    "name": "Pneumothorax",
+    "aliases": [
+      "collapsed lung",
+      "lung collapse",
+      "air in chest"
+    ],
+    "category": "Respiratory",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "chest_pain",
+      "dyspnoea",
+      "absent_breath_sounds"
+    ],
+    "redFlags": [
+      "tension pneumothorax",
+      "haemodynamic compromise"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "flank_pain",
+      "haematuria",
+      "hypertension",
+      "renal_mass"
+    ],
+    "frequency": "less common",
+    "id": "K012",
+    "category": "Renal",
+    "name": "Polycystic Kidney Disease",
+    "minLevelHint": 3,
+    "aliases": [
+      "PKD",
+      "ADPKD",
+      "multiple kidney cysts",
+      "polycystic kidneys"
+    ],
+    "redFlags": [
+      "subarachnoid haemorrhage",
+      "AKI",
+      "hypertensive crisis"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "bilateral_shoulder_hip_stiffness",
+      "elderly",
+      "morning_stiffness",
+      "elevated_ESR"
+    ],
+    "frequency": "common",
+    "id": "GS041",
+    "category": "General",
+    "name": "Polymyalgia Rheumatica",
+    "minLevelHint": 3,
+    "aliases": [
+      "PMR",
+      "shoulder girdle pain elderly",
+      "hip shoulder stiffness elderly",
+      "ESR high elderly"
+    ],
+    "redFlags": [
+      "temporal arteritis",
+      "visual loss",
+      "GCA"
+    ]
+  },
+  {
+    "id": "F006",
+    "name": "Polymyositis",
+    "aliases": [
+      "polymyositis",
+      "inflammatory myopathy",
+      "muscle weakness autoimmune",
+      "PM"
+    ],
+    "category": "Autoimmune",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "proximal_muscle_weakness",
+      "elevated_CK",
+      "dysphagia"
+    ],
+    "redFlags": [
+      "respiratory failure",
+      "interstitial lung disease",
+      "cardiac involvement"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "confusion",
+      "dizziness",
+      "falls",
+      "elderly"
+    ],
+    "frequency": "common",
+    "id": "GS034",
+    "category": "General",
+    "name": "Polypharmacy Toxicity",
+    "minLevelHint": 2,
+    "aliases": [
+      "medication overdose accidental",
+      "poly pharmacy side effect",
+      "multiple drug toxicity"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "impaired consciousness",
+      "arrhythmia"
+    ]
+  },
+  {
+    "id": "D002",
+    "name": "Post-extraction Bleeding",
+    "aliases": [
+      "dental bleed",
+      "post-extraction haemorrhage",
+      "dant nikalne ke baad khoon"
+    ],
+    "category": "Dental",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "oral_bleeding",
+      "socket_haemorrhage"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "coagulopathy"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "M012",
+    "name": "Post-Traumatic Stress Disorder",
+    "aliases": [
+      "PTSD",
+      "trauma disorder",
+      "flashbacks"
+    ],
+    "category": "Psychiatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "flashbacks",
+      "hypervigilance",
+      "avoidance",
+      "nightmares"
+    ],
+    "redFlags": [
+      "suicide risk",
+      "severe dissociation"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "O005",
+    "name": "Postpartum Haemorrhage",
+    "aliases": [
+      "PPH",
+      "post delivery bleeding",
+      "massive postpartum bleed",
+      "delivery bleed"
+    ],
+    "category": "Obstetric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "excessive_postpartum_bleeding",
+      "haemodynamic_instability"
+    ],
+    "redFlags": [
+      "blood loss >500ml",
+      "haemodynamic shock",
+      "DIC"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "O001",
+    "name": "Pre-eclampsia",
+    "aliases": [
+      "pre eclampsia",
+      "pregnancy hypertension",
+      "gestational hypertension with protein",
+      "dard with hypertension pregnancy"
+    ],
+    "category": "Obstetric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "hypertension",
+      "proteinuria",
+      "oedema",
+      "headache",
+      "visual_disturbance"
+    ],
+    "redFlags": [
+      "BP >160/110",
+      "epigastric pain",
+      "visual symptoms",
+      "eclampsia impending"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "skin_breakdown",
+      "wound",
+      "chronic_bedbound"
+    ],
+    "frequency": "common",
+    "id": "GS037",
+    "category": "General",
+    "name": "Pressure Ulcer",
+    "minLevelHint": 3,
+    "aliases": [
+      "bedsore",
+      "pressure sore",
+      "decubitus ulcer",
+      "pressure ulcer infected"
+    ],
+    "redFlags": [
+      "osteomyelitis",
+      "sepsis",
+      "deep tissue infection"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "persistent_painful_erection",
+      ">4_hours"
+    ],
+    "frequency": "rare",
+    "id": "K017",
+    "category": "Renal",
+    "name": "Priapism",
+    "minLevelHint": 2,
+    "aliases": [
+      "persistent erection",
+      "priapism",
+      "painful erection",
+      "painful persistent erection"
+    ],
+    "redFlags": [
+      "ischaemic priapism >4h",
+      "erectile dysfunction risk"
+    ]
+  },
+  {
+    "id": "UR003",
+    "name": "Prostate Cancer",
+    "aliases": [
+      "prostate carcinoma",
+      "PSA elevation",
+      "prostatic cancer"
+    ],
+    "category": "Urology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "urinary_symptoms",
+      "bone_pain",
+      "weight_loss"
+    ],
+    "redFlags": [
+      "cord compression",
+      "haematuria",
+      "sepsis from obstruction"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "typicalSymptoms": [
+      "massive_colonic_distension",
+      "no_obstruction",
+      "post_operative"
+    ],
+    "frequency": "rare",
+    "id": "G036",
+    "category": "Gastroenterology",
+    "name": "Pseudo-obstruction",
+    "minLevelHint": 2,
+    "aliases": [
+      "Ogilvie syndrome",
+      "colonic pseudo-obstruction"
+    ],
+    "redFlags": [
+      "caecal diameter >12cm",
+      "risk of perforation"
+    ]
+  },
+  {
+    "id": "SK010",
+    "name": "Psoriasis",
+    "aliases": [
+      "psoriasis",
+      "scaly skin plaque",
+      "psoriatic skin"
+    ],
+    "category": "Dermatology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "scaly_plaques",
+      "erythema",
+      "joint_pain"
+    ],
+    "redFlags": [
+      "erythroderma",
+      "pustular psoriasis",
+      "psoriatic arthritis acute"
+    ],
+    "minLevelHint": 5
+  },
+  {
+    "id": "C019",
+    "name": "Pulmonary Embolism",
+    "aliases": [
+      "blood clot lung",
+      "blood clot lungs",
+      "lung clot",
+      "PE",
+      "pulmonary thromboembolism"
+    ],
+    "category": "Cardiovascular / Respiratory",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "chest_pain",
+      "dyspnoea",
+      "haemoptysis",
+      "pleuritic_pain",
+      "tachycardia"
+    ],
+    "redFlags": [
+      "haemodynamic compromise",
+      "haemodynamic shock",
+      "massive PE",
+      "SpO2 <90%"
+    ],
+    "minLevelHint": 1.0
+  },
+  {
+    "typicalSymptoms": [
+      "dry_cough",
+      "dyspnoea",
+      "clubbing",
+      "fine_crepitations"
+    ],
+    "frequency": "less common",
+    "id": "GS049",
+    "category": "General",
+    "name": "Pulmonary Fibrosis",
+    "minLevelHint": 3,
+    "aliases": [
+      "lung fibrosis",
+      "scarred lungs",
+      "IPF",
+      "interstitial lung fibrosis"
+    ],
+    "redFlags": [
+      "respiratory failure",
+      "acute exacerbation IPF"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "dyspnoea",
+      "pink_frothy_sputum",
+      "orthopnoea",
+      "SpO2_low"
+    ],
+    "frequency": "common",
+    "id": "R030",
+    "category": "Respiratory",
+    "name": "Pulmonary Oedema",
+    "minLevelHint": 1,
+    "aliases": [
+      "flash pulmonary oedema",
+      "cardiogenic pulmonary oedema",
+      "wet lungs",
+      "fulminant pulmonary oedema"
+    ],
+    "redFlags": [
+      "respiratory failure",
+      "SpO2 <85%"
+    ]
+  },
+  {
+    "id": "R008",
+    "name": "Pulmonary Tuberculosis",
+    "aliases": [
+      "TB",
+      "tuberculosis",
+      "kshay rog",
+      "rajayakshma",
+      "TB khansi"
+    ],
+    "category": "Respiratory",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "chronic_cough",
+      "haemoptysis",
+      "weight_loss",
+      "night_sweats"
+    ],
+    "redFlags": [
+      "haemoptysis",
+      "respiratory failure",
+      "miliary TB"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "I014",
+    "name": "Pyelonephritis",
+    "aliases": [
+      "kidney infection",
+      "upper UTI",
+      "loin pain fever UTI"
+    ],
+    "category": "Infectious",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "loin_pain",
+      "fever",
+      "dysuria",
+      "vomiting"
+    ],
+    "redFlags": [
+      "sepsis",
+      "haemodynamic instability",
+      "complicated UTI"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "P008",
+    "name": "Pyloric Stenosis",
+    "aliases": [
+      "projectile vomiting infant",
+      "pyloric stenosis",
+      "non-bilious projectile vomiting baby"
+    ],
+    "category": "Paediatric",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "projectile_vomiting",
+      "weight_loss",
+      "hungry_infant",
+      "olive_shaped_mass"
+    ],
+    "redFlags": [
+      "severe dehydration",
+      "electrolyte crisis"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "I018",
+    "name": "Rabies",
+    "aliases": [
+      "rabies",
+      "hydrophobia",
+      "dog bite viral disease"
+    ],
+    "category": "Infectious",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "hydrophobia",
+      "agitation",
+      "encephalopathy",
+      "aerophobia"
+    ],
+    "redFlags": [
+      "encephalitic phase",
+      "respiratory failure"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "GS013",
+    "name": "Rash",
+    "aliases": [
+      "skin rash",
+      "daadh",
+      "rash body",
+      "dermatitis",
+      "skin eruption"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "rash",
+      "pruritus"
+    ],
+    "redFlags": [
+      "non-blanching",
+      "anaphylaxis features",
+      "Stevens-Johnson"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "typicalSymptoms": [
+      "cold_fingers",
+      "colour_change_hands"
+    ],
+    "frequency": "common",
+    "id": "C038",
+    "category": "Cardiovascular",
+    "name": "Raynaud Phenomenon",
+    "minLevelHint": 5,
+    "aliases": [
+      "Raynaud",
+      "cold hands colour change",
+      "vasospasm fingers"
+    ],
+    "redFlags": []
+  },
+  {
+    "typicalSymptoms": [
+      "arthritis",
+      "urethritis",
+      "conjunctivitis",
+      "recent_infection"
+    ],
+    "frequency": "less common",
+    "id": "GS040",
+    "category": "General",
+    "name": "Reactive Arthritis",
+    "minLevelHint": 4,
+    "aliases": [
+      "Reiter syndrome",
+      "reactive arthritis",
+      "post-infectious arthritis",
+      "urethritis arthritis conjunctivitis"
+    ],
+    "redFlags": []
+  },
+  {
+    "id": "CO003",
+    "name": "Rectal Bleeding Haemorrhoids",
+    "aliases": [
+      "piles bleeding",
+      "haemorrhoid bleed",
+      "anorectal bleeding piles",
+      "bavasir"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "fresh_rectal_blood",
+      "painless",
+      "on_toilet_paper",
+      "haemorrhoids"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "profuse bleed",
+      "sinister cause excluded"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "typicalSymptoms": [
+      "rectal_bleeding",
+      "change_bowel_habit",
+      "weight_loss"
+    ],
+    "frequency": "less common",
+    "id": "G039",
+    "category": "Gastroenterology",
+    "name": "Rectal Carcinoma",
+    "minLevelHint": 3,
+    "aliases": [
+      "rectal cancer",
+      "bowel cancer",
+      "colorectal cancer",
+      "large bowel cancer"
+    ],
+    "redFlags": [
+      "obstruction",
+      "perforation",
+      "GI bleed"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "rectal_protrusion",
+      "rectal_bleeding",
+      "discomfort"
+    ],
+    "frequency": "less common",
+    "id": "G032",
+    "category": "Gastroenterology",
+    "name": "Rectal Prolapse",
+    "minLevelHint": 3,
+    "aliases": [
+      "rectal prolapse",
+      "prolapse rectum",
+      "protruding rectum"
+    ],
+    "redFlags": [
+      "strangulation",
+      "irreducible"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "hypertension_refractory",
+      "flash_pulmonary_oedema"
+    ],
+    "frequency": "less common",
+    "id": "K011",
+    "category": "Renal",
+    "name": "Renal Artery Stenosis",
+    "minLevelHint": 3,
+    "aliases": [
+      "RAS",
+      "renal artery stenosis",
+      "flash pulmonary oedema hypertension"
+    ],
+    "redFlags": [
+      "renal failure",
+      "uncontrolled hypertension"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "haematuria",
+      "loin_pain",
+      "abdominal_mass",
+      "weight_loss"
+    ],
+    "frequency": "less common",
+    "id": "K013",
+    "category": "Renal",
+    "name": "Renal Cell Carcinoma",
+    "minLevelHint": 3,
+    "aliases": [
+      "kidney cancer",
+      "RCC",
+      "hypernephroma",
+      "renal carcinoma"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "pulmonary embolism from tumour thrombus"
+    ]
+  },
+  {
+    "id": "K007",
+    "name": "Renal Failure on Dialysis",
+    "aliases": [
+      "dialysis complication",
+      "haemodialysis complication",
+      "ESRD",
+      "end-stage renal disease"
+    ],
+    "category": "Renal",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "fluid_overload",
+      "hyperkalaemia",
+      "missed_dialysis"
+    ],
+    "redFlags": [
+      "dangerous hyperkalaemia",
+      "pulmonary oedema",
+      "haemodynamic compromise"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "R015",
+    "name": "Respiratory Failure",
+    "aliases": [
+      "breathing failure",
+      "type 1 failure",
+      "type 2 failure"
+    ],
+    "category": "Respiratory",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "dyspnoea",
+      "cyanosis",
+      "confusion",
+      "use_of_accessory_muscles"
+    ],
+    "redFlags": [
+      "SpO2 <85%",
+      "cyanosis",
+      "altered GCS"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "Q003",
+    "name": "Retinal Detachment",
+    "aliases": [
+      "retinal detachment",
+      "curtain vision",
+      "flashing lights vision",
+      "ankhon mein andhere"
+    ],
+    "category": "Ophthalmology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "flashing_lights",
+      "floaters",
+      "curtain_visual_field_loss"
+    ],
+    "redFlags": [
+      "macula off detachment",
+      "sudden total vision loss"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "muscle_pain",
+      "dark_urine",
+      "weakness",
+      "elevated_CK"
+    ],
+    "frequency": "less common",
+    "id": "K010",
+    "category": "Renal",
+    "name": "Rhabdomyolysis",
+    "minLevelHint": 1,
+    "aliases": [
+      "muscle breakdown",
+      "rhabdo",
+      "myoglobinuria",
+      "dark urine after exercise"
+    ],
+    "redFlags": [
+      "AKI",
+      "hyperkalaemia",
+      "cardiac arrhythmia"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "fever",
+      "migratory_arthritis",
+      "carditis",
+      "erythema_marginatum"
+    ],
+    "frequency": "less common",
+    "id": "C029",
+    "category": "Cardiovascular",
+    "name": "Rheumatic Heart Disease",
+    "minLevelHint": 3,
+    "aliases": [
+      "RHD",
+      "rheumatic fever heart",
+      "carditis"
+    ],
+    "redFlags": [
+      "carditis",
+      "chorea"
+    ]
+  },
+  {
+    "id": "F003",
+    "name": "Rheumatoid Arthritis Flare",
+    "aliases": [
+      "RA flare",
+      "rheumatoid flare",
+      "inflammatory arthritis flare",
+      "gathiya jodo ki soojan"
+    ],
+    "category": "Autoimmune",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "symmetric_joint_swelling",
+      "morning_stiffness",
+      "elevated_CRP"
+    ],
+    "redFlags": [
+      "septic arthritis excluded",
+      "cervical spine instability",
+      "organ involvement"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "T005",
+    "name": "Road Traffic Accident",
+    "aliases": [
+      "RTA",
+      "road accident",
+      "motor vehicle accident",
+      "accident",
+      "sarak durghatna"
+    ],
+    "category": "Trauma",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "multiple_trauma",
+      "pain",
+      "haemodynamic_instability"
+    ],
+    "redFlags": [
+      "haemodynamic shock",
+      "airway compromise",
+      "spinal injury risk",
+      "multiple injuries"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "SK014",
+    "name": "Rosacea",
+    "aliases": [
+      "rosacea",
+      "facial redness",
+      "acne rosacea"
+    ],
+    "category": "Dermatology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "facial_erythema",
+      "telangiectasia",
+      "papules"
+    ],
+    "redFlags": [],
+    "minLevelHint": 5
+  },
+  {
+    "id": "MS003",
+    "name": "Rotator Cuff Tear",
+    "aliases": [
+      "shoulder tear",
+      "rotator cuff",
+      "shoulder tendon tear",
+      "rotator cuff injury"
+    ],
+    "category": "Musculoskeletal",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "shoulder_pain",
+      "weakness",
+      "restricted_abduction"
+    ],
+    "redFlags": [
+      "complete tear with severe weakness",
+      "vascular compromise"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "typicalSymptoms": [
+      "watery_diarrhoea",
+      "vomiting",
+      "fever",
+      "infant"
+    ],
+    "frequency": "common",
+    "id": "P021",
+    "category": "Paediatric",
+    "name": "Rotavirus Gastroenteritis",
+    "minLevelHint": 3,
+    "aliases": [
+      "rotavirus",
+      "rotavirus diarrhoea",
+      "infant diarrhoea rotavirus"
+    ],
+    "redFlags": [
+      "severe dehydration",
+      "haemodynamic compromise"
+    ]
+  },
+  {
+    "id": "AB002",
+    "name": "RSV Infection",
+    "aliases": [
+      "RSV",
+      "respiratory syncytial virus",
+      "bronchiolitis RSV"
+    ],
+    "category": "Paediatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "wheeze",
+      "tachypnoea",
+      "coryza",
+      "poor_feeding",
+      "infant"
+    ],
+    "redFlags": [
+      "SpO2 <92%",
+      "apnoea",
+      "severe recession"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "SK016",
+    "name": "Scabies",
+    "aliases": [
+      "scabies",
+      "itch mite",
+      "sarcoptes scabiei",
+      "khujli raat ko",
+      "scabies infestation"
+    ],
+    "category": "Dermatology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "nocturnal_pruritus",
+      "burrows_interdigital",
+      "rash"
+    ],
+    "redFlags": [
+      "crusted scabies",
+      "secondary infection"
+    ],
+    "minLevelHint": 5
+  },
+  {
+    "id": "W007",
+    "name": "Scaphoid Fracture",
+    "aliases": [
+      "scaphoid",
+      "wrist pain anatomical snuffbox",
+      "scaphoid fracture"
+    ],
+    "category": "Orthopaedic",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "anatomical_snuffbox_tenderness",
+      "wrist_pain_after_fall",
+      "normal_initial_X-ray"
+    ],
+    "redFlags": [
+      "avascular necrosis risk if missed"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "M010",
+    "name": "Schizophrenia",
+    "aliases": [
+      "schizophrenia",
+      "psychosis chronic",
+      "mental illness"
+    ],
+    "category": "Psychiatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "hallucinations",
+      "delusions",
+      "flat_affect"
+    ],
+    "redFlags": [
+      "violence risk",
+      "self-harm",
+      "catatonia"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "F009",
+    "name": "Scleroderma",
+    "aliases": [
+      "systemic sclerosis",
+      "scleroderma",
+      "tight skin autoimmune",
+      "PSS"
+    ],
+    "category": "Autoimmune",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "tight_skin",
+      "Raynaud",
+      "dysphagia",
+      "pulmonary_hypertension"
+    ],
+    "redFlags": [
+      "renal crisis",
+      "pulmonary hypertension",
+      "cardiac involvement"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "X002",
+    "name": "Scorpion Sting",
+    "aliases": [
+      "scorpion bite",
+      "bicchoo katna",
+      "vrishchik dams",
+      "scorpion envenomation"
+    ],
+    "category": "Toxicology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "pain",
+      "parasympathetic_effects",
+      "hypertension",
+      "pulmonary_oedema"
+    ],
+    "redFlags": [
+      "autonomic storm",
+      "pulmonary oedema",
+      "hypertensive crisis in child"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "I008",
+    "name": "Scrub Typhus",
+    "aliases": [
+      "scrub typhus",
+      "tsutsugamushi",
+      "mite fever",
+      "eschar fever"
+    ],
+    "category": "Infectious",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "fever",
+      "eschar",
+      "rash",
+      "lymphadenopathy"
+    ],
+    "redFlags": [
+      "multi-organ failure",
+      "encephalitis"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "I001",
+    "name": "Sepsis",
+    "aliases": [
+      "blood poisoning",
+      "systemic infection",
+      "septicaemia",
+      "severe infection"
+    ],
+    "category": "Infectious",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "fever",
+      "tachycardia",
+      "confusion",
+      "hypotension"
+    ],
+    "redFlags": [
+      "organ dysfunction",
+      "qSOFA >2",
+      "BP <90",
+      "lactate >2"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "MS008",
+    "name": "Septic Bursitis",
+    "aliases": [
+      "bursitis infected",
+      "olecranon bursitis infected",
+      "prepatellar bursitis"
+    ],
+    "category": "Musculoskeletal",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "bursal_swelling",
+      "erythema",
+      "fever",
+      "tender_bursa"
+    ],
+    "redFlags": [
+      "sepsis",
+      "joint involvement",
+      "spread of infection"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "I002",
+    "name": "Septic Shock",
+    "aliases": [
+      "refractory sepsis",
+      "septic shock",
+      "severe sepsis"
+    ],
+    "category": "Infectious",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "hypotension",
+      "oliguria",
+      "confusion",
+      "cold_peripheries"
+    ],
+    "redFlags": [
+      "BP <90 despite fluids",
+      "lactate >4"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "SP001",
+    "name": "Septic Shock Neutropenic",
+    "aliases": [
+      "neutropenic sepsis",
+      "neutropenic fever",
+      "chemotherapy infection",
+      "febrile neutropenia"
+    ],
+    "category": "Oncological",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "fever",
+      "neutropenia",
+      "haemodynamic_instability",
+      "chemotherapy_history"
+    ],
+    "redFlags": [
+      "ANC <0.5",
+      "haemodynamic compromise",
+      "source not found"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "H001",
+    "name": "Severe Anaemia",
+    "aliases": [
+      "anaemia",
+      "low haemoglobin",
+      "khoon ki kami",
+      "khoon nahi",
+      "anaemia severe"
+    ],
+    "category": "Haematology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "fatigue",
+      "dyspnoea",
+      "pallor",
+      "tachycardia"
+    ],
+    "redFlags": [
+      "Hb <6",
+      "haemodynamic compromise",
+      "cardiac failure from anaemia"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "M004",
+    "name": "Severe Depression",
+    "aliases": [
+      "major depression",
+      "severe depression",
+      "clinical depression"
+    ],
+    "category": "Psychiatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "low_mood",
+      "anhedonia",
+      "weight_change",
+      "sleep_disturbance"
+    ],
+    "redFlags": [
+      "suicidal ideation",
+      "psychotic depression",
+      "refusal to eat/drink"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "GS009",
+    "name": "Shortness of Breath",
+    "aliases": [
+      "dyspnoea",
+      "breathlessness",
+      "saans phoolna",
+      "breathing difficulty",
+      "dam ghutna",
+      "shwas taqleef"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "dyspnoea"
+    ],
+    "redFlags": [
+      "SpO2 <92%",
+      "cyanosis",
+      "accessory muscle use",
+      "inability to speak"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "head_delivered_body_stuck",
+      "turtle_neck_sign"
+    ],
+    "frequency": "rare",
+    "id": "O015",
+    "category": "Obstetric",
+    "name": "Shoulder Dystocia",
+    "minLevelHint": 1,
+    "aliases": [
+      "shoulder dystocia",
+      "obstructed delivery",
+      "large baby stuck"
+    ],
+    "redFlags": [
+      "brachial plexus injury",
+      "neonatal hypoxia",
+      "maternal haemorrhage"
+    ]
+  },
+  {
+    "id": "H002",
+    "name": "Sickle Cell Crisis",
+    "aliases": [
+      "sickle cell",
+      "vaso-occlusive crisis",
+      "SCD pain crisis",
+      "sickling"
+    ],
+    "category": "Haematology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "severe_pain",
+      "bone_pain",
+      "abdominal_pain",
+      "fever"
+    ],
+    "redFlags": [
+      "acute chest syndrome",
+      "stroke",
+      "splenic sequestration",
+      "haemodynamic instability"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "ENT002",
+    "name": "Sinusitis",
+    "aliases": [
+      "acute sinusitis",
+      "sinus infection",
+      "naak band",
+      "sinus headache",
+      "sinusitis"
+    ],
+    "category": "ENT",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "facial_pain",
+      "nasal_congestion",
+      "post_nasal_drip",
+      "fever"
+    ],
+    "redFlags": [
+      "orbital cellulitis",
+      "intracranial complication"
+    ],
+    "minLevelHint": 5
+  },
+  {
+    "id": "F008",
+    "name": "Sjogren Syndrome",
+    "aliases": [
+      "Sjogren",
+      "sicca syndrome",
+      "dry eyes dry mouth autoimmune"
+    ],
+    "category": "Autoimmune",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "dry_eyes",
+      "dry_mouth",
+      "arthralgia",
+      "fatigue"
+    ],
+    "redFlags": [
+      "lymphoma risk",
+      "renal tubular acidosis",
+      "nervous system involvement"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "typicalSymptoms": [
+      "daytime_sleepiness",
+      "type2_respiratory_failure",
+      "obesity"
+    ],
+    "frequency": "less common",
+    "id": "R035",
+    "category": "Respiratory",
+    "name": "Sleep Hypoventilation",
+    "minLevelHint": 3,
+    "aliases": [
+      "obesity hypoventilation",
+      "Pickwickian syndrome",
+      "OHS"
+    ],
+    "redFlags": [
+      "type 2 respiratory failure",
+      "CO2 retention"
+    ]
+  },
+  {
+    "id": "X001",
+    "name": "Snake Bite",
+    "aliases": [
+      "snake bite",
+      "sarpa daim",
+      "saamp ka katna",
+      "viper bite",
+      "cobra bite",
+      "snake envenomation"
+    ],
+    "category": "Toxicology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "local_swelling",
+      "coagulopathy",
+      "neurotoxicity",
+      "fang_marks"
+    ],
+    "redFlags": [
+      "neuroparalysis",
+      "coagulopathy",
+      "haemodynamic shock",
+      "limb swelling advancing"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "pain",
+      "swelling",
+      "bruising",
+      "restricted_movement"
+    ],
+    "frequency": "common",
+    "id": "T026",
+    "category": "Trauma",
+    "name": "Soft Tissue Injury",
+    "minLevelHint": 4,
+    "aliases": [
+      "sprain",
+      "soft tissue damage",
+      "muscle strain",
+      "ligament tear"
+    ],
+    "redFlags": [
+      "vascular injury",
+      "nerve injury",
+      "compartment syndrome"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "back_pain",
+      "leg_weakness",
+      "bladder_bowel_dysfunction",
+      "sensory_level"
+    ],
+    "frequency": "less common",
+    "id": "N033",
+    "category": "Neurology",
+    "name": "Spinal Cord Compression",
+    "minLevelHint": 1,
+    "aliases": [
+      "cord compression",
+      "myelopathy",
+      "cauda equina",
+      "spinal cord compression"
+    ],
+    "redFlags": [
+      "cauda equina",
+      "paraplegia",
+      "sphincter dysfunction"
+    ]
+  },
+  {
+    "id": "T003",
+    "name": "Spinal Injury",
+    "aliases": [
+      "spinal trauma",
+      "neck injury",
+      "back injury trauma",
+      "spinal cord injury",
+      "reedh ki haddi"
+    ],
+    "category": "Trauma",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "neck_pain",
+      "back_pain",
+      "paraplegia",
+      "sensory_loss"
+    ],
+    "redFlags": [
+      "neurological deficit",
+      "haemodynamic instability",
+      "airway compromise"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "CO005",
+    "name": "Splenic Rupture",
+    "aliases": [
+      "ruptured spleen",
+      "splenic rupture",
+      "spleen trauma",
+      "spleen rupture spontaneous"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "left_upper_quadrant_pain",
+      "haemodynamic_instability",
+      "Kehr_sign"
+    ],
+    "redFlags": [
+      "haemodynamic shock",
+      "massive haemoperitoneum",
+      "peritonism"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "abdominal_pain_ascites_fever",
+      "hepatic_encephalopathy"
+    ],
+    "frequency": "less common",
+    "id": "G038",
+    "category": "Gastroenterology",
+    "name": "Spontaneous Bacterial Peritonitis",
+    "minLevelHint": 1,
+    "aliases": [
+      "SBP",
+      "infected ascites",
+      "peritonitis cirrhosis"
+    ],
+    "redFlags": [
+      "sepsis",
+      "haemodynamic instability"
+    ]
+  },
+  {
+    "id": "C003",
+    "name": "Stable Angina",
+    "aliases": [
+      "exertional chest pain",
+      "angina on exertion",
+      "effort angina"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "chest_pain"
+    ],
+    "redFlags": [],
+    "minLevelHint": 3
+  },
+  {
+    "typicalSymptoms": [
+      "fever",
+      "rash",
+      "hypotension",
+      "multi_organ_dysfunction"
+    ],
+    "frequency": "rare",
+    "id": "I032",
+    "category": "Infectious",
+    "name": "Staphylococcal Toxic Shock Syndrome",
+    "minLevelHint": 1,
+    "aliases": [
+      "TSS",
+      "tampon TSS",
+      "staphylococcal shock",
+      "toxic shock"
+    ],
+    "redFlags": [
+      "haemodynamic shock",
+      "multi-organ failure"
+    ]
+  },
+  {
+    "id": "N005",
+    "name": "Status Epilepticus",
+    "aliases": [
+      "prolonged seizure",
+      "continuous seizure",
+      "SE",
+      "non-stop fits"
+    ],
+    "category": "Neurology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "continuous_convulsions",
+      "impaired_consciousness"
+    ],
+    "redFlags": [
+      "seizure >5 min",
+      "impaired airway"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "SK003",
+    "name": "Steven-Johnson Syndrome",
+    "aliases": [
+      "SJS",
+      "toxic epidermal necrolysis",
+      "TEN",
+      "drug rash severe"
+    ],
+    "category": "Dermatology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "painful_rash",
+      "skin_blistering",
+      "mucous_membrane_involvement"
+    ],
+    "redFlags": [
+      "large BSA involvement",
+      "haemodynamic compromise",
+      "infection"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "N011",
+    "name": "Subarachnoid Haemorrhage",
+    "aliases": [
+      "SAH",
+      "thunderclap headache",
+      "worst headache of life",
+      "aneurysm rupture"
+    ],
+    "category": "Neurology",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "thunderclap_headache",
+      "neck_stiffness",
+      "vomiting",
+      "photophobia"
+    ],
+    "redFlags": [
+      "worst headache ever",
+      "impaired consciousness",
+      "meningism"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "N012",
+    "name": "Subdural Haematoma",
+    "aliases": [
+      "subdural bleed",
+      "SDH",
+      "chronic subdural"
+    ],
+    "category": "Neurology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "headache",
+      "confusion",
+      "focal_weakness"
+    ],
+    "redFlags": [
+      "GCS decline",
+      "midline shift",
+      "pupil changes"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "M014",
+    "name": "Substance Use Disorder",
+    "aliases": [
+      "drug addiction",
+      "substance abuse",
+      "opioid addiction",
+      "drug dependence"
+    ],
+    "category": "Psychiatric",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "drug_seeking",
+      "withdrawal",
+      "intoxication"
+    ],
+    "redFlags": [
+      "overdose",
+      "withdrawal seizure",
+      "hepatitis risk"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "AB005",
+    "name": "Sudden Infant Death",
+    "aliases": [
+      "SIDS",
+      "cot death",
+      "sudden infant death",
+      "sudden unexplained infant death"
+    ],
+    "category": "Paediatric",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "found_unresponsive_infant",
+      "no_pulse",
+      "no_breathing"
+    ],
+    "redFlags": [
+      "cardiac arrest",
+      "no pulse",
+      "no breathing"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "ENT004",
+    "name": "Sudden Sensorineural Hearing Loss",
+    "aliases": [
+      "sudden hearing loss",
+      "SSNHL",
+      "sudden deafness",
+      "unilateral sudden deafness"
+    ],
+    "category": "ENT",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "sudden_unilateral_hearing_loss",
+      "tinnitus"
+    ],
+    "redFlags": [
+      "acoustic neuroma",
+      "stroke",
+      "autoimmune cause"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "typicalSymptoms": [
+      "facial_oedema",
+      "arm_swelling",
+      "dyspnoea",
+      "venous_distension_chest"
+    ],
+    "frequency": "rare",
+    "id": "GS045",
+    "category": "General",
+    "name": "Superior Vena Cava Obstruction",
+    "minLevelHint": 1,
+    "aliases": [
+      "SVC obstruction",
+      "SVC syndrome",
+      "face arm swelling malignancy",
+      "superior vena cava syndrome"
+    ],
+    "redFlags": [
+      "airway compromise",
+      "cerebral oedema",
+      "haemodynamic compromise"
+    ]
+  },
+  {
+    "id": "C011",
+    "name": "Supraventricular Tachycardia",
+    "aliases": [
+      "SVT",
+      "rapid heart rate",
+      "paroxysmal tachycardia"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "palpitations",
+      "dizziness",
+      "dyspnoea"
+    ],
+    "redFlags": [
+      "HR >180",
+      "syncope",
+      "haemodynamic instability"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "GS016",
+    "name": "Swallowing Difficulty",
+    "aliases": [
+      "dysphagia",
+      "difficulty swallowing",
+      "nigalne mein takleef",
+      "khana nahi jaata"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "dysphagia"
+    ],
+    "redFlags": [
+      "complete obstruction",
+      "aspiration risk",
+      "neurological cause"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "GS014",
+    "name": "Syncope",
+    "aliases": [
+      "fainting",
+      "loss of consciousness",
+      "behoshi",
+      "syncope",
+      "blackout",
+      "LOC"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "transient_loss_of_consciousness",
+      "dizziness"
+    ],
+    "redFlags": [
+      "cardiac arrhythmia",
+      "haemodynamic instability",
+      "focal deficit on recovery",
+      "exertional syncope"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "F002",
+    "name": "Systemic Lupus Erythematosus",
+    "aliases": [
+      "SLE",
+      "lupus",
+      "butterfly rash autoimmune",
+      "lupus erythematosus"
+    ],
+    "category": "Autoimmune",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "butterfly_rash",
+      "arthritis",
+      "haematuria",
+      "photosensitivity"
+    ],
+    "redFlags": [
+      "lupus nephritis",
+      "cerebral lupus",
+      "haemodynamic instability",
+      "haemolytic crisis"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "temporal_headache",
+      "scalp_tenderness",
+      "jaw_claudication",
+      "visual_disturbance",
+      "elderly"
+    ],
+    "frequency": "less common",
+    "id": "GS042",
+    "category": "General",
+    "name": "Temporal Arteritis",
+    "minLevelHint": 2,
+    "aliases": [
+      "GCA",
+      "giant cell arteritis",
+      "temporal arteritis",
+      "headache scalp tender elderly"
+    ],
+    "redFlags": [
+      "visual loss",
+      "stroke",
+      "aortic aneurysm"
+    ]
+  },
+  {
+    "id": "MS005",
+    "name": "Tennis Elbow",
+    "aliases": [
+      "lateral epicondylitis",
+      "tennis elbow",
+      "elbow pain lateral",
+      "epicondylitis"
+    ],
+    "category": "Musculoskeletal",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "lateral_elbow_pain",
+      "grip_weakness",
+      "tender_epicondyle"
+    ],
+    "redFlags": [],
+    "minLevelHint": 5
+  },
+  {
+    "id": "R007",
+    "name": "Tension Pneumothorax",
+    "aliases": [
+      "tension pneumo"
+    ],
+    "category": "Respiratory",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "dyspnoea",
+      "hypotension",
+      "tracheal_deviation"
+    ],
+    "redFlags": [
+      "haemodynamic collapse",
+      "tracheal deviation",
+      "absent breath sounds"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "acute_scrotal_pain",
+      "nausea",
+      "absent_cremasteric_reflex"
+    ],
+    "frequency": "less common",
+    "id": "P028",
+    "category": "Paediatric",
+    "name": "Testicular Torsion",
+    "minLevelHint": 1,
+    "aliases": [
+      "testicular torsion",
+      "twisted testicle",
+      "acute scrotum",
+      "andkosh mukdi"
+    ],
+    "redFlags": [
+      "6 hour window for viability",
+      "absent Doppler flow"
+    ]
+  },
+  {
+    "id": "I019",
+    "name": "Tetanus",
+    "aliases": [
+      "lockjaw",
+      "trismus",
+      "tetanus",
+      "jaw lock"
+    ],
+    "category": "Infectious",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "trismus",
+      "muscle_spasm",
+      "opisthotonos"
+    ],
+    "redFlags": [
+      "respiratory compromise",
+      "autonomic instability"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "asymptomatic",
+      "chest_pain",
+      "back_pain"
+    ],
+    "frequency": "rare",
+    "id": "C035",
+    "category": "Cardiovascular",
+    "name": "Thoracic Aortic Aneurysm",
+    "minLevelHint": 2,
+    "aliases": [
+      "TAA",
+      "aortic aneurysm chest",
+      "thoracic aortic dilatation"
+    ],
+    "redFlags": [
+      "rupture",
+      "dissection",
+      "haemodynamic shock"
+    ]
+  },
+  {
+    "id": "E004",
+    "name": "Thyroid Storm",
+    "aliases": [
+      "thyroid crisis",
+      "thyrotoxic crisis",
+      "hyperthyroid emergency"
+    ],
+    "category": "Endocrine",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "fever",
+      "tachycardia",
+      "agitation",
+      "diarrhoea"
+    ],
+    "redFlags": [
+      "Burch-Wartofsky >45",
+      "heart failure",
+      "hyperthermia >41"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "SK017",
+    "name": "Tinea Corporis",
+    "aliases": [
+      "ringworm",
+      "fungal skin infection",
+      "tinea",
+      "daadh ringworm",
+      "fungal rash"
+    ],
+    "category": "Dermatology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "annular_rash",
+      "central_clearing",
+      "pruritus"
+    ],
+    "redFlags": [],
+    "minLevelHint": 5
+  },
+  {
+    "id": "ENT001",
+    "name": "Tonsillitis",
+    "aliases": [
+      "tonsillitis",
+      "sore throat",
+      "tonsillar infection",
+      "gale mein dard",
+      "tonsillar exudate"
+    ],
+    "category": "ENT",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "sore_throat",
+      "tonsillar_exudate",
+      "fever",
+      "odynophagia"
+    ],
+    "redFlags": [
+      "peritonsillar abscess",
+      "airway compromise",
+      "Ludwig angina"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "typicalSymptoms": [
+      "fever",
+      "rigors",
+      "loin_pain",
+      "haemodynamic_instability",
+      "during_transfusion"
+    ],
+    "frequency": "less common",
+    "id": "GS047",
+    "category": "General",
+    "name": "Transfusion Reaction",
+    "minLevelHint": 1,
+    "aliases": [
+      "blood transfusion reaction",
+      "haemolytic transfusion reaction",
+      "febrile transfusion reaction"
+    ],
+    "redFlags": [
+      "acute haemolysis",
+      "haemodynamic shock",
+      "DIC",
+      "TACO",
+      "TRALI"
+    ]
+  },
+  {
+    "id": "N003",
+    "name": "Transient Ischaemic Attack",
+    "aliases": [
+      "TIA",
+      "mini stroke",
+      "warning stroke",
+      "transient stroke"
+    ],
+    "category": "Neurology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "transient_focal_deficit",
+      "speech_difficulty",
+      "visual_loss"
+    ],
+    "redFlags": [
+      "ABCD2 score high",
+      "recurrent TIA",
+      "crescendo TIA"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "GS019",
+    "name": "Trauma Multiple",
+    "aliases": [
+      "polytrauma",
+      "major trauma",
+      "serious accident",
+      "multiple injuries"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "multiple_trauma",
+      "haemodynamic_instability",
+      "pain"
+    ],
+    "redFlags": [
+      "haemodynamic shock",
+      "airway compromise",
+      "spinal injury"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "chest_pain",
+      "dyspnoea",
+      "dullness_percussion_trauma"
+    ],
+    "frequency": "less common",
+    "id": "T022",
+    "category": "Trauma",
+    "name": "Traumatic Haemothorax",
+    "minLevelHint": 1,
+    "aliases": [
+      "haemothorax",
+      "blood in chest trauma",
+      "haemopneumothorax"
+    ],
+    "redFlags": [
+      "massive haemothorax",
+      "haemodynamic compromise"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "chest_pain",
+      "dyspnoea",
+      "absent_breath_sounds",
+      "trauma"
+    ],
+    "frequency": "common",
+    "id": "T020",
+    "category": "Trauma",
+    "name": "Traumatic Pneumothorax",
+    "minLevelHint": 1,
+    "aliases": [
+      "pneumothorax trauma",
+      "haemothorax",
+      "chest trauma pneumo"
+    ],
+    "redFlags": [
+      "tension pneumothorax",
+      "haemodynamic compromise"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "oedema",
+      "ascites",
+      "elevated_JVP"
+    ],
+    "frequency": "rare",
+    "id": "C028",
+    "category": "Cardiovascular",
+    "name": "Tricuspid Regurgitation",
+    "minLevelHint": 4,
+    "aliases": [
+      "TR",
+      "tricuspid regurgitation"
+    ],
+    "redFlags": []
+  },
+  {
+    "typicalSymptoms": [
+      "lancinating_unilateral_facial_pain"
+    ],
+    "frequency": "less common",
+    "id": "N034",
+    "category": "Neurology",
+    "name": "Trigeminal Neuralgia",
+    "minLevelHint": 4,
+    "aliases": [
+      "TN",
+      "tic douloureux",
+      "electric face pain",
+      "lightning face pain"
+    ],
+    "redFlags": [
+      "bilateral or new neurological deficit"
+    ]
+  },
+  {
+    "id": "SP002",
+    "name": "Tumour Lysis Syndrome",
+    "aliases": [
+      "TLS",
+      "tumour lysis",
+      "chemotherapy metabolic emergency",
+      "cancer cell death syndrome"
+    ],
+    "category": "Oncological",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "hyperkalaemia",
+      "hyperuricaemia",
+      "AKI",
+      "after_chemotherapy"
+    ],
+    "redFlags": [
+      "dangerous hyperkalaemia",
+      "AKI",
+      "cardiac arrhythmia"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "E011",
+    "name": "Type 2 Diabetes",
+    "aliases": [
+      "T2DM",
+      "diabetes",
+      "sugar disease",
+      "madhumeh",
+      "chini ki bimari"
+    ],
+    "category": "Endocrine",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "polyuria",
+      "polydipsia",
+      "fatigue",
+      "weight_loss"
+    ],
+    "redFlags": [],
+    "minLevelHint": 5
+  },
+  {
+    "id": "I005",
+    "name": "Typhoid Fever",
+    "aliases": [
+      "typhoid",
+      "enteric fever",
+      "typhoid ka bukhar",
+      "moosi rogam"
+    ],
+    "category": "Infectious",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "stepwise_fever",
+      "relative_bradycardia",
+      "abdominal_pain",
+      "rose_spots"
+    ],
+    "redFlags": [
+      "intestinal perforation",
+      "haemorrhage",
+      "typhoid encephalopathy"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "I020",
+    "name": "Typhus Fever",
+    "aliases": [
+      "rickettsia",
+      "typhus",
+      "epidemic typhus"
+    ],
+    "category": "Infectious",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "fever",
+      "headache",
+      "rash",
+      "confusion"
+    ],
+    "redFlags": [
+      "encephalitis",
+      "multi-organ failure"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "C002",
+    "name": "Unstable Angina",
+    "aliases": [
+      "angina",
+      "chest pain at rest",
+      "chest tightness",
+      "angina pectoris"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "chest_pain",
+      "dyspnoea"
+    ],
+    "redFlags": [
+      "rest pain",
+      "new onset crescendo pain"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "id": "G003",
+    "name": "Upper GI Bleed",
+    "aliases": [
+      "vomiting blood",
+      "haematemesis",
+      "melaena",
+      "black stool",
+      "khoon ki ulti"
+    ],
+    "category": "Gastroenterology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "haematemesis",
+      "melaena",
+      "dizziness"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "haematemesis massive",
+      "BP drop"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "R013",
+    "name": "Upper Respiratory Tract Infection",
+    "aliases": [
+      "URTI",
+      "common cold",
+      "cold",
+      "nazla",
+      "zukhaam",
+      "viral URI"
+    ],
+    "category": "Respiratory",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "cough",
+      "rhinorrhoea",
+      "sore_throat",
+      "fever"
+    ],
+    "redFlags": [],
+    "minLevelHint": 5
+  },
+  {
+    "id": "K004",
+    "name": "Urinary Retention",
+    "aliases": [
+      "unable to pass urine",
+      "urinary retention",
+      "urine band",
+      "urine ruk gaya"
+    ],
+    "category": "Renal",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "suprapubic_pain",
+      "inability_to_void",
+      "distended_bladder"
+    ],
+    "redFlags": [
+      "post-renal AKI",
+      "overflow incontinence"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "GS017",
+    "name": "Urinary Symptoms",
+    "aliases": [
+      "urinary symptoms",
+      "dysuria",
+      "frequency",
+      "pishaab mein jalan",
+      "mootra vikar"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "dysuria",
+      "frequency",
+      "urgency"
+    ],
+    "redFlags": [
+      "pyelonephritis signs",
+      "sepsis",
+      "haematuria with clots"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "I013",
+    "name": "Urinary Tract Infection",
+    "aliases": [
+      "UTI",
+      "bladder infection",
+      "urine infection",
+      "dysuria",
+      "pishaab ka infection"
+    ],
+    "category": "Infectious",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "dysuria",
+      "frequency",
+      "urgency",
+      "suprapubic_pain"
+    ],
+    "redFlags": [],
+    "minLevelHint": 5
+  },
+  {
+    "id": "SK002",
+    "name": "Urticaria",
+    "aliases": [
+      "hives",
+      "urticaria",
+      "allergic rash",
+      "itchy rash",
+      "khujli daadh"
+    ],
+    "category": "Allergy",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "urticarial_wheals",
+      "pruritus",
+      "angioedema"
+    ],
+    "redFlags": [
+      "angioedema involving airway",
+      "anaphylaxis progression"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "GYN005",
+    "name": "Uterine Fibroids",
+    "aliases": [
+      "fibroids",
+      "leiomyomata",
+      "uterine myoma",
+      "fibroid uterus"
+    ],
+    "category": "Gynaecology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "menorrhagia",
+      "pelvic_pressure",
+      "bulk_symptoms"
+    ],
+    "redFlags": [
+      "haemodynamic instability",
+      "uterine torsion rare",
+      "red degeneration"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "typicalSymptoms": [
+      "sudden_abdominal_pain",
+      "cessation_of_contractions",
+      "haemodynamic_instability",
+      "fetal_distress"
+    ],
+    "frequency": "rare",
+    "id": "O013",
+    "category": "Obstetric",
+    "name": "Uterine Rupture",
+    "minLevelHint": 1,
+    "aliases": [
+      "uterine rupture",
+      "rupture uterus",
+      "scar dehiscence",
+      "previous C-section rupture"
+    ],
+    "redFlags": [
+      "haemodynamic shock",
+      "fetal distress",
+      "peritonism"
+    ]
+  },
+  {
+    "id": "PE003",
+    "name": "Uveitis",
+    "aliases": [
+      "iritis",
+      "uveitis",
+      "painful red eye fixed pupil",
+      "anterior uveitis"
+    ],
+    "category": "Ophthalmology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "painful_red_eye",
+      "photophobia",
+      "blurred_vision",
+      "ciliary_flush"
+    ],
+    "redFlags": [
+      "panuveitis",
+      "hypopyon",
+      "posterior uveitis"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "C024",
+    "name": "Valvular Heart Disease",
+    "aliases": [
+      "aortic stenosis",
+      "mitral regurgitation",
+      "heart valve disease"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "dyspnoea",
+      "murmur",
+      "syncope"
+    ],
+    "redFlags": [
+      "syncope on exertion",
+      "heart failure",
+      "critical stenosis"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "UR005",
+    "name": "Varicocele",
+    "aliases": [
+      "varicocele",
+      "bag of worms scrotum",
+      "scrotal varicose veins"
+    ],
+    "category": "Urology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "dull_scrotal_ache",
+      "infertility",
+      "bag_of_worms"
+    ],
+    "redFlags": [
+      "sudden onset right sided varicocele IVC compression"
+    ],
+    "minLevelHint": 5
+  },
+  {
+    "typicalSymptoms": [
+      "leg_vein_bleeding",
+      "leg_pain",
+      "varicosities"
+    ],
+    "frequency": "less common",
+    "id": "C039",
+    "category": "Cardiovascular",
+    "name": "Varicose Veins Complication",
+    "minLevelHint": 3,
+    "aliases": [
+      "ruptured varicose vein",
+      "varicose vein bleed",
+      "varicose thrombophlebitis"
+    ],
+    "redFlags": [
+      "major haemorrhage",
+      "haemodynamic instability"
+    ]
+  },
+  {
+    "id": "F004",
+    "name": "Vasculitis",
+    "aliases": [
+      "systemic vasculitis",
+      "ANCA vasculitis",
+      "polyarteritis nodosa",
+      "blood vessel inflammation"
+    ],
+    "category": "Autoimmune",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "multisystem_involvement",
+      "purpura",
+      "haematuria",
+      "sinusitis",
+      "haemoptysis"
+    ],
+    "redFlags": [
+      "renal failure",
+      "pulmonary haemorrhage",
+      "cerebral vasculitis"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "id": "C025",
+    "name": "Vasovagal Syncope",
+    "aliases": [
+      "fainting",
+      "simple faint",
+      "ghabrahat",
+      "behoshi"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "syncope",
+      "dizziness",
+      "nausea",
+      "diaphoresis"
+    ],
+    "redFlags": [
+      "head injury from fall",
+      "prolonged loss of consciousness"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "C009",
+    "name": "Ventricular Fibrillation",
+    "aliases": [
+      "VF",
+      "shockable rhythm",
+      "ventricular fibrillation"
+    ],
+    "category": "Cardiovascular",
+    "frequency": "rare",
+    "typicalSymptoms": [
+      "unresponsive",
+      "no_pulse"
+    ],
+    "redFlags": [
+      "no pulse",
+      "unresponsive"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "palpitations",
+      "syncope",
+      "haemodynamic_instability"
+    ],
+    "frequency": "rare",
+    "id": "C031",
+    "category": "Cardiovascular",
+    "name": "Ventricular Tachycardia",
+    "minLevelHint": 1,
+    "aliases": [
+      "VT",
+      "V tach",
+      "wide complex tachycardia"
+    ],
+    "redFlags": [
+      "haemodynamic compromise",
+      "polymorphic VT",
+      "pulseless VT"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "positional_vertigo",
+      "nausea",
+      "nystagmus"
+    ],
+    "frequency": "common",
+    "id": "N031",
+    "category": "Neurology",
+    "name": "Vertigo - BPPV",
+    "minLevelHint": 4,
+    "aliases": [
+      "BPPV",
+      "benign vertigo",
+      "positional dizziness",
+      "inner ear vertigo"
+    ],
+    "redFlags": [
+      "posterior circulation stroke features"
+    ]
+  },
+  {
+    "id": "ENT003",
+    "name": "Vertigo - Central",
+    "aliases": [
+      "central vertigo",
+      "posterior circulation vertigo",
+      "Wallenberg",
+      "cerebellar vertigo"
+    ],
+    "category": "ENT",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "vertigo",
+      "gait_ataxia",
+      "diplopia",
+      "dysphagia"
+    ],
+    "redFlags": [
+      "new neurological deficit",
+      "posterior circulation stroke",
+      "unable to stand"
+    ],
+    "minLevelHint": 1
+  },
+  {
+    "typicalSymptoms": [
+      "fever",
+      "haemorrhage",
+      "vomiting",
+      "myalgia"
+    ],
+    "frequency": "rare",
+    "id": "I031",
+    "category": "Infectious",
+    "name": "Viral Haemorrhagic Fever",
+    "minLevelHint": 1,
+    "aliases": [
+      "VHF",
+      "Ebola type fever",
+      "haemorrhagic fever"
+    ],
+    "redFlags": [
+      "haemorrhage",
+      "haemodynamic shock",
+      "DIC"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "jaundice",
+      "fever",
+      "abdominal_pain",
+      "dark_urine"
+    ],
+    "frequency": "common",
+    "id": "I038",
+    "category": "Infectious",
+    "name": "Viral Hepatitis E",
+    "minLevelHint": 3,
+    "aliases": [
+      "Hep E",
+      "hepatitis E",
+      "waterborne hepatitis"
+    ],
+    "redFlags": [
+      "pregnant women - fulminant risk",
+      "fulminant failure"
+    ]
+  },
+  {
+    "id": "N007",
+    "name": "Viral Meningitis",
+    "aliases": [
+      "aseptic meningitis",
+      "viral brain infection"
+    ],
+    "category": "Neurology",
+    "frequency": "less common",
+    "typicalSymptoms": [
+      "headache",
+      "neck_stiffness",
+      "fever",
+      "photophobia"
+    ],
+    "redFlags": [
+      "impaired consciousness",
+      "petechiae"
+    ],
+    "minLevelHint": 2
+  },
+  {
+    "typicalSymptoms": [
+      "stridor",
+      "dyspnoea",
+      "voice_change"
+    ],
+    "frequency": "rare",
+    "id": "R032",
+    "category": "Respiratory",
+    "name": "Vocal Cord Dysfunction",
+    "minLevelHint": 3,
+    "aliases": [
+      "VCD",
+      "paradoxical vocal cord movement",
+      "functional stridor"
+    ],
+    "redFlags": [
+      "organic airway obstruction excluded"
+    ]
+  },
+  {
+    "typicalSymptoms": [
+      "abdominal_distension",
+      "obstruction",
+      "colicky_pain"
+    ],
+    "frequency": "rare",
+    "id": "G035",
+    "category": "Gastroenterology",
+    "name": "Volvulus",
+    "minLevelHint": 1,
+    "aliases": [
+      "sigmoid volvulus",
+      "caecal volvulus",
+      "twisted bowel"
+    ],
+    "redFlags": [
+      "bowel ischaemia",
+      "peritonism"
+    ]
+  },
+  {
+    "id": "GS002",
+    "name": "Vomiting",
+    "aliases": [
+      "vomiting",
+      "nausea vomiting",
+      "ulti",
+      "vomit",
+      "nausea",
+      "qaiy"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "vomiting",
+      "nausea"
+    ],
+    "redFlags": [
+      "blood in vomit",
+      "haemodynamic instability",
+      "faeculent vomit"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "GYN001",
+    "name": "Vulvovaginitis",
+    "aliases": [
+      "vaginal infection",
+      "thrush",
+      "candidal vaginitis",
+      "vaginal discharge infection",
+      "discharge vaginal"
+    ],
+    "category": "Gynaecology",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "vaginal_discharge",
+      "pruritus",
+      "dyspareunia"
+    ],
+    "redFlags": [],
+    "minLevelHint": 5
+  },
+  {
+    "id": "GS007",
+    "name": "Weakness",
+    "aliases": [
+      "weakness",
+      "fatigue",
+      "kamzori",
+      "weakness body",
+      "body fatigue",
+      "tiredness"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "weakness",
+      "fatigue"
+    ],
+    "redFlags": [
+      "focal neurological weakness",
+      "haemodynamic instability"
+    ],
+    "minLevelHint": 4
+  },
+  {
+    "id": "GS015",
+    "name": "Weight Loss",
+    "aliases": [
+      "unintentional weight loss",
+      "vajan kam",
+      "weight loss unknown"
+    ],
+    "category": "General",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "weight_loss",
+      "anorexia"
+    ],
+    "redFlags": [
+      "malignancy red flags",
+      "TB symptoms",
+      "HIV symptoms"
+    ],
+    "minLevelHint": 5
+  },
+  {
+    "typicalSymptoms": [
+      "palpitations",
+      "SVT",
+      "syncope"
+    ],
+    "frequency": "less common",
+    "id": "C034",
+    "category": "Cardiovascular",
+    "name": "Wolff-Parkinson-White",
+    "minLevelHint": 2,
+    "aliases": [
+      "WPW",
+      "pre-excitation syndrome",
+      "delta wave ECG"
+    ],
+    "redFlags": [
+      "AF with pre-excitation",
+      "haemodynamic compromise"
+    ]
+  },
+  {
+    "id": "T010",
+    "name": "Wound Laceration",
+    "aliases": [
+      "cut wound",
+      "laceration",
+      "chira",
+      "ghav",
+      "wound requiring sutures"
+    ],
+    "category": "Trauma",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "wound",
+      "bleeding",
+      "pain"
+    ],
+    "redFlags": [
+      "major vessel involvement",
+      "tendon involvement",
+      "contaminated wound"
+    ],
+    "minLevelHint": 3
+  },
+  {
+    "id": "W001",
+    "name": "Wrist Fracture",
+    "aliases": [
+      "Colles fracture",
+      "wrist fracture",
+      "distal radius fracture",
+      "haath ki haddi tooti"
+    ],
+    "category": "Orthopaedic",
+    "frequency": "common",
+    "typicalSymptoms": [
+      "wrist_pain",
+      "deformity",
+      "swelling",
+      "after_fall"
+    ],
+    "redFlags": [
+      "neurovascular compromise",
+      "open fracture",
+      "comminuted"
+    ],
+    "minLevelHint": 3
+  }
+]
