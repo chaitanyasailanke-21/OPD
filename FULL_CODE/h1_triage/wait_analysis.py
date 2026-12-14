@@ -47,7 +47,8 @@ def main():
     log = pd.read_csv(ROOT / "data" / "arrival_log.csv", encoding="utf-8")
     labels = pd.read_csv(ROOT / "data" / "train_labels.csv", encoding="utf-8")
     valid = pd.read_csv(ROOT / "valid_predictions.csv", dtype={"triage_level": str}, encoding="utf-8")
-    df = log.merge(labels[["visit_id", "true_emergency"]], on="visit_id", how="inner")
+    df = log.merge(labels[["visit_id", "triage_level", "true_emergency"]], on="visit_id", how="inner")
+    df = df.rename(columns={"triage_level": "true_level"})
     df = df.merge(valid[["visit_id", "triage_level"]].rename(columns={"triage_level": "pred_level"}), on="visit_id", how="inner")
     df["arrival_ts"] = pd.to_datetime(df["arrival_ts"], errors="coerce")
     df["fcfs_start"] = pd.to_datetime(df["fcfs_consult_start_ts"], errors="coerce")
@@ -57,6 +58,11 @@ def main():
     for _, day in df.groupby(df.arrival_ts.dt.date):
         waits.append(simulate_priority(day))
     df["priority_wait"] = pd.concat(waits).sort_index()
+    oracle_waits = []
+    oracle_input = df.assign(pred_level=df["true_level"])
+    for _, day in oracle_input.groupby(oracle_input.arrival_ts.dt.date):
+        oracle_waits.append(simulate_priority(day))
+    df["true_label_priority_wait"] = pd.concat(oracle_waits).sort_index()
     emergencies = df[df.true_emergency.astype(int) == 1]
     result = {
         "population": "validation-period visits found in arrival_log.csv",
@@ -66,10 +72,12 @@ def main():
         "consult_minutes_source": "arrival_log.csv",
         "fcfs_emergency_median_minutes": round(float(emergencies.fcfs_wait.median()), 2),
         "predicted_priority_emergency_median_minutes": round(float(emergencies.priority_wait.median()), 2),
+        "true_label_priority_emergency_median_minutes_upper_bound": round(float(emergencies.true_label_priority_wait.median()), 2),
         "priority": "validation-predicted level ascending, ties by arrival; ABSTAIN enters at level 2",
+        "true_label_priority_note": "Oracle upper-bound scenario: priority uses the true triage level, which would not be available in operation.",
         "limitation": "Estimate covers only validation-period arrivals present in the log; non-preemptive simulation assumes both doctors start at 08:00 and no no-shows/transfers.",
     }
-    out = ROOT / "docs" / "wait_results.json"
+    out = ROOT / "FULL_CODE" / "web" / "docs" / "wait_results.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result, indent=2))

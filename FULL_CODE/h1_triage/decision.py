@@ -72,15 +72,17 @@ def choose_action(q: np.ndarray, p_assess: float,
     """
     Return the cost-minimising action as int 1..5 (ABSTAIN represented by 0).
     Tie-break towards the more urgent (lower) level.
-    floor_level: 1 or 2 from the hard rules layer; applied after selection.
+    floor_level: 1, 2, or 3 from the hard rules layer; applied after selection.
     """
     best_a, best_c = 0, expected_cost(ABSTAIN, q, p_assess)
     for a in range(1, 6):
         c = expected_cost(a, q, p_assess)
         if c < best_c - 1e-12 or (abs(c - best_c) <= 1e-12 and a < best_a):
             best_a, best_c = a, c
-    if floor_level is not None and floor_level in (1, 2):
-        if best_a == 0 or best_a > floor_level:
+    if floor_level is not None and floor_level in (1, 2, 3):
+        # ABSTAIN sends an uncertain case to immediate nurse review and is never
+        # a downgrade from a vital-rule floor. Apply the floor only to numeric levels.
+        if best_a != 0 and best_a > floor_level:
             best_a = floor_level
     return best_a
 
@@ -135,13 +137,11 @@ def apply_final(art: dict, bundle: dict) -> dict:
     q = bundle["calib"].transform(probs)[0]
 
     floor = None
-    if art["rd_level"] == 1:
-        floor = 1
-    elif art["rd_level"] == 2:
-        floor = 2
+    if art["rd_level"] in (1, 2, 3):
+        floor = int(art["rd_level"])
     action = choose_action(q, bundle["p_assess"], floor_level=floor)
 
-    # ── red flags: per-code policy chosen on validation ──────────────────
+    # ── red flags: per-code policy selected from training OOF only ──────
     if "red_flags_override" in art:
         flags = sorted(set(art["red_flags_override"]))
     else:

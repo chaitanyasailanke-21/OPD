@@ -84,21 +84,24 @@ cd FULL_CODE
 # 1. Install dependencies
 pip install -r h1_triage/requirements.txt
 
-# 2. Train
-python -m h1_triage.train --data-dir ../data
+# 2. Reproduce the honest date split, official evaluation, final fit,
+#    submission generation and format check
+python -m h1_triage.honest_eval
 
-# 3. Predict (generates submission CSV)
-python -m h1_triage.predict \
-    --data-dir ../data \
-    --out      ../submission/H1_predictions.csv \
-    --team-id  TEAM_PLACEHOLDER      # replace with your team ID
+# 3. Re-run the official holdout score (after honest_eval created these files)
+python -m h1_triage.evaluate --submission ../valid_predictions.csv --truth ../valid_truth.csv
 
-# 4. Interactive single-patient triage (CLI)
+# 4. Rebuild the saved wait-time estimate (after honest_eval)
+python -m h1_triage.wait_analysis
+
+# 5. Interactive single-patient triage (CLI)
 python -m h1_triage.predict --interactive
 
-# 5. Open notebook
+# 6. Open notebook
 jupyter notebook h1_triage/notebook/H1_analysis.ipynb
 ```
+
+`honest_eval` is the reproducible command for the published score and final submission. It uses the specified time split, selects red-flag policies from training-only out-of-fold predictions, and writes temporary validation predictions/truth at the repository root. Do not score the generated test submission against `train_labels.csv`: test IDs and training-label IDs are disjoint. The lighter `train.py` command trains its standalone model but does not reconstruct the calibrated H1 bundle needed to reproduce the reported full-pipeline score.
 
 ---
 

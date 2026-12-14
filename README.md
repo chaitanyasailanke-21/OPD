@@ -8,13 +8,13 @@ The model was trained on visits dated 2026-08-03 through 2026-08-22 and evaluate
 
 | Measure | Holdout result |
 |---|---:|
-| Primary score | 0.5683 |
+| Primary score | 0.5706 |
 | Emergency recall | 0.9116 (196/215) |
-| Normalised safety | 0.4281 |
-| Department accuracy | 0.6596 |
+| Normalised safety | 0.4284 |
+| Department accuracy | 0.6813 |
 | Red-flag micro-F1 | 0.6311 |
 
-The predicted Level 1–2 share is 16.4%, compared with 3.9% true emergencies. This remains substantial over-triage. The holdout includes 19 missed emergencies, and multiple age/sex/language subgroups have recall gaps greater than 0.05 from the best group. See [`FULL_CODE/web/docs/H1_RESULTS.md`](FULL_CODE/web/docs/H1_RESULTS.md) for score parts, fairness results, limitations and wait estimates. Historical training scores are explicitly labelled in-sample and are not a generalisation estimate.
+The predicted Level 1–2 share is 11.24%, compared with 3.89% true emergencies. This remains substantial over-triage; validation over-triage cost is 2,115.0. The holdout includes 19 missed emergencies, and multiple age/sex/language subgroups have recall gaps greater than 0.05 from the best group. Estimated emergency median wait is 21.23 minutes under FCFS and 0.33 minutes under predicted-level priority; a 0.27-minute true-label scenario is an oracle upper bound. See [`FULL_CODE/web/docs/H1_RESULTS.md`](FULL_CODE/web/docs/H1_RESULTS.md) for the full cost breakdown, fairness results, limitations and wait assumptions. Historical training scores are explicitly labelled in-sample and are not a generalisation estimate.
 
 ## Python pipeline
 
@@ -28,12 +28,19 @@ python -m venv .venv
 # macOS/Linux: source .venv/bin/activate
 pip install -r FULL_CODE/h1_triage/requirements.txt
 cd FULL_CODE
-python -m h1_triage.train --data-dir ../data
-python -m h1_triage.predict --data-dir ../data --out ../submission/H1_predictions.csv --team-id TEAM_PLACEHOLDER
-python -m h1_triage.evaluate --submission ../submission/H1_predictions.csv --truth ../data/train_labels.csv
+python -m h1_triage.honest_eval
+python -m h1_triage.wait_analysis
 ```
 
-Keep `TEAM_PLACEHOLDER` until the team ID is provided. The final format check is also documented in [`FULL_CODE/h1_triage/README.md`](FULL_CODE/h1_triage/README.md).
+`honest_eval` performs the documented date split, calibrates and tunes red-flag thresholds from training-only out-of-fold predictions, reports the untouched validation week with the official scorer, retrains the final bundle on all training rows, regenerates `submission/H1_predictions.csv`, and runs the format check. It writes temporary `valid_predictions.csv`, `valid_truth.csv`, and score files at the repository root; these are ignored and excluded from packaging. `wait_analysis` consumes the temporary validation predictions and writes the reported wait estimates.
+
+To rerun only the official validation scorer after `honest_eval`:
+
+```bash
+python -m h1_triage.evaluate --submission ../valid_predictions.csv --truth ../valid_truth.csv
+```
+
+Do not evaluate the test submission against `train_labels.csv`; their visit IDs belong to different splits. The separately documented `train.py` and `predict.py` commands are lower-level tools and do not reproduce the published holdout score by themselves. The final format check is also documented in [`FULL_CODE/h1_triage/README.md`](FULL_CODE/h1_triage/README.md).
 
 ## Web app
 

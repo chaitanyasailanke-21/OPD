@@ -33,6 +33,7 @@ import { SymptomLanguageChips, SYMPTOM_LEXICON as LANGUAGE_SYMPTOMS } from '../c
 import { useLanguage } from '../../context/LanguageContext';
 import { H1ReplayPanel } from './H1ReplayPanel';
 import { ArrivingPanel } from './ArrivingPanel';
+import { cleanVitals as cleanSection8Vitals, evaluateSection8, shouldAbstain } from '../../triage/section8';
 
 interface PresetCase {
   label: string;
@@ -254,14 +255,53 @@ export const TriagePage: React.FC = () => {
       geminiExtraTags,
       geminiAvailable,
     });
-    const res = catalogUrgencyFloor !== null && catalogUrgencyFloor < base.recommendedPriority
+    const toNumber = (value: string) => value.trim() === '' ? undefined : Number(value);
+    const section8Vitals = cleanSection8Vitals({
+      sbp: toNumber(bpSysInput),
+      dbp: toNumber(bpDiaInput),
+      hr: toNumber(heartRateInput),
+      tempC: toNumber(tempInput),
+      spo2: toNumber(spO2Input),
+    });
+    const pregnancyReported = knownConditions.some(condition => /pregnan/i.test(condition));
+    const respiratoryDistress = selectedSymptomIds.includes('s02')
+      || /shortness of breath|difficulty breathing|breathless|cannot breathe/i.test(chiefComplaint);
+    const section8 = evaluateSection8(section8Vitals, parsedAge, pregnancyReported, respiratoryDistress);
+    const modelPriority = base.modelPriority;
+    const floorAdjustedPriority = section8.levelFloor === null
+      ? modelPriority
+      : Math.min(section8.levelFloor, modelPriority) as AcuityPriority;
+    const withSection8 = {
+      ...base,
+      modelPriority,
+      ruleBasedPriority: section8.levelFloor,
+      recommendedPriority: floorAdjustedPriority,
+      priorityLabel: TRIAGE_LEVEL_META[floorAdjustedPriority].label,
+      criticalRuleFired: section8.levelFloor === 1,
+      abstained: base.abstained || shouldAbstain(
+        chiefComplaint,
+        section8Vitals.nUsable,
+        /^(\?|unknown|not sure|unclear)$/i.test(chiefComplaint.trim()),
+      ),
+      abstentionHeadline: base.abstained || shouldAbstain(
+        chiefComplaint,
+        section8Vitals.nUsable,
+        /^(\?|unknown|not sure|unclear)$/i.test(chiefComplaint.trim()),
+      ) ? 'Cannot assess. Send to nurse now.' : base.abstentionHeadline,
+      plainReasons: [
+        ...base.plainReasons.filter(reason => !/\bR(?:0[1-9]|1[0-3])[a-z]?\b/i.test(reason)),
+        ...section8.ruleIds.map(rule => `Primer Section 8 rule ${rule} set a Level ${section8.levelFloor} floor.`),
+      ],
+      warnings: [...new Set([...base.warnings, ...section8Vitals.warnings])],
+    };
+    const res = catalogUrgencyFloor !== null && catalogUrgencyFloor < withSection8.recommendedPriority
       ? {
-          ...base,
+          ...withSection8,
           recommendedPriority: catalogUrgencyFloor,
           priorityLabel: TRIAGE_LEVEL_META[catalogUrgencyFloor].label,
-          plainReasons: [...base.plainReasons, `Condition reference raised the minimum urgency to Level ${catalogUrgencyFloor}.`],
+          plainReasons: [...withSection8.plainReasons, `Condition reference raised the minimum urgency to Level ${catalogUrgencyFloor}.`],
         }
-      : base;
+      : withSection8;
     const end = typeof performance !== 'undefined' ? performance.now() : Date.now();
     return {
       evalResult: res,
@@ -272,6 +312,11 @@ export const TriagePage: React.FC = () => {
     gender,
     rawVitals,
     chiefComplaint,
+    bpSysInput,
+    bpDiaInput,
+    heartRateInput,
+    tempInput,
+    spO2Input,
     selectedSymptomIds,
     catalogUrgencyFloor,
     knownConditions,
@@ -280,8 +325,9 @@ export const TriagePage: React.FC = () => {
     geminiAvailable,
   ]);
 
-  const effectiveDepartment: Patient['department'] =
-    manualDepartment === 'Auto' ? evalResult.suggestedDepartment : manualDepartment;
+  const effectiveDepartment: Patient['department'] = evalResult.recommendedPriority <= 2
+    ? 'Emergency/Casualty' as Patient['department']
+    : manualDepartment === 'Auto' ? evalResult.suggestedDepartment : manualDepartment;
 
   const lexiconLookup = useMemo(() => {
     const map = new Map<SymptomTagId, { label: string; redFlag: boolean }>();
@@ -450,7 +496,7 @@ export const TriagePage: React.FC = () => {
             <h2 className="text-base font-bold text-text">Nurse Triage Console — Single-Patient Assessment</h2>
           </div>
           <p className="text-xs text-text-muted mt-0.5">
-            Vitals sanitization, deterministic hard-rule floor, local + optional Gemini fixed-lexicon tagging, monotonic risk scoring, and safety abstention.
+            Vitals sanitization, primer Section 8 hard floors, local + optional Gemini fixed-lexicon tagging, monotonic escalation, and safety abstention.
           </p>
         </div>
 

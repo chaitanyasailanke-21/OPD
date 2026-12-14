@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """H1 baseline: clean the recorded vitals, apply the primer's vital-sign rules, then simple keyword rules.
 
-    python baseline/baseline.py --input data/intake_test.csv --out submission/H1_predictions.csv
-    python baseline/baseline.py --input data/intake_train.csv --out baseline_train_predictions.csv
+    python -m h1_triage.baseline --input ../data/intake_test.csv --out ../submission/H1_predictions.csv
+    python -m h1_triage.baseline --input ../data/intake_train.csv --out ../baseline_train_predictions.csv
 
 Deliberately simple and honest (no machine learning). It is a starting point, not a good triage system.
 """

@@ -216,3 +216,99 @@ No `manifest.webmanifest` / `site.webmanifest` exists in `public/`. The only man
 
 **Result:** Confirmed `.env.local`, local data/model paths, dependencies and build output are ignored; no staged files or tracked local data/model files were found. `npm run lint`, `npm test` (12 files / 117 tests), `npm run build`, and the dist secret scan pass. Updated the live bed-race test to restore its temporary bed before calling `hold_bed`, and changed staff seeding to update the existing role account when its ID changes. Owner-reported staff seeding passed; latest live checks passed 5 of 8, with audit-row-dependent checks still unverified. No credentials were read or recorded.
 
+## 2026-12-14 — F2 Supabase security verification
+
+**Prompt:** Verify the Supabase-only client/data/auth paths, role controls, safe staff seeding, live RLS checks, build secret scan and security notes without opening local secrets.
+
+**Result:** Source/package/Vite/non-exempt-doc scan found no old database SDK/provider references after updating the handoff wording. The browser client uses only the Supabase URL and anon key; role resolution uses `app_metadata`; staff routes use role allowlists; idle timeout, warning, failed-attempt lockout and cache clearing are implemented. The SQL delta already provides the constrained anonymous failed-login audit insert, so no additional RPC was added. Owner seeding passed; live checks are 5 PASS and 3 UNVERIFIED pending a real app login audit row. Build/lint/tests pass (12 files / 117 tests). No secret values were read or printed.
+
+## 2026-12-14 — F3 Section 8 floor in routed triage
+
+**Prompt:** Continue implementation without stopping for commits; preserve `src/engine` and Python rule sources while removing the legacy engine's authority from the routed triage result.
+
+**Result:** Added Section 8 vital sanitization/floor evaluation to the routed triage result, displayed the fired primer rule IDs, routed Level 1–2 to Emergency/Casualty, applied the low-information abstention headline, and filtered legacy R01–R13 labels from visible reasons. Lint, 117 tests, build and bundle scan pass. The legacy text/tag and department suggestion code remains in the page and F3 is still partial; no `src/engine` or Python rule source was edited.
+
+## 2026-12-14 — F7 endpoint hardening and F9 packaging preparation
+
+**Prompt:** Continue local F3–F9 work without reading `.env.local`, exposing secrets, or creating the final zip. Verify pre-arrival fields and prepare safe packaging from a fresh clone.
+
+**Result:** Changed the Gemini endpoint to pass its server-only key in `x-goog-api-key` rather than the URL. Added mocked tests covering missing-session denial, non-staff role denial, and filtering/deduplication of model output to allowed tags. Confirmed the pre-arrival page and panel contain no phone/email/Aadhaar fields. Replaced navy backgrounds in the global disclaimer and waiting display with neutral gray. The Metrics page now includes validation costs and the five largest confusions. Prepared `scripts/package_submission.ps1` with explicit exclusions and listing of package contents; it remains unrun. Lint, 13 test files / 121 tests, build, dist scan and Vercel JSON parse pass. Hosted/browser checks remain unverified.
+
+## 2026-12-14 — Latest local and Supabase verification
+
+**Prompt:** Run lint, tests, build/secret scan, validate Vercel configuration and packaging-script syntax, then run live Supabase checks without displaying or reading secrets.
+
+**Result:** Lint passed; Vitest passed (12 files / 116 applicable tests); production build and bundle secret scan passed; `vercel.json` parsed and the packaging script passed PowerShell syntax parsing. Generated `dist/` was removed after build verification. The live check stopped during Nurse/Admin authentication before setup, so all eight live checks are UNVERIFIED in this run (earlier owner run: 5 PASS, 3 UNVERIFIED). No secrets were opened or printed. The packaging script remains unrun and no zip was created.
+
+## 2026-12-14 — Retired C5 logic dependency cleanup
+
+**Prompt:** Verify C5-era module importers before removing unused Firebase-era domain logic.
+
+**Result:** Search found no production importers of `src/services/c5DomainLogic.ts`; only `c5DomainLogic.test.ts` imported it. Removed the retired module and its isolated test. `npm run lint`, `npm test` (12 files / 116 tests), `npm run build`, and bundle secret scan pass. `dist/` was removed after verification.
+
+## 2026-12-14 — Live auth diagnostic retry
+
+**Prompt:** Improve the live-check diagnostic without exposing secrets and retry after the previous authentication stop.
+
+**Result:** Split the live-check setup phase into Nurse, second Nurse session, and Admin authentication labels. Lint, 12 test files / 116 tests, build and secret scan pass. The retry again stopped at Nurse authentication; all eight live checks are UNVERIFIED. Owner action: run `npm run seed:staff` from `FULL_CODE/web`, verify the Nurse login at `/staff/login`, then rerun `npm run live:checks`. No credentials were opened or printed.
+
+## 2026-12-14 — Owner staff seeding confirmation
+
+**Prompt:** Continue after the owner ran the staff seeding script.
+
+**Result:** Owner reported `PASS: Nurse and Admin accounts are confirmed and carry app_metadata role claims.` A workspace-side `npm run live:checks` attempt still stopped at Nurse authentication; all eight checks are UNVERIFIED in this environment. Asked the owner to run the live-check command in their connected PowerShell session. No secrets were read or printed.
+
+## 2026-12-14 — Nurse policy check correction
+
+**Prompt:** Diagnose the owner-run live result with seven PASS and a Nurse visit/bed/audit/settings check FAIL.
+
+**Result:** Reviewed the documented RLS policies: Nurses should read/write visits and beds, insert audits but not read audits, and read settings but not write them. Found the test treated request success without verifying changed row state. Updated it to verify the visit note and bed status from the Admin session, verify the bed restore, confirm the Nurse cannot see an existing audit, and confirm a Nurse settings probe remains absent to Admin. Lint, 12 tests / 116, build and secret scan pass. Awaiting the owner's rerun to determine whether any policy itself needs correction.
+
+## 2026-12-14 — Align live visit probe with Appendix A
+
+**Prompt:** Fix the one remaining live-check failure where the Nurse visit write was not confirmed.
+
+**Result:** The latest owner output showed the bed, audit, and settings checks passing, but the visit update could not be verified. The live probe used `visit_notes`, absent from the original Appendix A table; changed it to the existing `complaint` field and verifies the updated value through Admin. `npm run lint`, 12 tests / 116, build and bundle scan pass. Awaiting owner rerun.
+
+## 2026-12-14 — Supabase live checks all pass
+
+**Prompt:** Continue after the owner reran the live security checks.
+
+**Result:** Owner reported PASS for all eight checks: anonymous table isolation; anonymous pre-arrival/contact insert without reads; Nurse visit/bed access and audit/settings denial; Admin audit/settings access; append-only audit; competing bed holds and holder-only confirmation; driver token scope/expiry; and narrow case-status output. Owner also reports the deployed site works. The bare Supabase host URL is an API base, not a hosted website; no project settings were changed.
+
+## 2026-12-14 — Python setup, official H1 recheck and wait estimates
+
+**Prompt:** Continue the F1–F10 checklist, use the installed local Python environment, run the official holdout scorer, and do not create the final zip.
+
+**Result:** Installed Python 3.13.17 and the H1 runtime dependencies in an ignored `.venv`. The official scorer exited successfully on the held-out validation predictions and truth: primary 0.568273; emergency recall 0.911628 (196/215); safety 0.428126; department accuracy 0.659565; red-flag micro-F1 0.631148; costs: missed emergencies 380.0, under-triage 590.0, over-triage 2375.0, abstain 1333.5. Submission format check passed for 8,872 unique test IDs. Wait analysis now reports FCFS 21.23 minutes, predicted-priority 0.35 minutes, and oracle true-label priority 0.27 minutes, marked as an unavailable-in-operation upper-bound scenario. Updated `H1_RESULTS.md`, `wait_results.json`, and `HANDOFF.md`. No validation-driven tuning or final zip creation was done. Lint, 116 tests, build/secret scan pass; browser/phone/hosted checks remain unverified.
+
+## 2026-12-14 — Live Supabase retry from local workspace
+
+**Prompt:** Retry the approved live security checks without exposing local secrets.
+
+**Result:** The local script stopped during Nurse authentication and emitted eight UNVERIFIED results. The owner had previously reported all eight checks passing from their PowerShell session. This workspace could not reproduce that authenticated result; no credential was opened or displayed. No remote project change was made by this attempt.
+
+## 2026-12-14 — F8 honest rebuild and official holdout score
+
+Historical entry: its 0.568273 score and associated cost breakdown were superseded by the final corrected-floor run documented at the end of this file and in `H1_RESULTS.md`.
+
+**Prompt:** Refit on the requested date split, run the official scorer, retrain the final bundle on all training rows, regenerate the submission, and report the cost and wait-time estimates.
+
+**Result:** Fixed stale `honest_eval.py` paths to the packaged evaluator. Reran it successfully. Training OOF red-flag F1 was 0.6811; validation RF-F1 0.6311. Official score: primary 0.568273; emergency recall 0.911628 (196/215); safety 0.428126; department accuracy 0.659565; red-flag micro-F1 0.631148; costs missed/under/over/abstain = 380.0/590.0/2375.0/1333.5; 19 missed emergencies; 952 abstentions. Model then retrained on all 21,455 training records; `submission/H1_predictions.csv` regenerated and official format check passed at 8,872 rows. Wait results: FCFS 21.23 minutes; predicted-priority 0.35; oracle true-label priority 0.27 (upper-bound scenario). The Level 1–2 share remains 16.4% versus 3.9% emergency prevalence. No validation-derived tuning was introduced.
+
+**Packaging follow-up:** Search showed the root `baseline/baseline.py` had two active H1 importers. Moved it to `FULL_CODE/h1_triage/baseline.py`, changed imports and removed the now-unused root folder after verifying no remaining callers. Corrected the root and pipeline README commands: `honest_eval` reproduces the full split/scoring/final-fit workflow; test predictions must not be scored against train labels. Removed root score/prediction scratch outputs after saving reports. Final zip was not built.
+
+## 2026-12-14 — Final corrected-floor H1 run
+
+**Prompt summary:** Finish the latest H1 pipeline, run the official held-out evaluator and wait estimate, verify web checks, and leave the final ZIP uncreated.
+
+**Result:** Corrected Section 8 Level 3 floor semantics while leaving ABSTAIN as immediate nurse review. Official validation: primary 0.570597; emergency recall 0.911628 (196/215, 19 misses); safety 0.428371; department accuracy 0.681345; red-flag micro-F1 0.631148. Cost breakdown: missed 380.0, under-triage 566.0, over-triage 2115.0, abstain 1615.5; 1,236 abstentions. Strict L1–2 share 11.24% versus true emergency rate 3.89%. Largest confusions: 5→4 (806), 4→ABSTAIN (510), 5→ABSTAIN (418), 4→2 (236), 3→2 (231). Wait medians: FCFS 21.23 minutes, predicted priority 0.33, true-label oracle upper bound 0.27. Final submission regenerated and format-checked at 8,872 rows. `npm run lint`, 12 test files / 116 tests, production build, and dist secret scan passed; bundle-size and Vite config warnings remain. The final ZIP was not created. Browser/phone/Lighthouse/deployed checks remain UNVERIFIED.
+
+Updated the root README to match the corrected final score and wait estimate. Removed generated `dist/` and consumed validation scratch after confirming the reports and official-format-checked submission remained intact.
+
+## 2026-12-14 — Quick Triage keyboard and Section 8 follow-up
+
+**Prompt:** Continue F3 quick-entry behavior while applying the installed UI guidance and preserving the project’s decided design tokens.
+
+**Result:** Made the Quick Triage name optional, added the `V` shortcut and a 44px toggle for optional vitals, and applied the Section 8 vital floor/abstention check in the popup so it matches the main triage page’s hard-floor behavior. Kept the deep-green brand tokens; no unrelated palette change. Final lint PASS; 12 test files / 116 tests PASS; build and dist secret scan PASS, with `dist/` removed afterward. Browser keyboard timing remains UNVERIFIED.
+

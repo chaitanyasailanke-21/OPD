@@ -5,7 +5,9 @@
   "doctors": 2,
   "consult_minutes_source": "arrival_log.csv",
   "fcfs_emergency_median_minutes": 21.23,
-  "predicted_priority_emergency_median_minutes": 0.35,
+  "predicted_priority_emergency_median_minutes": 0.33,
+  "true_label_priority_emergency_median_minutes_upper_bound": 0.27,
   "priority": "validation-predicted level ascending, ties by arrival; ABSTAIN enters at level 2",
+  "true_label_priority_note": "Oracle upper-bound scenario: priority uses the true triage level, which would not be available in operation.",
   "limitation": "Estimate covers only validation-period arrivals present in the log; non-preemptive simulation assumes both doctors start at 08:00 and no no-shows/transfers."
 }

@@ -12,7 +12,7 @@ Steps
   e) Fairness report (emergency recall by age band, sex, language bucket);
      retrain everything on ALL training data; regenerate
      submission/H1_predictions.csv; re-run the official format check.
-Writes docs/H1_GROUP1_REPORT.md.
+Writes FULL_CODE/web/docs/H1_GROUP1_REPORT.md.
 """
 from __future__ import annotations
 import json, os, subprocess, sys
@@ -337,15 +337,15 @@ def main():
     print(f"[rate] VALID pred L1-2(+ABSTAIN)={pred12:.4f} strict L1-2={pred12_strict:.4f} true emergency={true_em:.4f}")
 
     # ── run official evaluate.py on VALID ───────────────────────────────
-    subprocess.run([sys.executable, str(ROOT / "evaluate.py"),
+    subprocess.run([sys.executable, str(Path(__file__).with_name("evaluate.py")),
                     "--submission", str(ROOT / "valid_predictions.csv"),
                     "--truth", str(ROOT / "valid_truth.csv"),
                     "--out", str(ROOT / "score_valid.json")], check=True)
     score = json.loads((ROOT / "score_valid.json").read_text())
 
     # Same-period baseline comparison uses the exact same official scorer.
-    from baseline.baseline import predict as baseline_predict
-    from evaluate import score as official_score
+    from FULL_CODE.h1_triage.baseline import predict as baseline_predict
+    from FULL_CODE.h1_triage.official_evaluate import score as official_score
     baseline_raw = baseline_predict(va)
     truth_eval = pd.DataFrame({
         "visit_id": va.visit_id,
@@ -466,7 +466,7 @@ def main():
     print("[submit] dist:", sub.triage_level.value_counts().sort_index().to_dict())
 
     sys.path.insert(0, str(ROOT))
-    from evaluate import load_submission
+    from FULL_CODE.h1_triage.official_evaluate import load_submission
     load_submission(str(out))
     print("[submit] FORMAT CHECK: PASS")
 
@@ -511,16 +511,17 @@ def main():
             "- earlier full-fit model on its training rows: primary 0.6537 / ER 1.0000", "",
             "## Final submission", f"- regenerated at {out} with bundle {BUNDLE_PATH.name}",
             "- official load_submission format check: PASS", ""]
-    (ROOT / "docs").mkdir(exist_ok=True)
+    report_dir = ROOT / "FULL_CODE" / "web" / "docs"
+    report_dir.mkdir(parents=True, exist_ok=True)
     rep += ["", "## Fairness gap review"]
     rep += [f"- NOTE: {note}. Review limitation: subgroup recall is reported, not independently recalibrated." for note in fairness_gap_notes] or ["- No observed subgroup is more than 0.05 below the best recall."]
-    report_path = ROOT / "docs" / "H1_RESULTS.md"
+    report_path = report_dir / "H1_RESULTS.md"
     report_path.write_text("\n".join(rep), encoding="utf-8")
-    (ROOT / "docs" / "H1_GROUP1_REPORT.md").write_text("\n".join(rep), encoding="utf-8")
+    (report_dir / "H1_GROUP1_REPORT.md").write_text("\n".join(rep), encoding="utf-8")
     reports_dir = ROOT / "FULL_CODE" / "h1_triage" / "reports"
     reports_dir.mkdir(parents=True, exist_ok=True)
     (reports_dir / "validation.json").write_text(json.dumps({"split": {"train_start": "2026-08-03", "train_end": "2026-08-22", "validation_start": "2026-08-23", "validation_end": "2026-08-29"}, "score": score, "baseline": baseline_score, "rates": {"predicted_strict_level_1_2": pred12_strict, "true_emergency": true_em}, "fairness": fair_rows, "fairness_gap_notes": fairness_gap_notes}, indent=2), encoding="utf-8")
-    print("[report] docs/H1_RESULTS.md and reports/validation.json written")
+    print("[report] FULL_CODE/web/docs/H1_RESULTS.md and FULL_CODE/h1_triage/reports/validation.json written")
 
 
 def _apply(art: dict, bundle: dict, row) -> dict:
@@ -535,8 +536,7 @@ def _apply(art: dict, bundle: dict, row) -> dict:
         probs = re
     q = bundle["calib"].transform(probs)[0]
     floor = None
-    if art["rd_level"] == 1: floor = 1
-    elif art["rd_level"] == 2: floor = 2
+    if art["rd_level"] in (1, 2, 3): floor = int(art["rd_level"])
     action = D.choose_action(q, bundle["p_assess"], floor_level=floor)
 
     if "red_flags_override" in art:

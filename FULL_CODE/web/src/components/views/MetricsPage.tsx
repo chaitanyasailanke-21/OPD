@@ -5,6 +5,12 @@ const percent = (value: number | null | undefined) => value == null ? '—' : `$
 
 export const MetricsPage: React.FC = () => {
   const score = report.score;
+  const confusionRows = Object.entries(score.confusion_true_by_pred)
+    .flatMap(([actual, predicted]) => Object.entries(predicted)
+      .filter(([guess, count]) => guess !== actual && count > 0)
+      .map(([guess, count]) => ({ actual, guess, count })))
+    .sort((left, right) => right.count - left.count)
+    .slice(0, 5);
   return (
     <main className="space-y-6 p-4 md:p-6">
       <header>
@@ -40,9 +46,28 @@ export const MetricsPage: React.FC = () => {
         </div>
       </section>
 
+      <section className="grid gap-4 lg:grid-cols-2">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+          <h2 className="text-lg font-medium">Validation cost breakdown</h2>
+          <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+            <CostItem label="Missed emergencies" value={score.cost_breakdown.missed_emergencies} />
+            <CostItem label="Under-triage" value={score.cost_breakdown.under_triage_non_emergency} />
+            <CostItem label="Over-triage" value={score.cost_breakdown.over_triage} />
+            <CostItem label="Abstain" value={score.cost_breakdown.abstain} />
+          </dl>
+          <p className="mt-3 text-xs text-slate-600 dark:text-slate-300">The holdout has {score.n_missed_emergencies} missed emergencies and {score.n_abstain} abstentions. The predicted Level 1–2 share is {percent(report.rates.predicted_strict_level_1_2)} versus a {percent(report.rates.true_emergency)} true emergency rate.</p>
+        </div>
+        <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+          <h2 className="text-lg font-medium">Five largest level confusions</h2>
+          <ol className="mt-3 space-y-2 text-sm">
+            {confusionRows.map((row, index) => <li key={`${row.actual}-${row.guess}`} className="flex items-center justify-between gap-3 border-b border-slate-100 pb-2 dark:border-slate-800"><span>{index + 1}. True Level {row.actual} → predicted {row.guess === 'ABSTAIN' ? 'ABSTAIN' : `Level ${row.guess}`}</span><strong>{row.count}</strong></li>)}
+          </ol>
+        </div>
+      </section>
+
       <section className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
         <h2 className="flex items-center gap-2 font-semibold"><AlertTriangle size={18} />Limits and fairness notes</h2>
-        <p className="mt-2">This validation set is synthetic and the result is prototype evidence, not clinical validation. {score.n_missed_emergencies} of {score.n_true_emergencies} true emergencies were missed. The Level 1–2 share exceeds the observed emergency rate, and group recall gaps over 0.05 remain; see the validation report for the affected age, sex and complaint-style groups. A clinician decides.</p>
+        <p className="mt-2">This validation set is synthetic and the result is prototype evidence, not clinical validation. {score.n_missed_emergencies} of {score.n_true_emergencies} true emergencies were missed; over-triage cost was {score.cost_breakdown.over_triage.toLocaleString()}. The Level 1–2 share ({percent(report.rates.predicted_strict_level_1_2)}) remains above the {percent(report.rates.true_emergency)} true emergency rate, and group recall gaps over 0.05 remain; see the validation report for affected age, sex and complaint-style groups. Department accuracy is fragile synthetic-data evidence. A clinician decides.</p>
       </section>
       <p className="text-sm font-medium text-slate-700 dark:text-slate-200">Decision support only. A clinician decides.</p>
     </main>
@@ -55,4 +80,8 @@ function Metric({ title, value, detail, emphasis = false }: { title: string; val
     <p className="mt-2 text-3xl font-semibold">{value}</p>
     {detail && <p className={`mt-1 text-xs ${emphasis ? 'text-green-100' : 'text-slate-500 dark:text-slate-400'}`}>{detail}</p>}
   </article>;
+}
+
+function CostItem({ label, value }: { label: string; value: number }) {
+  return <div><dt className="text-xs text-slate-600 dark:text-slate-300">{label}</dt><dd className="mt-1 text-lg font-semibold">{value.toLocaleString()}</dd></div>;
 }

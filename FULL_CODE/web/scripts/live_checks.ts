@@ -41,9 +41,11 @@ async function main() {
   }
 
   const anon = client();
-  phase = 'Nurse/Admin authentication';
+  phase = 'Nurse authentication';
   const nurse = await login(nurseId!, nursePassword!);
+  phase = 'second Nurse session authentication';
   const secondNurse = await login(nurseId!, nursePassword!);
+  phase = 'Admin authentication';
   const admin = await login(adminId!, adminPassword!);
   const marker = `LIVE_CHECK:${randomUUID()}`;
   const ids = { visit: randomUUID(), bed: randomUUID(), trip: randomUUID(), expiredTrip: randomUUID(), contact: '', arrival: '' };
@@ -96,17 +98,31 @@ async function main() {
 
     phase = 'nurse/admin permissions';
     const nurseVisit = await nurse.from('visits').select('id').eq('id', ids.visit).maybeSingle();
-    const nurseUpdate = await nurse.from('visits').update({ visit_notes: 'LIVE_CHECK updated' }).eq('id', ids.visit);
+    // Appendix A has complaint; visit_notes was added only in later schema revisions.
+    const nurseUpdate = await nurse.from('visits').update({ complaint: 'LIVE_CHECK updated' }).eq('id', ids.visit);
+    const verifyNurseVisitWrite = await admin.from('visits').select('complaint').eq('id', ids.visit).maybeSingle();
     const nurseBed = await nurse.from('beds').select('id').eq('id', ids.bed).maybeSingle();
     const nurseBedUpdate = await nurse.from('beds').update({ enabled: false }).eq('id', ids.bed);
+    const verifyBedDisabled = await admin.from('beds').select('enabled').eq('id', ids.bed).maybeSingle();
     // Restore the fixture before hold_bed, which correctly refuses disabled beds.
     const nurseBedRestore = await nurse.from('beds').update({ enabled: true }).eq('id', ids.bed);
+    const verifyBedRestored = await admin.from('beds').select('enabled').eq('id', ids.bed).maybeSingle();
     const nurseAudit = auditId === null ? null : await nurse.from('audit_log').select('*').eq('id', auditId).maybeSingle();
     const nurseSettingKey = `nurse_forbidden_${randomUUID()}`;
     settingKeys.push(nurseSettingKey);
     const nurseSettings = await nurse.from('settings').upsert({ key: nurseSettingKey, value: { check: true } });
-    const nurseOk = !nurseVisit.error && Boolean(nurseVisit.data) && !nurseUpdate.error && !nurseBed.error && Boolean(nurseBed.data) && !nurseBedUpdate.error && !nurseBedRestore.error && !nurseAudit?.data && Boolean(nurseSettings.error);
-    report('Nurse visit and bed access; nurse audit/settings denial', nurseOk ? 'PASS' : auditId === null ? 'UNVERIFIED' : 'FAIL', auditId === null ? 'Visit/bed checks ran; no audit row exists for read-denial evidence.' : 'Nurse visit and bed read/write succeeded; audit read and settings write were denied.');
+    const verifyNurseSetting = await admin.from('settings').select('key').eq('key', nurseSettingKey).maybeSingle();
+    const visitWriteVerified = !nurseUpdate.error && verifyNurseVisitWrite.data?.complaint === 'LIVE_CHECK updated';
+    const bedWriteVerified = !nurseBedUpdate.error && verifyBedDisabled.data?.enabled === false;
+    const bedRestoreVerified = !nurseBedRestore.error && verifyBedRestored.data?.enabled === true;
+    const auditReadDenied = !nurseAudit?.data;
+    // Some PostgREST write paths may return no error when RLS filters a row;
+    // verify the temporary key is also absent from the Admin-visible table.
+    const settingsWriteDenied = Boolean(nurseSettings.error) || !verifyNurseSetting.data;
+    const nurseOk = !nurseVisit.error && Boolean(nurseVisit.data) && !nurseBed.error && Boolean(nurseBed.data)
+      && visitWriteVerified && bedWriteVerified && bedRestoreVerified && auditReadDenied && settingsWriteDenied;
+    const nurseEvidence = `visit write verified: ${visitWriteVerified}; bed write/restore verified: ${bedWriteVerified && bedRestoreVerified}; audit hidden: ${auditReadDenied}; settings write blocked: ${settingsWriteDenied}.`;
+    report('Nurse visit and bed access; nurse audit/settings denial', nurseOk ? 'PASS' : auditId === null ? 'UNVERIFIED' : 'FAIL', auditId === null ? 'Visit/bed checks ran; no audit row exists for read-denial evidence.' : nurseEvidence);
 
     const adminAudit = auditId === null ? null : await admin.from('audit_log').select('id').eq('id', auditId).maybeSingle();
     const adminSettingsKey = `admin_check_${randomUUID()}`;

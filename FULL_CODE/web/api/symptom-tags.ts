@@ -48,9 +48,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (complaint.length < 3 || !apiKey) return res.status(200).json(empty);
 
     const allowed = [...VALID_SYMPTOM_TAG_IDS];
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: `Extract only symptom tags explicitly supported by this complaint. Do not infer a diagnosis, triage level, urgency, or treatment. Complaint: ${complaint}` }] }],
         generationConfig: {

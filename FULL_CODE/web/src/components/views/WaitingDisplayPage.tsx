@@ -60,7 +60,7 @@ export const WaitingDisplayPage: React.FC<WaitingDisplayPageProps> = ({ onBackTo
     <div className="fixed inset-0 z-50 bg-[#08121f] text-white flex flex-col overflow-hidden select-none font-sans">
 
       {/* Header */}
-      <div className="px-6 py-4 border-b border-slate-800/80 bg-slate-950/80 flex flex-wrap items-center justify-between gap-4">
+      <div className="px-6 py-4 border-b border-neutral-700 bg-neutral-900 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -152,7 +152,7 @@ export const WaitingDisplayPage: React.FC<WaitingDisplayPageProps> = ({ onBackTo
       </div>
 
       {/* Footer */}
-      <div className="px-6 py-3 bg-slate-950 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+      <div className="px-6 py-3 bg-neutral-900 border-t border-neutral-700 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-300">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-3.5 h-3.5 text-green-500" aria-hidden="true" />
           <span>Queue tokens only — no patient names are displayed in this area</span>
