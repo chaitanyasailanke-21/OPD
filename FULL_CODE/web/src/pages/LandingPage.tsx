@@ -1,82 +1,88 @@
-﻿/**
- * LandingPage — W5.1-W5.5 rewrite.
- * - Primary action: "I'm on my way / Emergency" → /arriving
- * - Secondary: Staff login
- * - 108/112 visible immediately
- * - Full nav (handled by PublicLayout)
- * - Two-column service list, no placeholder images
- * - Three-step "how it works" on hero right
- * - No duplicate copy
- */
-import React from "react";
-import { Link } from "react-router-dom";
-import { AlertCircle } from "lucide-react";
-
-const BRAND = "#14532D";
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { AlertCircle, ArrowRight } from 'lucide-react';
 
 const DEPARTMENTS = [
-  "Emergency/Casualty", "General Medicine", "Paediatrics", "Obstetrics & Gynaecology",
-  "General Surgery", "Orthopaedics", "ENT", "Ophthalmology", "Dermatology", "Psychiatry",
-  "Dental", "Cardiology", "Pulmonology/Chest & TB",
+  'Emergency/Casualty', 'General Medicine', 'Paediatrics', 'Obstetrics & Gynaecology',
+  'General Surgery', 'Orthopaedics', 'ENT', 'Ophthalmology', 'Dermatology', 'Psychiatry',
+  'Dental', 'Cardiology', 'Pulmonology/Chest & TB',
+];
+
+const FOOTER_LINKS = [
+  { label: 'About', to: '/about' },
+  { label: 'FAQs', to: '/faqs' },
+  { label: 'Contact', to: '/contact' },
+  { label: 'Terms', to: '/terms' },
+  { label: 'Privacy', to: '/privacy' },
+  { label: 'Disclaimer', to: '/disclaimer' },
+  { label: 'Waiting display', to: '/display' },
+  { label: 'Staff login', to: '/staff/login' },
 ];
 
 export const LandingPage: React.FC = () => (
   <>
-    {/* Hero */}
-    <section
-      aria-label="Hero"
-      className="relative min-h-[520px] flex items-center"
-      style={{ background: BRAND }}
-    >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-
-          {/* Left: headline + CTAs */}
-          <div className="space-y-6">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-green-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" aria-hidden="true" />
-              Chandrapuri District Hospital
-            </span>
-            <h1 className="text-4xl sm:text-5xl font-black text-white leading-tight">
-              Emergency care,<br />when you need it.
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <section aria-labelledby="hero-heading" className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
+        <div className="grid items-center gap-6 p-5 sm:p-8 lg:grid-cols-12 lg:gap-8 lg:p-10">
+          <div className="space-y-5 lg:col-span-7">
+            <p className="text-sm font-semibold uppercase tracking-[0.12em] text-green-900 dark:text-green-300">Chandrapuri District Hospital</p>
+            <h1 id="hero-heading" className="max-w-2xl text-balance text-3xl font-bold leading-tight text-slate-950 dark:text-white sm:text-4xl lg:text-[42px]">
+              Let the hospital know you are on the way
             </h1>
-            <div className="flex flex-wrap gap-3">
+            <p className="max-w-prose text-base leading-7 text-slate-700 dark:text-slate-200">
+              Share a few arrival details so the care team can prepare to receive you. A clinician will assess you when you arrive.
+            </p>
+            <div className="space-y-3 pt-1">
               <Link
                 to="/arriving"
-                className="inline-flex items-center gap-2 min-h-[52px] px-6 rounded-xl font-bold text-white text-base shadow-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-                style={{ background: '#B42318' }}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#B42318] px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-[#912018] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800"
               >
-                <AlertCircle className="w-5 h-5" aria-hidden="true" />
-                I'm on my way — Emergency
+                <AlertCircle className="h-5 w-5" aria-hidden="true" />
+                I’m on my way — Emergency
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
+              <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                Life-threatening emergency: call <strong className="font-bold text-slate-950 dark:text-white">108</strong> or <strong className="font-bold text-slate-950 dark:text-white">112</strong> first.
+              </p>
             </div>
-            <p className="text-green-300 font-semibold text-sm">
-              Life-threatening emergency? Call <strong className="text-white">108</strong> or <strong className="text-white">112</strong> first.
-            </p>
           </div>
 
+          <div className="flex items-center justify-center lg:col-span-5">
+            <img
+              src="/hospital-arrival-illustration.png"
+              alt="Illustration of a hospital and ambulances"
+              width="1200"
+              height="900"
+              fetchPriority="high"
+              className="h-auto w-full max-w-lg rounded-lg object-contain"
+            />
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    {/* Services */}
-    <section aria-label="Services" className="py-16 bg-white dark:bg-slate-800">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <h2 className="text-2xl font-black text-slate-900 dark:text-slate-100 mb-8">Services</h2>
-        <ul className="grid gap-2 text-sm text-slate-700 dark:text-slate-200 sm:grid-cols-2">{DEPARTMENTS.map(department => <li key={department} className="border-b border-slate-200 py-2 dark:border-slate-700">{department}</li>)}</ul>
-      </div>
-    </section>
-
-    {/* Footer */}
-    <footer className="bg-[#1a4d35] text-white/70 py-8">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-        <span>© {new Date().getFullYear()} Chandrapuri District Hospital</span>
-        <div className="flex flex-wrap gap-x-4 gap-y-2 items-center">
-          <Link to="/terms"    className="hover:text-white transition-colors">Terms</Link>
-          <Link to="/privacy"  className="hover:text-white transition-colors">Privacy</Link>
-          <Link to="/contact"  className="hover:text-white transition-colors">Contact</Link>
-          <span className="font-semibold text-white">Emergency: 108 or 112</span>
+      <section aria-labelledby="services-heading" className="mt-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-8">
+        <div className="mb-4">
+          <h2 id="services-heading" className="text-xl font-bold text-slate-950 dark:text-white sm:text-2xl">Coordinated OPD and Emergency Services</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">Hospital departments supported by the triage and care coordination team.</p>
         </div>
+        <ul className="grid grid-cols-1 gap-x-8 md:grid-cols-2" aria-label="Hospital departments">
+          {DEPARTMENTS.map(department => (
+            <li key={department} className="border-b border-slate-200 py-3 text-sm text-slate-800 dark:border-slate-700 dark:text-slate-100">{department}</li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <footer className="mt-auto border-t border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+        <p className="text-sm text-slate-600 dark:text-slate-300">© {new Date().getFullYear()} Chandrapuri District Hospital · Decision support only. A clinician decides.</p>
+        <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-4 gap-y-2">
+          {FOOTER_LINKS.map(link => (
+            <Link key={link.to} to={link.to} className="min-h-8 text-sm text-green-900 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-800 dark:text-green-300 dark:focus-visible:ring-green-300">
+              {link.label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </footer>
   </>

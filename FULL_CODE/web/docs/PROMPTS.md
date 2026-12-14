@@ -322,3 +322,6 @@ Updated the root README to match the corrected final score and wait estimate. Re
 ### 2026-12-14 — Arrival history correction
 Found the supplied synthetic arrival log and added its non-identifying six-column records to a DEMO-only public JSON file for the Logs page. The page separates live visits from historical FCFS examples. Removed an accidental less help dump from the repository root after confirming its contents and no code dependency.
 
+### 2026-12-14 — Landing mockup functions and route adaptation
+Adapted the supplied landing HTML to React components, preserved the Chandrapuri branding and red emergency CTA, added its embedded illustration as a local public asset, routed footer links through React Router, and wired the public theme button to the persistent app theme state. Kept the earlier decision to omit the how-it-works section. Lint/build verification pending.
+
