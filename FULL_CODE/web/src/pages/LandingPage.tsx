@@ -10,23 +10,14 @@
  */
 import React from "react";
 import { Link } from "react-router-dom";
-import {
-  AlertCircle, Navigation, ClipboardList,
-  LogIn,
-} from "lucide-react";
+import { AlertCircle } from "lucide-react";
 
-const BRAND = "#1a4d35";
+const BRAND = "#14532D";
 
 const DEPARTMENTS = [
   "Emergency/Casualty", "General Medicine", "Paediatrics", "Obstetrics & Gynaecology",
   "General Surgery", "Orthopaedics", "ENT", "Ophthalmology", "Dermatology", "Psychiatry",
   "Dental", "Cardiology", "Pulmonology/Chest & TB",
-];
-
-const STEPS = [
-  { num: "1", icon: <AlertCircle className="w-6 h-6" />, title: "Report arrival", desc: "Share what support you may need before arrival.", to: "/arriving", cta: "Start" },
-  { num: "2", icon: <Navigation className="w-6 h-6" />,  title: "Share location",  desc: "Choose whether to share your location with staff.", to: "/arriving", cta: "Share" },
-  { num: "3", icon: <ClipboardList className="w-6 h-6" />, title: "Get registered", desc: "Staff receive your arrival details and assess you on arrival.", to: "/arriving", cta: "Review" },
 ];
 
 export const LandingPage: React.FC = () => (
@@ -44,26 +35,19 @@ export const LandingPage: React.FC = () => (
           <div className="space-y-6">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-green-400">
               <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" aria-hidden="true" />
-              Government Hospital
+              Chandrapuri District Hospital
             </span>
             <h1 className="text-4xl sm:text-5xl font-black text-white leading-tight">
-              Emergency care,<br />any time.
+              Emergency care,<br />when you need it.
             </h1>
             <div className="flex flex-wrap gap-3">
               <Link
                 to="/arriving"
                 className="inline-flex items-center gap-2 min-h-[52px] px-6 rounded-xl font-bold text-white text-base shadow-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-                style={{ background: BRAND }}
+                style={{ background: '#B42318' }}
               >
                 <AlertCircle className="w-5 h-5" aria-hidden="true" />
                 I'm on my way — Emergency
-              </Link>
-              <Link
-                to="/staff/login"
-                className="inline-flex items-center gap-2 min-h-[52px] px-5 rounded-xl font-semibold text-white text-sm transition-colors border border-white/20 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-              >
-                <LogIn className="w-4 h-4" aria-hidden="true" />
-                Staff login
               </Link>
             </div>
             <p className="text-green-300 font-semibold text-sm">
@@ -71,29 +55,6 @@ export const LandingPage: React.FC = () => (
             </p>
           </div>
 
-          {/* Right: how it works */}
-          <div className="space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-green-400">How it works</h2>
-            {STEPS.map(s => (
-              <Link
-                key={s.num}
-                to={s.to}
-                className="flex items-start gap-4 p-4 rounded-xl border border-white/10 hover:border-white/25 hover:bg-white/5 transition-colors group"
-              >
-                <span
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-black text-white shrink-0"
-                  style={{ background: BRAND }}
-                  aria-hidden="true"
-                >
-                  {s.num}
-                </span>
-                <div className="min-w-0">
-                  <p className="font-semibold text-white text-sm">{s.title}</p>
-                  <p className="text-white/60 text-xs mt-0.5">{s.desc}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
         </div>
       </div>
     </section>
@@ -109,7 +70,7 @@ export const LandingPage: React.FC = () => (
     {/* Footer */}
     <footer className="bg-[#1a4d35] text-white/70 py-8">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-        <span>© {new Date().getFullYear()} Government Hospital TriageIQ</span>
+        <span>© {new Date().getFullYear()} Chandrapuri District Hospital</span>
         <div className="flex flex-wrap gap-x-4 gap-y-2 items-center">
           <Link to="/terms"    className="hover:text-white transition-colors">Terms</Link>
           <Link to="/privacy"  className="hover:text-white transition-colors">Privacy</Link>

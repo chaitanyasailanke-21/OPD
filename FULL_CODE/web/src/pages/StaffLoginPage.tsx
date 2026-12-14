@@ -21,7 +21,7 @@ export const StaffLoginPage: React.FC = () => {
   const [error,         setError]         = useState("");
   const [lockRemaining, setLockRemaining] = useState(0);
 
-  useEffect(() => { document.title = "Staff Sign In — Government Hospital TriageIQ"; }, []);
+  useEffect(() => { document.title = "Staff — Chandrapuri District Hospital"; }, []);
 
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -72,9 +72,9 @@ export const StaffLoginPage: React.FC = () => {
         {/* Header */}
         <div className="text-center space-y-1">
           <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">
-            Government Hospital TriageIQ
+            Chandrapuri Government Hospital
           </p>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Staff sign in</h1>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Staff</h1>
         </div>
 
         {/* Signed-out message */}
@@ -163,10 +163,6 @@ export const StaffLoginPage: React.FC = () => {
             Sign in
           </button>
         </form>
-
-        <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-          Decision support only — a clinician decides.
-        </p>
 
         <div className="text-center">
           <a href="/" className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 underline-offset-2 hover:underline">

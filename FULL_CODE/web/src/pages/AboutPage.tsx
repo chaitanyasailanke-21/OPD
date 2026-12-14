@@ -2,12 +2,12 @@ import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Shield, Lock, Eye, ChevronRight } from 'lucide-react';
 export function AboutPage() {
-  useEffect(() => { document.title = 'About Us — Government Hospital'; }, []);
+  useEffect(() => { document.title = 'About — Chandrapuri District Hospital'; }, []);
   return (
     <main id="main-content" className="max-w-4xl mx-auto px-4 py-10 space-y-14">
       <section>
-        <h1 className="text-[28px] font-semibold text-[#202720] mb-2">About Government Hospital</h1>
-        <p className="text-[#5B6B7F] text-lg leading-relaxed max-w-2xl">Government Hospital — providing timely, compassionate care with smart clinical tools that support our staff.</p>
+        <h1 className="text-[28px] font-semibold text-slate-950 dark:text-white mb-2">About Chandrapuri District Hospital</h1>
+        <p className="text-slate-700 dark:text-slate-200 text-lg leading-relaxed max-w-2xl">Chandrapuri District Hospital provides emergency and outpatient care, supported by tools that help clinical staff coordinate each visit.</p>
       </section>
       <section>
         <h2 className="text-[20px] font-semibold text-[#202720] mb-3">Our Mission</h2>

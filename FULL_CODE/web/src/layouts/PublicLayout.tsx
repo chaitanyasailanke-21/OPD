@@ -16,7 +16,7 @@ const NAV_LINKS = [
   { label: "Emergency",   to: "/arriving"   },
 ];
 
-const BRAND = "#1a4d35";
+const BRAND = "#14532D";
 
 export const PublicLayout: React.FC = () => {
   const { t } = useLanguage();
@@ -36,7 +36,7 @@ export const PublicLayout: React.FC = () => {
       {/* Header */}
       <header
         className="sticky top-0 z-30 border-b border-white/10"
-        style={{ background: "rgba(13,31,56,0.90)", backdropFilter: "blur(12px)" }}
+        style={{ background: BRAND }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-[60px] flex items-center gap-4">
 
@@ -77,7 +77,7 @@ export const PublicLayout: React.FC = () => {
 
         {/* Mobile menu */}
         {mobileOpen && (
-          <div className="md:hidden border-t border-white/10 px-4 py-3 flex flex-col gap-1" style={{ background: "rgba(13,31,56,0.97)" }}>
+          <div className="md:hidden border-t border-white/10 px-4 py-3 flex flex-col gap-1" style={{ background: BRAND }}>
             {NAV_LINKS.map(l => (
               <Link key={l.to} to={l.to} onClick={() => setMobileOpen(false)}
                 className="min-h-[44px] flex items-center px-3 rounded-lg text-sm font-medium text-white/80 hover:text-white hover:bg-white/10 transition-colors">
