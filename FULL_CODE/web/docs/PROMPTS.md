@@ -210,3 +210,9 @@ No `manifest.webmanifest` / `site.webmanifest` exists in `public/`. The only man
 
 **Result:** Removed Firebase/C5 sources and dependency, FastAPI client services, and in-memory ambulance state after importer checks. Added Supabase visit submission/audit, route-role auth already in place, local-only staff seed and anon-key live checks. Build, lint and 12 Vitest files / 117 tests pass. The live check did not complete; owner must apply the SQL delta and run the staff seeding command. No secrets were printed.
 
+## 2026-12-14 — F1 current-state audit and Supabase follow-up
+
+**Prompt:** Check repository ignore/tracking status without opening `.env.local`, audit G0–G9 evidence, run lint/tests/build, and continue the Supabase live checks without displaying credentials.
+
+**Result:** Confirmed `.env.local`, local data/model paths, dependencies and build output are ignored; no staged files or tracked local data/model files were found. `npm run lint`, `npm test` (12 files / 117 tests), `npm run build`, and the dist secret scan pass. Updated the live bed-race test to restore its temporary bed before calling `hold_bed`, and changed staff seeding to update the existing role account when its ID changes. Owner-reported staff seeding passed; latest live checks passed 5 of 8, with audit-row-dependent checks still unverified. No credentials were read or recorded.
+

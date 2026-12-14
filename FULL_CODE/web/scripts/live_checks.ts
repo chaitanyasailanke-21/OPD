@@ -99,11 +99,13 @@ async function main() {
     const nurseUpdate = await nurse.from('visits').update({ visit_notes: 'LIVE_CHECK updated' }).eq('id', ids.visit);
     const nurseBed = await nurse.from('beds').select('id').eq('id', ids.bed).maybeSingle();
     const nurseBedUpdate = await nurse.from('beds').update({ enabled: false }).eq('id', ids.bed);
+    // Restore the fixture before hold_bed, which correctly refuses disabled beds.
+    const nurseBedRestore = await nurse.from('beds').update({ enabled: true }).eq('id', ids.bed);
     const nurseAudit = auditId === null ? null : await nurse.from('audit_log').select('*').eq('id', auditId).maybeSingle();
     const nurseSettingKey = `nurse_forbidden_${randomUUID()}`;
     settingKeys.push(nurseSettingKey);
     const nurseSettings = await nurse.from('settings').upsert({ key: nurseSettingKey, value: { check: true } });
-    const nurseOk = !nurseVisit.error && Boolean(nurseVisit.data) && !nurseUpdate.error && !nurseBed.error && Boolean(nurseBed.data) && !nurseBedUpdate.error && !nurseAudit?.data && Boolean(nurseSettings.error);
+    const nurseOk = !nurseVisit.error && Boolean(nurseVisit.data) && !nurseUpdate.error && !nurseBed.error && Boolean(nurseBed.data) && !nurseBedUpdate.error && !nurseBedRestore.error && !nurseAudit?.data && Boolean(nurseSettings.error);
     report('Nurse visit and bed access; nurse audit/settings denial', nurseOk ? 'PASS' : auditId === null ? 'UNVERIFIED' : 'FAIL', auditId === null ? 'Visit/bed checks ran; no audit row exists for read-denial evidence.' : 'Nurse visit and bed read/write succeeded; audit read and settings write were denied.');
 
     const adminAudit = auditId === null ? null : await admin.from('audit_log').select('id').eq('id', auditId).maybeSingle();
@@ -129,7 +131,9 @@ async function main() {
     const winner = holds.findIndex(result => result.data === true);
     const confirmation = winner < 0 ? null : await (winner === 0 ? nurse : secondNurse).rpc('confirm_bed', { p_bed: ids.bed, p_visit: ids.visit });
     const loserConfirmation = winner < 0 ? null : await (winner === 0 ? secondNurse : nurse).rpc('confirm_bed', { p_bed: ids.bed, p_visit: ids.visit });
-    report('Competing bed holds and holder-only confirmation', holds.filter(result => result.data === true).length === 1 && !holds.some(result => result.error) && confirmation?.data === true && loserConfirmation?.data === false ? 'PASS' : 'FAIL', 'Two nurse sessions raced for one bed; only the winner confirmed it.');
+    const oneHoldWon = holds.filter(result => result.data === true).length === 1 && !holds.some(result => result.error);
+    const onlyWinnerConfirmed = confirmation?.data === true && loserConfirmation?.data === false;
+    report('Competing bed holds and holder-only confirmation', oneHoldWon && onlyWinnerConfirmed ? 'PASS' : 'FAIL', `Successful holds: ${holds.filter(result => result.data === true).length}; winner confirmation: ${String(confirmation?.data ?? 'not run')}; other-session confirmation: ${String(loserConfirmation?.data ?? 'not run')}.`);
 
     phase = 'scoped driver updates';
     const wrongToken = await anon.rpc('driver_update', { p_token: 'wrong-live-check-token', p_lat: 12, p_lng: 13, p_status: 'on_the_way' });
