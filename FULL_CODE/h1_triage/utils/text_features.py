@@ -15,7 +15,12 @@ model.
 """
 from __future__ import annotations
 import re
+import json
+from pathlib import Path
 from typing import Optional
+
+with Path(__file__).with_name("red_flag_lexicon.json").open(encoding="utf-8") as _lexicon_file:
+    SHARED_RED_FLAG_LEXICON = json.load(_lexicon_file)
 
 # ─── Normalise text ───────────────────────────────────────────────────────────
 
@@ -23,6 +28,8 @@ def _norm(text: Optional[str]) -> str:
     if not text or not isinstance(text, str):
         return ""
     t = text.lower()
+    # Collapse exaggerated repeats such as "breathlessss" without changing normal doubled letters.
+    t = re.sub(r'(.)\1{2,}', r'\1', t)
     # Remove emojis / non-ascii punctuation (keep Devanagari)
     t = re.sub(r'[^\w\s\u0900-\u097F]', ' ', t)
     t = re.sub(r'\s+', ' ', t).strip()
@@ -30,7 +37,7 @@ def _norm(text: Optional[str]) -> str:
 
 
 def _any(text: str, kws: list[str]) -> bool:
-    return any(k in text for k in kws)
+    return any(_norm(k) in text for k in kws)
 
 
 # ─── Keyword libraries ────────────────────────────────────────────────────────
@@ -435,6 +442,36 @@ def extract(
     feats: dict[str, float] = {}
     for name, kws in FEATURES:
         feats[name] = 1.0 if _any(t, kws) else 0.0
+
+    # Shared aliases live in one JSON file also imported by the TypeScript engine.
+    shared = SHARED_RED_FLAG_LEXICON
+    feats["rf_chest_pain_cardiac"] = float(
+        feats.get("rf_chest_pain_cardiac", 0.0)
+        or _any(t, shared["chestPain"]["patterns"])
+    )
+    feats["rf_resp_distress"] = float(
+        feats.get("rf_resp_distress", 0.0)
+        or _any(t, shared["respiratoryDistress"]["patterns"])
+    )
+
+    explicit_eclampsia = _any(t, shared["eclampsia"]["explicitPatterns"])
+    pregnant_patient = str(pregnant).strip().upper() == "Y"
+    pregnancy_danger_symptom = _any(t, shared["eclampsia"]["dangerSymptoms"])
+    # Registration has a pregnant yes/no field but no gestational-week/postpartum field;
+    # treat a recorded pregnancy plus a primer danger symptom as the conservative proxy.
+    feats["rf_eclampsia_signs"] = float(
+        explicit_eclampsia or (pregnant_patient and pregnancy_danger_symptom)
+    )
+
+    dengue = shared["dengue"]
+    dengue_pattern = (
+        _any(t, dengue["feverPatterns"])
+        and _any(t, dengue["durationPatterns"])
+        and _any(t, dengue["warningPatterns"])
+        and not _any(t, dengue["alternateSourcePatterns"])
+    )
+    # The primer requires fever duration, a warning sign, and no listed alternate source.
+    feats["rf_dengue_warning"] = float(dengue_pattern)
 
     # Numeric context
     age = float(age_months) / 12.0 if age_months and float(age_months) > 0 else float(age_years)

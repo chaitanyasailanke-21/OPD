@@ -28,7 +28,7 @@ Exact primer rules implemented here:
 Cleaning rules:
     • BP 0/0 → missing
     • SBP < DBP → swap
-    • SBP outside 50–260 → missing
+    • SBP outside 20–260 → missing (Primer Section 7)
     • DBP outside 20–160 → missing
     • Temp 86–113 → assume °F, convert: (F-32)*5/9
     • Temp outside 30–45 after conversion → missing
@@ -71,7 +71,8 @@ def clean(bp_systolic=None, bp_diastolic=None, pulse_bpm=None,
     d = _safe(bp_diastolic, 0, 9999)
     if s is not None and d is not None and s < d:
         s, d = d, s          # swap
-    cv.sbp = _safe(s, 50, 260) if s is not None else None
+    # Primer Section 7 defines usable BP values as 20–260 mmHg.
+    cv.sbp = _safe(s, 20, 260) if s is not None else None
     cv.dbp = _safe(d, 20, 160) if d is not None else None
 
     # HR

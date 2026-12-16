@@ -10,8 +10,34 @@
 - Login audit entries omit passwords. Failed attempts contain only the entered staff ID and a fixed action label. The policy delta permits anonymous inserts only when `actor` and `details` are null and `action`/`target` are the fixed failed-login values; it adds no public audit read, update or delete permission.
 - `npm run build` scans readable files in `dist/` for configured password/service/Gemini secrets, the service-role marker, demo-mode markers, and preview-auth markers.
 
+## Public-form abuse controls (SQL delta pending)
+
+`FULL_CODE/supabase/003_limit_anon_inserts.sql` is a proposed SQL delta and has not been run. It replaces permissive anonymous insert checks with field length, enumeration, age, honeypot, phone-like-number and email checks. A database trigger counts anonymous pre-arrival and contact submissions together, allowing at most five attempts per hashed client token in a rolling ten-minute window. It hashes the supplied `x-client-token` header or a gateway-provided IP header fallback and stores only the digest and timestamp. This PostgreSQL approach was chosen because it protects direct PostgREST inserts at the database boundary and does not depend on Vercel's per-instance in-memory state. It is still a prototype limiter: clients may rotate a self-supplied token, gateway header behavior must be confirmed, and shared NAT addresses may share a limit.
+
+Both public forms include a visually hidden `website` honeypot; a filled value is rejected in the UI and by database validation. **TODO:** add a server-verified CAPTCHA hook if abuse warrants it; no CAPTCHA provider or third-party dependency is included. Live behavior remains UNVERIFIED until the owner applies the SQL delta and runs `npm run live:checks`.
+
 ## Setup state and limits
 
 `FULL_CODE/supabase/schema.sql` describes the intended project schema; `FULL_CODE/supabase/live_checks_delta.sql` contains the narrow policy changes used by the live checks. The project owner must disable public email sign-ups and provision only the Nurse and Admin accounts with protected `app_metadata` roles. Staff seeding passed, and the owner reports all eight live RLS checks now pass. Browser login, role-route behavior, and Realtime between separate browser windows are not independently verified here.
 
 This is an educational prototype, not a production medical record system. It has not received an independent security audit, penetration test, privacy assessment or clinical safety certification. RLS, auth limits, database functions, deployment settings and data retention require review before use with real patient information. Use synthetic demo data only. Clinical decisions remain with qualified staff.
+
+## S8 verification status (2026-12-15)
+
+| Protection | How it was tested | Result | Date |
+|---|---|---|---|
+| Login | `npm run live:checks` attempts nurse sign-in using its runtime environment | UNVERIFIED — stopped at nurse authentication before any checks ran | 2026-12-15 |
+| Roles | Playwright browser checks requested for Nurse/Admin route access; not yet runnable because Playwright installation was unavailable | UNVERIFIED | 2026-12-15 |
+| Row-level security | `npm run live:checks`; requires successful Nurse/Admin authentication before it probes policies | UNVERIFIED — probes did not run | 2026-12-15 |
+| Audit log | `npm run live:checks`; requires successful auth and an audit row | UNVERIFIED — probes did not run | 2026-12-15 |
+| Secret scan (S2) | `npm run scan:secrets` | FAIL — scanner reported a long JWT-looking string in `FULL_CODE/web/dist/assets/index-CGCq3rnG.js:21`; value intentionally not printed. Could be a false positive and needs safe source-level investigation. | 2026-12-15 |
+| Five-attempt lockout | Requested Playwright test with mocked wrong-password responses | UNVERIFIED — browser test not yet installed/run | 2026-12-15 |
+| Idle sign-out | Requested Playwright fake-clock test at 9 and 10 minutes | UNVERIFIED — browser test not yet installed/run | 2026-12-15 |
+| Anonymous insert limits (S3) | `npm run live:checks`; requires auth first in the current script | UNVERIFIED — probes did not run; SQL delta remains unapplied unless owner confirms otherwise | 2026-12-15 |
+
+### Known limits
+
+This is a prototype with no independent security audit, penetration test, privacy assessment, or clinical safety certification. Gemini receives complaint text unless the S9 redaction work is applied and verified. The Supabase service-role key is limited to local scripts and must never be exposed to the browser or committed. The live-check run in this session stopped at Nurse authentication, so no live Supabase policy result is asserted.
+
+The live-check script reported only that nurse authentication failed; it does not reveal a safe provider error code or HTTP status. This run does not prove a missing RLS policy, database function, or role claim, so no speculative SQL delta was added. Diagnose the staff account or local environment first, then rerun `npm run live:checks`.
+

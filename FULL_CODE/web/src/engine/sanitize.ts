@@ -216,7 +216,8 @@ export function sanitizeIntake(intake: SanitizeInput): CleanIntake {
   // ------------------------------------------------------------------
 
   // Individual range checks — results written directly into vitals{}
-  validateVital('bloodPressureSys', intake.vitals.bloodPressureSys, 'Systolic BP', 50, 300, 'mmHg');
+  // Primer Section 7 defines usable BP values as 20–260 mmHg.
+  validateVital('bloodPressureSys', intake.vitals.bloodPressureSys, 'Systolic BP', 20, 260, 'mmHg');
   validateVital('bloodPressureDia', intake.vitals.bloodPressureDia, 'Diastolic BP', 20, 200, 'mmHg');
 
   // Inversion check: both individually valid but diastolic ≥ systolic (Req 2.3)

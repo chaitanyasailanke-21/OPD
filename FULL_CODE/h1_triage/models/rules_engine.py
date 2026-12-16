@@ -196,6 +196,7 @@ def evaluate(
             reasoning=reasoning,
         )
 
+    # Primer Section 4 makes every red flag, including eclampsia and dengue warnings, a Level 2 floor.
     if red_flags:
         reasoning.append(f"Level 2: red flag(s) {', '.join(red_flags)}")
         return RulesDecision(
@@ -257,11 +258,7 @@ def evaluate(
         )
 
     # Level 5 heuristic: purely non-urgent complaints
-    l5_signals = ["refill", "certificate", "glasses", "spectacles", "checkup",
-                  "khujli", "ringworm", "cold", "zukaam", "acidity", "daant",
-                  "back pain", "kamar", "knee", "toothache"]
-    complaint_norm = str(feat).lower()  # rough check
-    # Actually check text features:
+    # Use extracted complaint features below; raw string heuristics were unused.
     l5_text = (
         has("dept_derma") or has("dept_dental") or has("dept_ophtho")
     ) and not has("ctx_severity_amplifier") and not has("ctx_fever")

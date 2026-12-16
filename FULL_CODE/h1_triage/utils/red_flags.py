@@ -66,10 +66,9 @@ def evaluate_red_flags(
     if has("rf_stroke_signs"):
         fired.append("RF_STROKE_SIGNS")
 
-    # 3. RF_RESP_DISTRESS
+    # Primer Section 4 defines this flag by severe breathing symptoms. Low SpO2
+    # is handled by Section 8 for urgency, but does not independently prove distress.
     if has("rf_resp_distress"):
-        fired.append("RF_RESP_DISTRESS")
-    elif cv.spo2 is not None and cv.spo2 < 90:
         fired.append("RF_RESP_DISTRESS")
 
     # 4. RF_ALTERED_SENSORIUM
@@ -89,12 +88,11 @@ def evaluate_red_flags(
         fired.append("RF_PREGNANCY_BLEEDING")
 
     # 8. RF_ECLAMPSIA_SIGNS
+    # Primer Section 4 requires a pregnancy danger symptom; Section 8 handles high BP urgency.
     if has("rf_eclampsia_signs"):
         fired.append("RF_ECLAMPSIA_SIGNS")
-    elif preg and cv.sbp is not None and cv.sbp >= 160:
-        fired.append("RF_ECLAMPSIA_SIGNS")
-    elif preg and has("rf_seizure"):
-        fired.append("RF_ECLAMPSIA_SIGNS")
+    # A generic seizure remains RF_SEIZURE; without gestational/postpartum context it does not
+    # independently prove the primer's pregnancy-specific eclampsia criterion.
 
     # 9. RF_REDUCED_FETAL_MOVEMENT
     if has("rf_reduced_fetal_movement") and (preg or has("ctx_pregnancy")):

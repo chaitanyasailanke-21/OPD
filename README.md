@@ -4,17 +4,22 @@ An emergency coordination prototype with a locally run H1 triage pipeline and a 
 
 ## H1 validation
 
-The model was trained on visits dated 2026-08-03 through 2026-08-22 and evaluated with the official `evaluate.py` pipeline on the untouched 2026-08-23 through 2026-08-29 holdout (5,533 visits).
+The model was trained on visits dated 2026-08-03 through 2026-08-22 and evaluated with the official scorer on the untouched 2026-08-23 through 2026-08-29 holdout (5,533 visits). The figures below are transcribed from [`reports/RESULTS_TABLE.md`](reports/RESULTS_TABLE.md). Strict recall counts only explicit Level 1 or 2 predictions; inclusive recall also counts ABSTAIN as a nurse referral.
+
+Emergency recall is 84.65% counting nurse referrals (ABSTAIN) and 31.16% counting only explicit Level 1 or 2 calls.
 
 | Measure | Holdout result |
 |---|---:|
-| Primary score | 0.5706 |
-| Emergency recall | 0.9116 (196/215) |
-| Normalised safety | 0.4284 |
-| Department accuracy | 0.6813 |
-| Red-flag micro-F1 | 0.6311 |
+| Primary score | 0.5502 |
+| Normalised safety | 0.4196 |
+| Department accuracy | 0.6806 |
+| Red-flag micro-F1 | 0.6105 |
+| Missed-emergency cost | 660.0 |
+| Under-triage cost | 534.0 |
+| Over-triage cost | 2,176.0 |
+| ABSTAIN cost | 1,378.5 |
 
-The predicted Level 1–2 share is 11.24%, compared with 3.89% true emergencies. This remains substantial over-triage; validation over-triage cost is 2,115.0. The holdout includes 19 missed emergencies, and multiple age/sex/language subgroups have recall gaps greater than 0.05 from the best group. Estimated emergency median wait is 21.23 minutes under FCFS and 0.33 minutes under predicted-level priority; a 0.27-minute true-label scenario is an oracle upper bound. See [`FULL_CODE/web/docs/H1_RESULTS.md`](FULL_CODE/web/docs/H1_RESULTS.md) for the full cost breakdown, fairness results, limitations and wait assumptions. Historical training scores are explicitly labelled in-sample and are not a generalisation estimate.
+**Workload:** Level 1 or 2 predictions are 11.15% (617 visits; about 89 per 800-patient day); ABSTAIN is 19.07% (1,055; about 153 per 800); together they are 30.22% (1,672; about 242 per 800). There were 99 truly unassessable visits. Precision of explicit Level 1 or 2 calls was 10.86%. These are synthetic validation results, not clinical validation.
 
 ## Python pipeline
 
@@ -75,3 +80,4 @@ Read [`FULL_CODE/web/docs/DECISIONS.md`](FULL_CODE/web/docs/DECISIONS.md), [`FUL
 ## AI tools and attributions
 
 Kiro and Codex were used for implementation assistance; Google AI Studio and Gemini are listed as development tools for optional symptom tagging. AI output is not a clinical decision. Project data and rubric attributions are in [`FULL_CODE/web/docs/ATTRIBUTIONS.md`](FULL_CODE/web/docs/ATTRIBUTIONS.md).
+Optional secret-scan hook: install locally with `git config core.hooksPath scripts/hooks` (it is not installed automatically).

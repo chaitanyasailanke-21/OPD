@@ -10,7 +10,7 @@ Otherwise falls back to the rules-only path (no ML), preserving the
 Section-8 hard escalation layer in both modes.
 """
 from __future__ import annotations
-import argparse, os, sys
+import argparse, json, os, sys
 from pathlib import Path
 
 import numpy as np
@@ -61,7 +61,8 @@ def row_artifacts(row: dict, rf_kw_flags: set[str] | None = None) -> dict:
 
 def triage_one(row: dict, bundle: dict | None = None,
                rf_kw_flags: set[str] | None = None,
-               red_flags_override: list[str] | None = None) -> dict:
+               red_flags_override: list[str] | None = None,
+               action_override: int | None = None) -> dict:
     art = row_artifacts(row, rf_kw_flags=rf_kw_flags)
     if bundle is None:
         rd_level = art["rd_level"]
@@ -72,6 +73,8 @@ def triage_one(row: dict, bundle: dict | None = None,
                 "reasoning": [], "vital_rules": []}
     if red_flags_override is not None:
         art["red_flags_override"] = red_flags_override
+    if action_override is not None:
+        art["action_override"] = action_override
     res = D.apply_final(art, bundle)
     return {"triage_level": res["level"], "department": res["department"],
             "red_flags": res["red_flags"], "confidence": res["confidence"],
@@ -87,10 +90,32 @@ def predict_batch(data_dir: str, bundle: dict | None) -> pd.DataFrame:
     rows = []
     keyword_rows = frame_keywords(df) if bundle else [set() for _ in range(len(df))]
     flag_rows = apply_red_flag_policies(df, bundle) if bundle else [None] * len(df)
+    action_rows = None
+    if bundle:
+        arts = [row_artifacts(row, rf_kw_flags=keyword_rows[i])
+                for i, row in enumerate(df.to_dict(orient="records"))]
+        X = pd.DataFrame([a["feat_row"] for a in arts]).fillna(-1.0)
+        probs = bundle["level_model"].estimator.predict_proba(X)
+        classes = list(bundle["level_model"].estimator.classes_)
+        if classes != [1, 2, 3, 4, 5]:
+            aligned = np.zeros((len(X), 5))
+            for j, cls in enumerate(classes): aligned[:, int(cls) - 1] = probs[:, j]
+            probs = aligned
+        q_rows = bundle["calib"].transform(probs)
+        floors = [int(a["rd_level"]) if a["rd_level"] in (1, 2, 3) else None for a in arts]
+        unassessable = np.array([a["rd_abstain"] for a in arts], dtype=bool)
+        cap = bundle.get("max_abstain_rate")
+        if cap is None:
+            policy_file = ROOT / "FULL_CODE" / "h1_triage" / "reports" / "abstain_policy.json"
+            if policy_file.exists():
+                cap = json.loads(policy_file.read_text(encoding="utf-8")).get("chosen_cap")
+        action_rows = D.choose_actions(q_rows, bundle["p_assess"], floors, unassessable,
+                                       max_abstain_rate=cap)
     for idx, r in df.iterrows():
         res = triage_one(r.to_dict(), bundle=bundle,
                          rf_kw_flags=keyword_rows[idx],
-                         red_flags_override=flag_rows[idx])
+                         red_flags_override=flag_rows[idx],
+                         action_override=int(action_rows[idx]) if action_rows is not None else None)
         rows.append({
             "visit_id": r["visit_id"],
             "triage_level": str(res["triage_level"]),

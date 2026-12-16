@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+npm --prefix FULL_CODE/web run scan:secrets

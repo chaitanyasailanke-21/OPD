@@ -5,7 +5,8 @@ from typing import Any, Mapping
 
 import pandas as pd
 
-from FULL_CODE.h1_triage.baseline import RF_KEYWORDS
+from .keywords import RF_KEYWORDS
+from .text_features import extract
 from .vitals import _age_years, clean
 
 
@@ -58,6 +59,26 @@ def frame_keywords(frame: pd.DataFrame) -> list[set[str]]:
     return [keyword_flags(row) for row in frame.to_dict(orient="records")]
 
 
+def _symptom_gate(row: Mapping[str, Any], code: str) -> bool:
+    """Prevent text models from turning vitals or demographic correlations into symptom labels."""
+    feature = {
+        "RF_RESP_DISTRESS": "rf_resp_distress",
+        "RF_ECLAMPSIA_SIGNS": "rf_eclampsia_signs",
+    }.get(code)
+    if feature is None:
+        return True
+    signals = extract(
+        chief_complaint=_text(row.get("chief_complaint")),
+        known_conditions=_text(row.get("known_conditions")),
+        current_medications=_text(row.get("current_medications")),
+        age_years=_age_years(row.get("age_years"), row.get("age_months")),
+        age_months=row.get("age_months"),
+        sex=_text(row.get("sex")),
+        pregnant=_text(row.get("pregnant")),
+    )
+    return bool(signals.get(feature, 0.0))
+
+
 def apply_red_flag_policies(frame: pd.DataFrame, bundle: Mapping[str, Any]) -> list[list[str]]:
     """Apply the saved per-code keyword/model policies to a whole batch."""
     policies = bundle.get("rf", {})
@@ -79,6 +100,10 @@ def apply_red_flag_policies(frame: pd.DataFrame, bundle: Mapping[str, Any]) -> l
             hits = kw_hits
         else:
             hits = [False] * len(frame)
+        if code in {"RF_RESP_DISTRESS", "RF_ECLAMPSIA_SIGNS"}:
+            records = frame.to_dict(orient="records")
+            hits = [bool(hit) and _symptom_gate(records[i], code)
+                    for i, hit in enumerate(hits)]
         for i, hit in enumerate(hits):
             if hit:
                 output[i].add(code)

@@ -21,6 +21,7 @@ import { scoreModel } from './score';
 import { decide } from './abstain';
 import { buildExplanation } from './explain';
 import lexiconData from './lexicon.json';
+import sharedRedFlagLexicon from '../../../h1_triage/utils/red_flag_lexicon.json';
 
 // Re-export types used by other modules
 export type { CleanIntake, FahrenheitSuspect, RawVitals } from './sanitize';
@@ -165,7 +166,11 @@ const lexicon = (lexiconData as { version: string; entries: LexiconEntry[] }).en
  * the lexicon patterns are already written to match the natural form.
  */
 function normalizeText(text: string): string {
-  return text.toLowerCase().replace(/\s+/g, ' ').trim();
+  return text.toLowerCase()
+    .replace(/(.)\1{2,}/gu, '$1')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /**
@@ -187,11 +192,23 @@ export function matchLexicon(text: string, entries: LexiconEntry[]): string[] {
       ...entry.patterns.hi,
       ...entry.patterns.transliteration,
     ];
-    if (allPatterns.some((p) => normalised.includes(p.toLowerCase()))) {
+    if (allPatterns.some((p) => normalised.includes(normalizeText(p)))) {
       matched.push(entry.id);
     }
   }
-  return matched;
+
+  // Share the extra high-specificity aliases with the Python H1 text layer.
+  const shared = sharedRedFlagLexicon as {
+    chestPain: { patterns: string[] };
+    respiratoryDistress: { patterns: string[] };
+  };
+  if (shared.chestPain.patterns.some((pattern) => normalised.includes(normalizeText(pattern)))) {
+    matched.push('chest_pain');
+  }
+  if (shared.respiratoryDistress.patterns.some((pattern) => normalised.includes(normalizeText(pattern)))) {
+    matched.push('shortness_of_breath');
+  }
+  return [...new Set(matched)];
 }
 
 // ---------------------------------------------------------------------------

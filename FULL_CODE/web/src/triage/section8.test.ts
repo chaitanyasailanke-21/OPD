@@ -5,6 +5,12 @@ const evalRule = (rule: string, vitals: Parameters<typeof cleanVitals>[0], age =
   expect(evaluateSection8(cleanVitals(vitals), age, pregnant, distress).ruleIds).toContain(rule);
 
 describe('Section 8 vital escalation mirror', () => {
+  it('keeps SBP 40 as usable and escalates a normal complaint to Level 1', () => {
+    const vitals = cleanVitals({ sbp: 40 });
+    expect(vitals.sbp).toBe(40);
+    expect(evaluateSection8(vitals, 30).levelFloor).toBe(1);
+  });
+
   it.each([
     ['SPO2_CRITICAL_85', { spo2: 84 }, 30, false, false],
     ['SPO2_CRITICAL_90_RESP', { spo2: 89 }, 30, false, true],

@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "chestPain": {
+    "patterns": [
+      "chest pn",
+      "seene me dard",
+      "chhati me dard",
+      "सीने में दर्द",
+      "छाती में दर्द"
+    ]
+  },
+  "respiratoryDistress": {
+    "patterns": [
+      "saans nahi aa rahi",
+      "sans nahi aa rahi",
+      "saans lene me takleef",
+      "sans lene me taklif",
+      "dam phoolna",
+      "सांस नहीं आ रही",
+      "साँस नहीं आ रही",
+      "सांस लेने में तकलीफ",
+      "साँस लेने में तकलीफ",
+      "दम फूलना"
+    ]
+  },
+  "eclampsia": {
+    "explicitPatterns": [
+      "eclampsia",
+      "pre eclampsia",
+      "preeclampsia",
+      "postpartum eclampsia"
+    ],
+    "dangerSymptoms": [
+      "severe headache",
+      "sudden severe headache",
+      "blurred vision",
+      "vision blurred",
+      "dhundla dikhna",
+      "dhundla nazar",
+      "face swelling",
+      "hand swelling",
+      "face hand swelling",
+      "chehre par sujan",
+      "haath me sujan",
+      "upper abdominal pain",
+      "fits",
+      "दौरा",
+      "झटके",
+      "धुंधला दिखना",
+      "चेहरे पर सूजन",
+      "हाथ में सूजन"
+    ]
+  },
+  "dengue": {
+    "feverPatterns": ["fever", "bukhar", "bukhaar", "jwar", "jwaram"],
+    "durationPatterns": [
+      "day 2", "day 3", "day 4", "day 5", "day 6", "day 7",
+      "2 days", "3 days", "4 days", "5 days", "6 days", "7 days",
+      "2d", "3d", "4d", "5d", "6d", "7d",
+      "2 din", "3 din", "4 din", "5 din", "6 din", "7 din",
+      "do din", "teen din", "chaar din", "paanch din", "che din", "saat din"
+    ],
+    "warningPatterns": [
+      "abdominal pain", "severe abdominal pain", "pet dard", "pet me dard",
+      "persistent vomiting", "vomiting everything", "bar bar ulti", "lagatar ulti",
+      "bleeding gums", "bleeding nose", "gum bleeding", "nose bleeding",
+      "black stools", "black stool", "kala stool", "kali tatti",
+      "lethargy", "very drowsy", "restlessness", "giddiness", "chakkar",
+      "सुस्ती", "मसूड़ों से खून", "नाक से खून", "लगातार उल्टी", "पेट में दर्द"
+    ],
+    "alternateSourcePatterns": [
+      "loose motions", "loose motion", "diarrhoea", "diarrhea",
+      "burning urine", "urine burning", "peshab me jalan",
+      "vaginal discharge", "right lower abdomen", "right lower abdominal pain",
+      "jaundice", "yellow eyes", "पीली आंखें"
+    ]
+  }
+}

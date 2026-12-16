@@ -44,7 +44,8 @@ export function cleanVitals(input: VitalsInput): CleanVitals {
     [sbp, dbp] = [dbp, sbp];
     warnings.push('Systolic and diastolic pressure were reversed and have been swapped.');
   }
-  if (sbp !== undefined && (sbp < 50 || sbp > 260)) sbp = undefined;
+  // Keep this rules-only mirror aligned with Primer Section 7's usable BP range.
+  if (sbp !== undefined && (sbp < 20 || sbp > 260)) sbp = undefined;
   if (dbp !== undefined && (dbp < 20 || dbp > 160)) dbp = undefined;
   if (hr !== undefined && (hr < 25 || hr > 250 || hr === 0)) warnings.push('Pulse treated as missing.');
   const cleanHr = hr !== undefined && hr >= 25 && hr <= 250 && hr !== 0 ? hr : undefined;

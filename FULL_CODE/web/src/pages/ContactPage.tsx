@@ -9,6 +9,7 @@ interface ContactForm {
   topic: Topic | '';
   message: string;
   consent: boolean;
+  honeypot?: string;
 }
 
 export function validateContactForm(input: ContactForm): Record<string, string> {
@@ -18,8 +19,8 @@ export function validateContactForm(input: ContactForm): Record<string, string> 
   }
   if (!input.topic) errors.topic = 'Select a topic';
   const msg = input.message.trim();
-  if (msg.length < 10) errors.message = msg ? 'Message must be at least 10 characters' : 'Message is required';
-  if (msg.length > 2000) errors.message = 'Message must be under 2000 characters';
+  if (msg.length < 3) errors.message = msg ? 'Message must be at least 3 characters' : 'Message is required';
+  if (msg.length > 1000) errors.message = 'Message must be under 1000 characters';
   if (!input.consent) errors.consent = 'Consent is required to send';
   return errors;
 }
@@ -29,7 +30,7 @@ type PageState = 'idle' | 'pending' | 'success' | 'error';
 export function ContactPage() {
   useEffect(() => { document.title = 'Contact — Government Hospital TriageIQ'; }, []);
 
-  const [form, setForm] = useState<ContactForm>({ name: '', topic: '', message: '', consent: false });
+  const [form, setForm] = useState<ContactForm>({ name: '', topic: '', message: '', consent: false, honeypot: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [state, setState] = useState<PageState>('idle');
   const [errorMsg, setErrorMsg] = useState('');
@@ -39,10 +40,11 @@ export function ContactPage() {
     const e = validateContactForm(form);
     setErrors(e);
     if (Object.keys(e).length > 0) return;
+    if (form.honeypot?.trim()) { setErrorMsg('Could not send your message. Please try again.'); setState('error'); return; }
 
     setState('pending');
     try {
-      await submitContactMessage({ name: form.name.trim(), topic: form.topic as Topic, message: form.message.trim() });
+      await submitContactMessage({ name: form.name.trim(), topic: form.topic as Topic, message: form.message.trim(), honeypot: form.honeypot ?? '' });
       setState('success');
     } catch (err) {
       console.error('[ContactPage] submit failed', err);
@@ -134,12 +136,12 @@ export function ContactPage() {
             value={form.message}
             onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
             rows={5}
-            maxLength={2000}
+            maxLength={1000}
             aria-required="true"
             aria-describedby={errors.message ? 'err-message' : undefined}
             className={`w-full border ${errors.message ? 'border-red-400' : 'border-slate-300 dark:border-slate-600'} rounded-lg px-4 py-3 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary resize-none`}
           />
-          <p className="text-xs text-slate-400 mt-0.5 text-right">{form.message.length}/2000</p>
+          <p className="text-xs text-slate-400 mt-0.5 text-right">{form.message.length}/1000</p>
           {errors.message && <p id="err-message" role="alert" className="text-red-500 text-xs mt-1">{errors.message}</p>}
         </div>
 
@@ -161,6 +163,12 @@ export function ContactPage() {
           </label>
         </div>
         {errors.consent && <p id="err-consent" role="alert" className="text-red-500 text-xs">{errors.consent}</p>}
+
+        {/* TODO(CAPTCHA): add a server-verified challenge if abuse exceeds the database throttle. */}
+        <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+          <label htmlFor="contact-website">Leave this field empty</label>
+          <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={form.honeypot ?? ''} onChange={e => setForm(f => ({ ...f, honeypot: e.target.value }))} />
+        </div>
 
         <button
           type="submit"

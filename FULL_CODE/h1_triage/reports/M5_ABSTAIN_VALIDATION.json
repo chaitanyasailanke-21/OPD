@@ -1,0 +1,102 @@
+{
+  "created_utc": "2026-12-15T17:09:14.908357+00:00",
+  "validation_period": "2026-08-23 through 2026-08-29",
+  "cap_selected_from_training_oof": 0.1,
+  "score": {
+    "primary_score": 0.560278,
+    "primary_score_range": "[-0.6, 1.0], higher is better",
+    "emergency_recall": 0.8,
+    "n_true_emergencies": 215,
+    "n_missed_emergencies": 43,
+    "missed_emergency_examples": [
+      "OPD-HK7FZKA9",
+      "OPD-GOAR0V3X",
+      "OPD-8PC0HW5K",
+      "OPD-UES59HUM",
+      "OPD-DKLNSN6Y",
+      "OPD-NIWMTWHO",
+      "OPD-ZKOZVPHJ",
+      "OPD-VKQ5CFHK",
+      "OPD-D0FY0WO7",
+      "OPD-TQUJ65QN"
+    ],
+    "normalised_safety_score": 0.451351,
+    "team_cost": 4488.5,
+    "reference_cost_all_level4": 8181.0,
+    "mean_cost_per_case": 0.811224,
+    "department_accuracy": 0.684146,
+    "red_flag_micro_f1": 0.610526,
+    "red_flag_precision": 0.656109,
+    "red_flag_recall": 0.570866,
+    "exact_level_accuracy_non_abstained": 0.556426,
+    "n_scored": 5533,
+    "n_missing_predictions": 0,
+    "missing_prediction_examples": [],
+    "n_abstain": 553,
+    "n_abstain_on_unassessable": 20,
+    "n_unassessable_in_truth": 99,
+    "n_under_triage_non_emergency": 316,
+    "n_over_triage": 1841,
+    "cost_breakdown": {
+      "missed_emergencies": 860.0,
+      "under_triage_non_emergency": 644.0,
+      "over_triage": 2239.0,
+      "abstain": 745.5
+    },
+    "confusion_true_by_pred": {
+      "1": {
+        "1": 8,
+        "2": 9,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "ABSTAIN": 3
+      },
+      "2": {
+        "1": 0,
+        "2": 118,
+        "3": 11,
+        "4": 31,
+        "5": 1,
+        "ABSTAIN": 34
+      },
+      "3": {
+        "1": 0,
+        "2": 279,
+        "3": 458,
+        "4": 266,
+        "5": 6,
+        "ABSTAIN": 37
+      },
+      "4": {
+        "1": 1,
+        "2": 262,
+        "3": 190,
+        "4": 1754,
+        "5": 44,
+        "ABSTAIN": 232
+      },
+      "5": {
+        "1": 0,
+        "2": 29,
+        "3": 76,
+        "4": 1004,
+        "5": 433,
+        "ABSTAIN": 247
+      }
+    },
+    "weights": {
+      "safety": 0.6,
+      "emergency_recall": 0.2,
+      "department_accuracy": 0.1,
+      "red_flag_f1": 0.1
+    }
+  },
+  "strict_recall": 0.627906976744186,
+  "inclusive_recall": 0.8,
+  "explicit_level_1_2_precision": 0.19121813031161472,
+  "share_flagged": 0.22754382794144226,
+  "share_abstain": 0.09994577986625701,
+  "selection_note": "cap was fixed before validation scoring; validation result was not used to change it",
+  "judge_answer": "We abstain on 10.0% of validation patients because the calibrated expected cost of assigning a level is higher than referring the case to a nurse, and the primer requires referral when the case is unassessable. Training-only cross-validation fixed the cap before this score; ABSTAIN means clinician review, never an automated diagnosis."
+}

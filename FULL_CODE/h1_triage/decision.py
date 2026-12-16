@@ -87,6 +87,55 @@ def choose_action(q: np.ndarray, p_assess: float,
     return best_a
 
 
+def choose_actions(q_rows: np.ndarray, p_assess: float,
+                   floor_levels: list[Optional[int]],
+                   unassessable: np.ndarray,
+                   max_abstain_rate: Optional[float] = None) -> np.ndarray:
+    """Choose expected-cost actions for a batch, optionally limiting discretionary ABSTAINs.
+
+    Section 7 unassessable rows are always referred. For remaining rows, the
+    rate cap keeps the ABSTAIN decisions with the largest cost advantage over
+    their cheapest allowed numeric action; displaced rows receive that numeric
+    action. Stable row order breaks exact ties for reproducibility.
+    """
+    q_rows = np.asarray(q_rows, dtype=float)
+    forced = np.asarray(unassessable, dtype=bool)
+    if q_rows.ndim != 2 or q_rows.shape[1] != 5:
+        raise ValueError("q_rows must have shape (n, 5)")
+    if len(floor_levels) != len(q_rows) or len(forced) != len(q_rows):
+        raise ValueError("floors and unassessable must match q_rows")
+    if max_abstain_rate is not None and not 0 <= max_abstain_rate <= 1:
+        raise ValueError("max_abstain_rate must be None or between 0 and 1")
+
+    actions = np.zeros(len(q_rows), dtype=int)
+    advantages = np.full(len(q_rows), -np.inf, dtype=float)
+    discretionary = []
+    for i, q in enumerate(q_rows):
+        allowed_max = floor_levels[i] if floor_levels[i] in (1, 2, 3) else 5
+        numeric = min(range(1, allowed_max + 1), key=lambda a: (expected_cost(a, q, p_assess), a))
+        numeric_cost = expected_cost(numeric, q, p_assess)
+        abstain_cost = expected_cost(ABSTAIN, q, p_assess)
+        advantages[i] = numeric_cost - abstain_cost
+        actions[i] = 0 if abstain_cost <= numeric_cost + 1e-12 else numeric
+        if forced[i]:
+            actions[i] = 0
+        elif actions[i] == 0:
+            discretionary.append(i)
+
+    if max_abstain_rate is None:
+        return actions
+    # Forced Section 7 referrals can exceed the cap; only discretionary calls
+    # compete for the remaining total-batch budget.
+    slots = max(0, int(np.floor(max_abstain_rate * len(actions))) - int(forced.sum()))
+    keep = set(sorted(discretionary, key=lambda i: (-advantages[i], i))[:slots])
+    for i in discretionary:
+        if i not in keep:
+            allowed_max = floor_levels[i] if floor_levels[i] in (1, 2, 3) else 5
+            actions[i] = min(range(1, allowed_max + 1),
+                             key=lambda a: (expected_cost(a, q_rows[i], p_assess), a))
+    return actions
+
+
 # ── Per-class isotonic calibration of level probabilities ────────────────────
 
 class LevelCalibrator:
@@ -139,7 +188,11 @@ def apply_final(art: dict, bundle: dict) -> dict:
     floor = None
     if art["rd_level"] in (1, 2, 3):
         floor = int(art["rd_level"])
-    action = choose_action(q, bundle["p_assess"], floor_level=floor)
+    action = int(art["action_override"]) if "action_override" in art else choose_action(
+        q, bundle["p_assess"], floor_level=floor)
+    # Primer Section 7 marks genuinely unassessable intake as ABSTAIN before cost selection.
+    if art.get("rd_abstain", False):
+        action = 0
 
     # ── red flags: per-code policy selected from training OOF only ──────
     if "red_flags_override" in art:

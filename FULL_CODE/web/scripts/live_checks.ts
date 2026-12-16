@@ -19,8 +19,11 @@ function report(name: string, result: Result, evidence: string) {
   checks.push({ name, result, evidence });
   console.log(`${result}: ${name} — ${evidence}`);
 }
-function client() {
-  return createClient(url!, anonKey!, { auth: { persistSession: false, autoRefreshToken: false } });
+function client(clientToken = randomUUID()) {
+  return createClient(url!, anonKey!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { 'x-client-token': clientToken } },
+  });
 }
 async function login(id: string, password: string): Promise<SupabaseClient> {
   const instance = client();
@@ -31,6 +34,8 @@ async function login(id: string, password: string): Promise<SupabaseClient> {
 async function main() {
   const names = [
     'Anonymous table isolation', 'Anonymous pre-arrival/contact insert without read',
+    'Sixth anonymous insert rejected within 10 minutes', 'Oversized complaint rejected',
+    '12-digit number in public free text rejected', 'Filled contact honeypot rejected',
     'Nurse visit and bed access; nurse audit/settings denial', 'Admin audit read and settings write',
     'Audit log append-only', 'Competing bed holds and holder-only confirmation',
     'Driver token scope, wrong token and expiry', 'Case-status RPC exposes only stage and provisional level',
@@ -50,8 +55,43 @@ async function main() {
   const marker = `LIVE_CHECK:${randomUUID()}`;
   const ids = { visit: randomUUID(), bed: randomUUID(), trip: randomUUID(), expiredTrip: randomUUID(), contact: '', arrival: '' };
   const settingKeys: string[] = [];
+  const rateTestNames: string[] = [];
   let auditId: number | null = null;
   try {
+    phase = 'anonymous insert throttle and validation';
+    const rateMarker = `LIVE_CHECK:${randomUUID()}:rate`;
+    const rateClient = client();
+    const rateResults = [];
+    for (let index = 0; index < 6; index += 1) {
+      const name = `${rateMarker}:${index}`;
+      rateTestNames.push(name);
+      rateResults.push(await rateClient.from('pre_arrival').insert({
+        name, age: 30, sex: 'Other', travel_mode: 'Walking', emergency_types: ['Other'],
+        description: 'Synthetic rate probe', website: '',
+      }));
+    }
+    const acceptedRateRows = rateResults.filter(result => !result.error).length;
+    const rejectedRateRows = rateResults.filter(result => Boolean(result.error)).length;
+    const sixthRateCode = rateResults[5]?.error?.code;
+    report('Sixth anonymous insert rejected within 10 minutes', acceptedRateRows === 5 && rejectedRateRows === 1 && sixthRateCode === 'P0001' ? 'PASS' : 'FAIL', `Accepted ${acceptedRateRows}; rejected ${rejectedRateRows}; throttle code matched: ${sixthRateCode === 'P0001'}.`);
+
+    const oversized = await client().from('pre_arrival').insert({
+      name: `LIVE_CHECK:${randomUUID()}`, age: 30, sex: 'Other', travel_mode: 'Walking',
+      emergency_types: ['Other'], description: 'x'.repeat(501), website: '',
+    });
+    report('Oversized complaint rejected', oversized.error?.code === '42501' ? 'PASS' : 'FAIL', `A 501-character synthetic complaint received the validation denial: ${oversized.error?.code === '42501'}.`);
+
+    const phoneLikeText = await client().from('pre_arrival').insert({
+      name: `LIVE_CHECK:${randomUUID()}`, age: 30, sex: 'Other', travel_mode: 'Walking',
+      emergency_types: ['Other'], description: 'Synthetic text 123456789012', website: '',
+    });
+    report('12-digit number in public free text rejected', phoneLikeText.error?.code === '42501' ? 'PASS' : 'FAIL', `A synthetic 12-digit sequence received the validation denial: ${phoneLikeText.error?.code === '42501'}.`);
+
+    const filledHoneypot = await client().from('contact_messages').insert({
+      name: `LIVE_CHECK:${randomUUID()}`, topic: 'Technical issue', message: 'Synthetic honeypot probe', website: 'automated-entry',
+    });
+    report('Filled contact honeypot rejected', filledHoneypot.error?.code === '42501' ? 'PASS' : 'FAIL', `A filled synthetic honeypot received the validation denial: ${filledHoneypot.error?.code === '42501'}.`);
+
     phase = 'temporary synthetic test data';
     const now = new Date().toISOString();
     const visit = await nurse.from('visits').insert({ id: ids.visit, display_name: marker, complaint: 'Synthetic live check', level: '3', department: 'Emergency' }).select('id').single();
@@ -85,8 +125,8 @@ async function main() {
     report('Anonymous table isolation', isolated ? 'PASS' : auditId === null ? 'UNVERIFIED' : 'FAIL', auditId === null ? 'Probe rows were invisible; no audit row exists to verify that table.' : 'Seeded staff rows were invisible to the anon client.');
 
     phase = 'anonymous public inserts';
-    const arrivalInsert = await anon.from('pre_arrival').insert({ name: marker, age: 30, sex: 'Other', description: 'Synthetic live check' });
-    const contactInsert = await anon.from('contact_messages').insert({ name: marker, topic: 'live-check', message: 'Synthetic live check' });
+    const arrivalInsert = await anon.from('pre_arrival').insert({ name: marker, age: 30, sex: 'Other', travel_mode: 'Walking', emergency_types: ['Other'], description: 'Synthetic live check', website: '' });
+    const contactInsert = await anon.from('contact_messages').insert({ name: marker, topic: 'Technical issue', message: 'Synthetic live check', website: '' });
     const { data: createdArrival } = await admin.from('pre_arrival').select('id,case_code').eq('name', marker).maybeSingle();
     const { data: createdContact } = await admin.from('contact_messages').select('id').eq('name', marker).maybeSingle();
     ids.arrival = createdArrival?.id ?? '';
@@ -175,6 +215,7 @@ async function main() {
     if (settingKeys.length) await admin.from('settings').delete().in('key', settingKeys);
     if (ids.arrival) await admin.from('pre_arrival').delete().eq('id', ids.arrival);
     else await admin.from('pre_arrival').delete().eq('name', marker);
+    if (rateTestNames.length) await admin.from('pre_arrival').delete().in('name', rateTestNames);
     if (ids.contact) await admin.from('contact_messages').delete().eq('id', ids.contact);
     else await admin.from('contact_messages').delete().eq('name', marker);
     await nurse.auth.signOut(); await secondNurse.auth.signOut(); await admin.auth.signOut();
@@ -186,6 +227,8 @@ void main().catch(() => {
   if (checks.length === 0) {
     for (const name of [
       'Anonymous table isolation', 'Anonymous pre-arrival/contact insert without read',
+      'Sixth anonymous insert rejected within 10 minutes', 'Oversized complaint rejected',
+      '12-digit number in public free text rejected', 'Filled contact honeypot rejected',
       'Nurse visit and bed access; nurse audit/settings denial', 'Admin audit read and settings write',
       'Audit log append-only', 'Competing bed holds and holder-only confirmation',
       'Driver token scope, wrong token and expiry', 'Case-status RPC exposes only stage and provisional level',

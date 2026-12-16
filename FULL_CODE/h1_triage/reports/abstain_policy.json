@@ -1,0 +1,81 @@
+{
+  "created_utc": "2026-12-15T17:18:24.986544+00:00",
+  "source": "training-only 3-fold out-of-fold predictions",
+  "training_rows": 15922,
+  "caps": {
+    "uncapped": {
+      "primary_score": 0.564536,
+      "strict_recall": 0.240625,
+      "inclusive_recall": 0.7921875,
+      "precision_level_1_2": 0.24405705229793978,
+      "share_flagged": 0.2618389649541515,
+      "total_cost": 13261.0,
+      "n_abstain": 3538,
+      "n_rows": 15922,
+      "share_abstain": 0.22220826529330487,
+      "n_forced_unassessable": 51,
+      "components": {
+        "safety": 0.442839,
+        "emergency_recall": 0.792188,
+        "department_accuracy": 0.722888,
+        "red_flag_micro_f1": 0.681066
+      }
+    },
+    "15%": {
+      "primary_score": 0.566707,
+      "strict_recall": 0.5,
+      "inclusive_recall": 0.7828125,
+      "precision_level_1_2": 0.291970802919708,
+      "share_flagged": 0.21881673156638612,
+      "total_cost": 13046.5,
+      "n_abstain": 2388,
+      "n_rows": 15922,
+      "share_abstain": 0.14998115814596155,
+      "n_forced_unassessable": 51,
+      "components": {
+        "safety": 0.451851,
+        "emergency_recall": 0.782813,
+        "department_accuracy": 0.709275,
+        "red_flag_micro_f1": 0.681066
+      }
+    },
+    "10%": {
+      "primary_score": 0.557396,
+      "strict_recall": 0.603125,
+      "inclusive_recall": 0.778125,
+      "precision_level_1_2": 0.22533566841798014,
+      "share_flagged": 0.20757442532345183,
+      "total_cost": 13291.5,
+      "n_abstain": 1592,
+      "n_rows": 15922,
+      "share_abstain": 0.09998743876397438,
+      "n_forced_unassessable": 51,
+      "components": {
+        "safety": 0.441557,
+        "emergency_recall": 0.778125,
+        "department_accuracy": 0.687305,
+        "red_flag_micro_f1": 0.681066
+      }
+    },
+    "5%": {
+      "primary_score": 0.544527,
+      "strict_recall": 0.6796875,
+      "inclusive_recall": 0.7765625,
+      "precision_level_1_2": 0.17930750206100576,
+      "share_flagged": 0.2023615123728175,
+      "total_cost": 13697.0,
+      "n_abstain": 796,
+      "n_rows": 15922,
+      "share_abstain": 0.04999371938198719,
+      "n_forced_unassessable": 51,
+      "components": {
+        "safety": 0.42452,
+        "emergency_recall": 0.776563,
+        "department_accuracy": 0.663956,
+        "red_flag_micro_f1": 0.681066
+      }
+    }
+  },
+  "chosen_cap": 0.1,
+  "selection_rule": "smallest capped rate within 0.01 primary-score points of uncapped; otherwise best capped primary, ties to smaller cap"
+}

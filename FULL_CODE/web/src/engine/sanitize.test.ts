@@ -8,9 +8,10 @@
  *   node --import tsx --test src/engine/sanitize.test.ts
  */
 
-import { describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import assert from 'node:assert/strict';
 import { sanitizeIntake } from './sanitize.ts';
+import { assess } from './index.ts';
 import type { SanitizeInput } from './sanitize.ts';
 
 // ---------------------------------------------------------------------------
@@ -33,6 +34,31 @@ function makeInput(overrides: Partial<SanitizeInput> & { vitals?: SanitizeInput[
     ...overrides,
   };
 }
+
+describe('sanitizeIntake — primer SBP usable range', () => {
+  it('keeps SBP 40 usable and the hard-rule triage path returns Level 1', () => {
+    const cleaned = sanitizeIntake(makeInput({ vitals: { bloodPressureSys: 40 } }));
+    expect(cleaned.vitals.bloodPressureSys).toBe(40);
+
+    const result = assess({
+      age: 30, sex: 'F', sbp: 40, complaint: 'normal complaint',
+      conditions: [], medications: [],
+    });
+    expect(result.level).toBe(1);
+  });
+
+  it.each([19, 261])('treats SBP %i as missing with a warning', (sbp) => {
+    const result = sanitizeIntake(makeInput({ vitals: { bloodPressureSys: sbp } }));
+    expect(result.vitals.bloodPressureSys).toBeUndefined();
+    expect(result.missingVitals).toContain('Systolic BP');
+    expect(result.warnings.some((warning) => warning.includes('Systolic BP'))).toBe(true);
+  });
+
+  it.each([20, 260])('accepts SBP %i at the usable-range boundary', (sbp) => {
+    const result = sanitizeIntake(makeInput({ vitals: { bloodPressureSys: sbp } }));
+    expect(result.vitals.bloodPressureSys).toBe(sbp);
+  });
+});
 
 // ---------------------------------------------------------------------------
 // Test 1: Systolic BP = 0 → missing vital

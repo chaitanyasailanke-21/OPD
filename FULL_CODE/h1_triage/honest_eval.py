@@ -41,6 +41,14 @@ DATA_DIR = Path(os.environ.get("H1_DATA_DIR", ROOT / "data"))
 SPLIT_END_TRAIN = pd.Timestamp("2026-08-22 23:59:59")
 VALID_END = pd.Timestamp("2026-08-29 23:59:59")
 
+
+def configured_abstain_cap():
+    """Read the frozen training-OOF policy; never infer a cap from validation."""
+    policy_path = ROOT / "FULL_CODE" / "h1_triage" / "reports" / "abstain_policy.json"
+    if not policy_path.exists():
+        return None
+    return json.loads(policy_path.read_text(encoding="utf-8")).get("chosen_cap")
+
 THR_GRID = [0.05, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80]
 TAU_GRID = [0.0, 0.15, 0.25, 0.35, 0.45, 0.55, 0.70, 0.90, 1.01]
 
@@ -206,7 +214,7 @@ def fit_red_flag_policies(X_train, y_train: np.ndarray, kw_train: np.ndarray):
     fn = int(np.sum(~chosen_train & y_train.astype(bool)))
     den = 2 * tp + fp + fn
     oof_f1 = 2 * tp / den if den else 1.0
-    return rf_cfg, oof_f1
+    return rf_cfg, oof_f1, chosen_train
 
 
 def main():
@@ -236,6 +244,8 @@ def main():
 
     p_assess = float((tr["assessable"].astype(int) == 1).mean())
     print(f"[prior] P(assessable) = {p_assess:.4f}")
+    max_abstain_rate = configured_abstain_cap()
+    print(f"[abstain] frozen training-OOF max rate = {max_abstain_rate}")
 
     # ── (a)(b) level model + calibration + expected-cost actions ─────────
     lvl = make_level_model()
@@ -276,11 +286,12 @@ def main():
     kw_tr = np.array([[code in row for code in ALL_RF_CODES] for row in kw_tr_rows], dtype=bool)
     yflags_tr = red_flag_targets(tr["red_flags"])
     yflags_va = red_flag_targets(va["red_flags"])
-    rf_cfg, rf_oof_f1 = fit_red_flag_policies(Xtr_rf, yflags_tr, kw_tr)
+    rf_cfg, rf_oof_f1, rf_oof_predictions = fit_red_flag_policies(Xtr_rf, yflags_tr, kw_tr)
     bundle_va = {
         "level_model": D.EstimatorWrapper(lvl), "calib": cal,
         "dept_model": None, "dept_cfg": {"mode": "model", "tau": 0.0},
         "rf": rf_cfg, "rf_vectorizer": rf_vectorizer, "p_assess": p_assess,
+        "max_abstain_rate": max_abstain_rate,
     }
     rf_valid_predictions = apply_red_flag_policies(va, bundle_va)
     valid_matrix = np.zeros_like(yflags_va, dtype=bool)
@@ -309,13 +320,16 @@ def main():
 
     # ── assemble validation submission with the final policy ─────────────
     bundle_va["dept_model"] = D.EstimatorWrapper(dmodel)
+    floors_va = [int(a["rd_level"]) if a["rd_level"] in (1, 2, 3) else None for a in arts_va]
+    forced_va = np.array([bool(a["rd_abstain"]) for a in arts_va])
+    actions_va = D.choose_actions(q_va, p_assess, floors_va, forced_va, max_abstain_rate)
     rows = []
     for i in range(len(va)):
         art = dict(arts_va[i]); art["kw_flags"] = set(kw_va_rows[i])
         art["feat_row"] = arts_va[i]["feat_row"]
         art["rf_text"] = arts_va[i]["rf_text"]
         art["red_flags_override"] = rf_valid_predictions[i]
-        res = _apply(art, bundle_va, va.iloc[i])
+        res = _apply(art, bundle_va, va.iloc[i], action_override=int(actions_va[i]))
         rows.append({
             "visit_id": va.iloc[i]["visit_id"],
             "triage_level": str(res["level"]),
@@ -437,6 +451,7 @@ def main():
         "dept_cfg": {"mode": dept_mode, "tau": dept_tau},
         "rf": final_rf, "rf_vectorizer": final_rf_vectorizer,
         "p_assess": float((df["assessable"].astype(int) == 1).mean()),
+        "max_abstain_rate": max_abstain_rate,
     }
     D.save_bundle(bundle, str(BUNDLE_PATH))
 
@@ -444,11 +459,17 @@ def main():
     arts_test = artifacts_for(test)
     kw_test_rows = frame_keywords(test)
     rf_test_predictions = apply_red_flag_policies(test, bundle)
+    Xtest = build_feature_dataframe(test)
+    q_test = final_cal.transform(probs_matrix(final_lvl, Xtest))
+    floors_test = [int(a["rd_level"]) if a["rd_level"] in (1, 2, 3) else None for a in arts_test]
+    forced_test = np.array([bool(a["rd_abstain"]) for a in arts_test])
+    actions_test = D.choose_actions(q_test, bundle["p_assess"], floors_test, forced_test,
+                                    max_abstain_rate)
     rows = []
     for i in range(len(test)):
         art = dict(arts_test[i]); art["kw_flags"] = set(kw_test_rows[i])
         art["red_flags_override"] = rf_test_predictions[i]
-        res = _apply(art, bundle, test.iloc[i])
+        res = _apply(art, bundle, test.iloc[i], action_override=int(actions_test[i]))
         rows.append({
             "visit_id": test.iloc[i]["visit_id"],
             "triage_level": str(res["level"]),
@@ -524,7 +545,7 @@ def main():
     print("[report] FULL_CODE/web/docs/H1_RESULTS.md and FULL_CODE/h1_triage/reports/validation.json written")
 
 
-def _apply(art: dict, bundle: dict, row) -> dict:
+def _apply(art: dict, bundle: dict, row, action_override: int | None = None) -> dict:
     """Same final path for VALID and TEST rows."""
     X = pd.DataFrame([art["feat_row"]]).fillna(-1.0)
     probs = bundle["level_model"].estimator.predict_proba(X)
@@ -537,7 +558,8 @@ def _apply(art: dict, bundle: dict, row) -> dict:
     q = bundle["calib"].transform(probs)[0]
     floor = None
     if art["rd_level"] in (1, 2, 3): floor = int(art["rd_level"])
-    action = D.choose_action(q, bundle["p_assess"], floor_level=floor)
+    action = int(action_override) if action_override is not None else D.choose_action(
+        q, bundle["p_assess"], floor_level=floor)
 
     if "red_flags_override" in art:
         flags = sorted(set(art["red_flags_override"]))
