@@ -14,7 +14,6 @@ const NAV_LINKS = [
   { label: "About",       to: "/about"       },
   { label: "FAQs",        to: "/faqs"        },
   { label: "Contact",     to: "/contact"     },
-  { label: "Emergency",   to: "/arriving"   },
 ];
 
 const BRAND = "#14532D";

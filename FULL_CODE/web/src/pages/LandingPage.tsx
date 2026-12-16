@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, ArrowRight } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 
 const DEPARTMENTS = [
   'Emergency/Casualty', 'General Medicine', 'Paediatrics', 'Obstetrics & Gynaecology',
@@ -27,20 +27,19 @@ export const LandingPage: React.FC = () => (
           <div className="space-y-5 lg:col-span-7">
             <p className="text-sm font-semibold uppercase tracking-[0.12em] text-green-900 dark:text-green-300">Chandrapuri District Hospital</p>
             <h1 id="hero-heading" className="max-w-2xl text-balance text-3xl font-bold leading-tight text-slate-950 dark:text-white sm:text-4xl lg:text-[42px]">
-              Let the hospital know you are on the way
+              Emergency care starts with the right call.
             </h1>
             <p className="max-w-prose text-base leading-7 text-slate-700 dark:text-slate-200">
-              Share a few arrival details so the care team can prepare to receive you. A clinician will assess you when you arrive.
+              For a life-threatening emergency, call 108 or 112 first. A clinician will assess you when you arrive.
             </p>
             <div className="space-y-3 pt-1">
-              <Link
-                to="/arriving"
+              <a
+                href="tel:108"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#B42318] px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-[#912018] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800"
               >
                 <AlertCircle className="h-5 w-5" aria-hidden="true" />
-                I’m on my way — Emergency
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+                Call 108 — Emergency
+              </a>
               <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                 Life-threatening emergency: call <strong className="font-bold text-slate-950 dark:text-white">108</strong> or <strong className="font-bold text-slate-950 dark:text-white">112</strong> first.
               </p>

@@ -31,8 +31,6 @@ import { PageErrorAlert } from '../common/PageErrorAlert';
 import { ConditionSuggestions } from '../common/ConditionSuggestions';
 import { SymptomLanguageChips, SYMPTOM_LEXICON as LANGUAGE_SYMPTOMS } from '../common/SymptomLanguageChips';
 import { useLanguage } from '../../context/LanguageContext';
-import { ArrivingPanel } from './ArrivingPanel';
-import { AmbulanceMiniMapCard } from '../common/AmbulanceMiniMapCard';
 import { cleanVitals as cleanSection8Vitals, evaluateSection8, shouldAbstain } from '../../triage/section8';
 import { createArrivalTimestamp, createVisitCode } from '../../triage/visitIdentity';
 
@@ -520,11 +518,6 @@ export const TriagePage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-3 xl:grid-cols-[minmax(280px,0.8fr)_minmax(340px,1.2fr)]">
-        <ArrivingPanel compact />
-        <AmbulanceMiniMapCard />
-      </div>
-
       {/* Preset Test Scenarios */}
       <div className="bg-surface p-3.5 rounded-xl border border-border shadow-xs">
         <span className="text-xs font-bold uppercase tracking-wider text-text-muted block mb-2">

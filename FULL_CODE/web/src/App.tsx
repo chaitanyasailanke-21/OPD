@@ -32,8 +32,6 @@ import { StaffLoginPage } from './pages/StaffLoginPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { FAQsPage } from './pages/FAQsPage';
-import { PreArrivalPage, PreArrivalStatusPage } from './pages/PreArrivalPage';
-import { DriverPage } from './pages/DriverPage';
 import { PatientDetailPage } from './pages/PatientDetailPage';
 import { BedSetupPage } from './components/views/BedSetupPage';
 
@@ -56,7 +54,6 @@ import { MetricsPage }          from './components/views/MetricsPage';
 import { H1ReplayPanel }        from './components/views/H1ReplayPanel';
 import { ArrivalLogsPage }      from './components/views/ArrivalLogsPage';
 import { WaitingDisplayPage }   from './components/views/WaitingDisplayPage';
-import { AmbulancesPage }       from './pages/AmbulancesPage';
 
 export default function App() {
   return (
@@ -76,14 +73,11 @@ export default function App() {
                       <Route path="about"               element={<AboutPage />} />
                       <Route path="contact"             element={<ContactPage />} />
                       <Route path="faqs"                element={<FAQsPage />} />
-                      <Route path="arriving"             element={<PreArrivalPage />} />
-                      <Route path="arriving/status/:code" element={<PreArrivalStatusPage />} />
                     </Route>
 
                     {/* ── Standalone (no layout) ─────────────────────── */}
                     <Route path="staff/login" element={<StaffLoginPage />} />
                     <Route path="display"     element={<WaitingDisplayPage />} />
-                    <Route path="driver/:token" element={<DriverPage />} />
                     <Route path="403"         element={<ForbiddenPage />} />
                     <Route path="offline"     element={<OfflinePage />} />
 
@@ -97,7 +91,6 @@ export default function App() {
                       }
                     >
                       <Route index element={<Navigate to="triage" replace />} />
-                      <Route path="ambulances"              element={<AmbulancesPage />} />
                       <Route path="patients"            element={<PatientsPage />} />
                       <Route path="logs"                element={<ArrivalLogsPage />} />
                       <Route path="patients/:id"         element={<PatientDetailPage />} />

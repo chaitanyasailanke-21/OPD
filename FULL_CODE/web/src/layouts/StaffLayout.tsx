@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import {
   LayoutDashboard, Users, Stethoscope, BedDouble, Crosshair,
-  Building2, ListOrdered, FlaskConical, Ambulance,
+  Building2, ListOrdered, FlaskConical,
   BarChart3, FileCheck2, Tv, PhoneCall,
   ClipboardEdit, Cpu, PhoneForwarded, BrainCircuit,
 } from 'lucide-react';
@@ -48,7 +48,6 @@ const TAB_TO_ROUTE: Record<string, string> = {
   analytics: '/staff/analytics',
   'audit-log': '/staff/audit-log',
   settings: '/staff/settings',
-  'ambulances': '/staff/ambulances',
   replay: '/staff/replay',
 };
 
@@ -56,7 +55,6 @@ const STAFF_SEARCH_PAGES = [
   { label: 'Triage', path: '/staff/triage', tab: 'triage', keywords: 'quick intake' },
   { label: 'Queue', path: '/staff/queues', tab: 'queues', keywords: 'waiting called journey' },
   { label: 'Bed Board', path: '/staff/bed-board', tab: 'bed-board', keywords: 'beds ward' },
-  { label: 'Ambulances', path: '/staff/ambulances', tab: 'ambulances', keywords: 'trips drivers eta' },
   { label: 'Alerts', path: '/staff/alerts', tab: 'alerts', keywords: 'overdue overload' },
   { label: 'Patients', path: '/staff/patients', tab: 'patients', keywords: 'visit records' },
   { label: 'Logs', path: '/staff/logs', tab: 'logs', keywords: 'arrival timestamp consultation token' },
@@ -88,7 +86,6 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
       { id: 'replay', label: 'H1 Replay', icon: BrainCircuit },
       { id: 'queues', label: 'Queue', icon: ListOrdered, badge: activeQ },
       { id: 'bed-board', label: 'Bed Board', icon: BedDouble, subtext: `${icuAvail} ICU` },
-      { id: 'ambulances', label: 'Ambulances', icon: Ambulance },
       { id: 'alerts', label: 'Alerts', icon: AlertTriangle, badge: unackAlerts || undefined, badgeColor: 'bg-rose-600' },
       { id: 'patients', label: 'Patients', icon: Users, badge: patients.length },
       { id: 'logs', label: 'Logs', icon: FileText },
