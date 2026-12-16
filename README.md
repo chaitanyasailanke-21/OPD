@@ -21,6 +21,10 @@ Emergency recall is 84.65% counting nurse referrals (ABSTAIN) and 31.16% countin
 
 **Workload:** Level 1 or 2 predictions are 11.15% (617 visits; about 89 per 800-patient day); ABSTAIN is 19.07% (1,055; about 153 per 800); together they are 30.22% (1,672; about 242 per 800). There were 99 truly unassessable visits. Precision of explicit Level 1 or 2 calls was 10.86%. These are synthetic validation results, not clinical validation.
 
+### Limits
+
+These results use synthetic data and a simplified implementation of the hackathon primer, not a clinically validated protocol. ABSTAIN accounted for 19.07% of validation visits, and over-triage cost was 2,176.0 under the official score table. Small subgroups make fairness estimates uncertain. This prototype is not for clinical use; a clinician must assess every patient.
+
 ## Python pipeline
 
 The `data/` directory is intentionally absent from the package and Git. Obtain the approved synthetic H1 data pack and place the required files in `data/`: `intake_train.csv`, `train_labels.csv`, `intake_test.csv`, and optionally `arrival_log.csv`. Never add data CSVs or trained model files to Git.
