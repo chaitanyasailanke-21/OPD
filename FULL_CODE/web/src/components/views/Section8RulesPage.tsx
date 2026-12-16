@@ -3,12 +3,14 @@ import { CheckCircle2, Play, ShieldCheck, XCircle } from 'lucide-react';
 import { cleanVitals, evaluateSection8, type VitalsInput } from '../../triage/section8';
 
 type Level = 1 | 2 | 3;
-interface RuleCase { id: string; threshold: string; ageBand: string; level: Level; input: VitalsInput; age: number; pregnant?: boolean; respiratoryDistress?: boolean }
+interface RuleCase { id: string; expectedRuleId?: string; threshold: string; ageBand: string; level: Level; input: VitalsInput; age: number; pregnant?: boolean; respiratoryDistress?: boolean }
 
 export const SECTION8_SAMPLE_CASES: RuleCase[] = [
   { id: 'SPO2_CRITICAL_85', threshold: 'SpO₂ < 85%', ageBand: 'All ages', level: 1, input: { spo2: 84 }, age: 30 },
   { id: 'SPO2_CRITICAL_90_RESP', threshold: 'SpO₂ < 90% with respiratory distress', ageBand: 'All ages', level: 1, input: { spo2: 89 }, age: 30, respiratoryDistress: true },
   { id: 'SBP_SHOCK_80', threshold: 'Systolic BP < 80 mmHg', ageBand: '10 years and older', level: 1, input: { sbp: 79 }, age: 30 },
+  // Primer Section 7 accepts SBP 20–260; 40 must reach the Section 8 shock floor.
+  { id: 'SBP_SHOCK_40', expectedRuleId: 'SBP_SHOCK_80', threshold: 'Systolic BP 40 mmHg', ageBand: '10 years and older', level: 1, input: { sbp: 40 }, age: 30 },
   { id: 'SBP_PALS_NEONATE', threshold: 'Systolic BP < 60 mmHg', ageBand: 'Under 1 month', level: 1, input: { sbp: 59 }, age: 0.02 },
   { id: 'SBP_PALS_INFANT', threshold: 'Systolic BP < 70 mmHg', ageBand: '1 to 11 months', level: 1, input: { sbp: 69 }, age: 0.5 },
   { id: 'SBP_PALS_CHILD', threshold: 'Systolic BP < (70 + 2 × age) mmHg', ageBand: '1 to under 10 years', level: 1, input: { sbp: 71 }, age: 1 },
@@ -35,7 +37,7 @@ export const SECTION8_SAMPLE_CASES: RuleCase[] = [
 
 export function runSection8SampleCase(test: RuleCase) {
   const result = evaluateSection8(cleanVitals(test.input), test.age, test.pregnant, test.respiratoryDistress);
-  return result.levelFloor === test.level && result.ruleIds.includes(test.id);
+  return result.levelFloor === test.level && result.ruleIds.includes(test.expectedRuleId ?? test.id);
 }
 
 export const Section8RulesPage: React.FC = () => {

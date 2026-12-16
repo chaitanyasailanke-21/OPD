@@ -49,6 +49,7 @@ const TAB_TO_ROUTE: Record<string, string> = {
   'audit-log': '/staff/audit-log',
   settings: '/staff/settings',
   'ambulances': '/staff/ambulances',
+  replay: '/staff/replay',
 };
 
 const STAFF_SEARCH_PAGES = [
@@ -84,6 +85,7 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
   const allSections: { title: string; items: NavItem[] }[] = [
     { title: 'CARE', items: [
       { id: 'triage', label: 'Triage', icon: Stethoscope, badge: pendingTriage || undefined, badgeColor: 'bg-amber-500' },
+      { id: 'replay', label: 'H1 Replay', icon: BrainCircuit },
       { id: 'queues', label: 'Queue', icon: ListOrdered, badge: activeQ },
       { id: 'bed-board', label: 'Bed Board', icon: BedDouble, subtext: `${icuAvail} ICU` },
       { id: 'ambulances', label: 'Ambulances', icon: Ambulance },
@@ -194,7 +196,7 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
 };
 
 /* ─── Staff Header ────────────────────────────────────────────────────────── */
-const StaffHeader: React.FC = () => {
+const StaffHeader: React.FC<{ onQuickTriage: () => void }> = ({ onQuickTriage }) => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const {
@@ -365,6 +367,9 @@ const StaffHeader: React.FC = () => {
 
         {/* Right: language + role switcher + theme toggle + notifications + profile */}
         <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto min-w-0">
+          <button type="button" onClick={onQuickTriage}
+            className="min-h-[44px] rounded-lg bg-primary px-3 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label="Open Quick Triage">Quick Triage</button>
           <ThemeToggle compact />
 
           {/* Notifications */}
@@ -474,7 +479,7 @@ export const StaffLayout: React.FC = () => {
         <Sidebar onOpenDisplay={() => navigate('/display')} />
 
         <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-          <StaffHeader />
+          <StaffHeader onQuickTriage={() => setQuickTriageOpen(true)} />
           <main className="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto">
             <Outlet />
           </main>

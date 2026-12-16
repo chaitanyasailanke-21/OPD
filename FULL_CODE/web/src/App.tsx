@@ -53,6 +53,7 @@ import { AuditLogPage }         from './components/views/AuditLogPage';
 import { SettingsPage }         from './components/views/SettingsPage';
 import { Section8RulesPage }    from './components/views/Section8RulesPage';
 import { MetricsPage }          from './components/views/MetricsPage';
+import { H1ReplayPanel }        from './components/views/H1ReplayPanel';
 import { ArrivalLogsPage }      from './components/views/ArrivalLogsPage';
 import { WaitingDisplayPage }   from './components/views/WaitingDisplayPage';
 import { AmbulancesPage }       from './pages/AmbulancesPage';
@@ -101,6 +102,7 @@ export default function App() {
                       <Route path="logs"                element={<ArrivalLogsPage />} />
                       <Route path="patients/:id"         element={<PatientDetailPage />} />
                       <Route path="triage"              element={<TriagePage />} />
+                      <Route path="replay"              element={<H1ReplayPanel />} />
                       <Route path="bed-board"           element={<RealtimeBedBoardPage />} />
                       <Route path="queues"              element={<RealtimeQueuePage />} />
                       <Route path="alerts"              element={<AlertsPage />} />

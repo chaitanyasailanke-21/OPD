@@ -1007,6 +1007,7 @@ export const TriagePage: React.FC = () => {
                 </span>
               </div>
             </div>
+            <p className="text-sm font-medium text-text-muted">Decision support only. A clinician decides.</p>
 
             {/* Step 6 Abstention vs Level Hero */}
             {evalResult.abstained ? (
@@ -1017,7 +1018,7 @@ export const TriagePage: React.FC = () => {
                 <div className="flex items-center gap-2 text-[#B91C1C] dark:text-red-200">
                   <AlertTriangle className="w-5 h-5 shrink-0" />
                   <h4 className="font-bold text-sm">
-                    {evalResult.abstentionHeadline || 'Cannot assess — send to nurse now'}
+                    {evalResult.abstentionHeadline || 'Cannot assess. Send to nurse now.'}
                   </h4>
                 </div>
                 <ul className="space-y-1 text-xs text-red-900 dark:text-red-100 list-disc pl-4">
