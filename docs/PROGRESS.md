@@ -2,3 +2,4 @@ STEP 1 | FAIL | Added SBP 40 self-test, dynamic saved Metrics, Replay route/side
 STEP 2 | PASS | Hid browser-unverified pre-arrival, driver-link, and ambulance-map demo entry points; documented required browser verification in docs/KNOWN_LIMITS.md.
 STEP 3 | PASS | Aligned README, H1 reports, slide numbers, Metrics limits, and web validation.json to the M1 report values.
 STEP 4 | PASS | Ran eight synthetic DEMO cases through the current web engine and Section 8 overlay; recorded actual outputs and odd results in docs/DEMO_CASES.md without changing the engine. Lint, tests, and secret scan passed; build skipped because Vite reads .env.local.
+STEP 5 | FAIL | Vercel SPA configuration, empty public env template, lockfile, validation/replay JSON, and operating-curve assets are present and parse; fairness.json is absent, and no fairness numbers were fabricated. Vercel settings are documented in the master run; browser/deployment remains unverified.
