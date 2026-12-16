@@ -1,0 +1,455 @@
+follow these steps one by one 
+rules: Rules (short)
+Never open, print or commit .env or .env.local or any key or password.
+Never claim PASS for anything needing a browser, phone, Vercel, live Supabase or Lighthouse. Write UNVERIFIED and say what I must click.
+Do NOT run any model training or long job. Do NOT retrain. Do NOT regenerate submission/H1_predictions.csv. Do NOT touch data/*.
+Do NOT add features. Do NOT delete files unless a step says so. Hide anything broken instead of fixing it twice.
+After EVERY step: run lint, tests, build (build only if it does not read .env.local; otherwise skip and say so), then git add -A and git commit -m "<step name>". If git is read-only, print the commands for me.
+After EVERY step: append one line to docs/PROGRESS.md: STEP n | PASS/FAIL/UNVERIFIED | what changed.
+At start: read docs/PROGRESS.md if it exists and continue from the first step not marked done.
+If your remaining context is low, finish the current step, commit, write PROGRESS.md and print NEXT STEP: n. Then stop.
+Keep replies short: one table per step, no long explanations.
+
+
+
+now the steps are 
+E1. Inventory what the web app really calls
+Who: agent. When: first E task. Proof: a table of every engine entry point and who calls it.
+PASTE THIS  |  E1
+Obey docs/AGENT_RULES.md. Task E1. Do not change any code in this task; only report.
+1. List every file under FULL_CODE/web/src/engine and everything that imports it. Show the import graph in a table: file, what it exports, who imports it.
+2. Identify the old logistic model (model.json, 9 coefficients, 35-tag lexicon, AimsDepartment types, 10 departments, "GH triage engine" naming) and every screen that still uses it (QuickTriageDialog.tsx, TriagePage.tsx and any others).
+3. List the components that are imported nowhere (the audit found 9: CriticalAlertBanner, DisclaimerBanner, LanguageToggle, ArrivingNowBanner, SeatMapBedBoard, QueueEscalationTimer, TermsPage, DisclaimerPage, H1ReplayPanel). Check App.tsx and the router to confirm.
+4. Check whether any filter hides old rule names or department names in the UI and list it.
+5. Print the 13 official departments from the primer and the departments used in the web code, side by side.
+6. Recommend the smallest change that makes every triage screen use one engine. Do not do it yet.
+
+E2. Rewrite the TypeScript engine as a rules-only mirror of the Python layer
+Who: agent. When: after E1. Proof: parity test on 500 rows passes; the old engine is deleted from the build.
+PASTE THIS  |  E2
+Obey docs/AGENT_RULES.md. Task E2. The web triage page must run ONE engine: a TypeScript mirror of the Python rules-only layer.
+1. Implement in src/engine: vital cleaning (zero BP, 96 degrees as 96 F converted, Fahrenheit detection, swapped systolic and diastolic, typos like SpO2 999), the Section 8 vital rules by age band and pregnancy, the 30 RF_ codes from the shared lexicon file created in S5, the 13 official departments, the ABSTAIN rule per primer Section 7, and the escalate-only principle.
+2. Load the lexicon from the same JSON as Python so the two cannot drift. Add a test that fails if the files differ.
+3. Delete the old engine, model.json, the tag lexicon and every label filter that hid old rule names. Remove types named AimsDepartment.
+4. Write or restore the parity test: export 500 training rows from Python (visit_id, inputs, level, red flags, department) to FULL_CODE/web/tests/parity_500.json, then assert TypeScript equals Python for level, red-flag set and department. Print mismatches by field.
+5. Add a "source of truth" comment at the top of the engine file: "Mirror of utils/rules_engine.py. If you change one, change both and run the parity test."
+6. Run the 34 regression cases through the TypeScript engine and show the table. Rules-only results should match the Python rule layer.
+
+E3. Replay panel for the real Python model (Option B)
+Who: agent. When: after E2. Proof: pick a test visit and see the real model output next to the live rules result.
+PASTE THIS  |  E3
+Obey docs/AGENT_RULES.md. Task E3. H1ReplayPanel.tsx is the only bridge between the Python output and the app, but it is imported nowhere, and it splits red flags and known conditions on "|" while the submission and data use ";".
+1. Create a build script scripts/make_replay_json.py that reads submission/H1_predictions.csv and the public test inputs and writes FULL_CODE/web/public/h1-replay.json (visit_id, inputs shown, Python level, department, red flags, confidence). Do not include anything that is not in the official pack.
+2. Mount H1ReplayPanel in the router at /staff/replay and in the sidebar under Safety. Fix the split to use ";".
+3. The panel shows two columns for a chosen visit_id: "Model (Python pipeline, produced the submission)" and "Live rules-only engine (runs in this browser)". Highlight differences in level and say which output wins in the product: the more urgent of the two.
+4. Add a plain-language banner: "The website runs the hard rules live. The full machine-learning model runs offline in Python and its output is replayed here from the submission file."
+5. Add a test that loads three visits and checks both columns render.
+6. Report the replay JSON size; if it is above 3.5 MB, shrink it by dropping unused columns.
+
+E4. Fix and wire the unused components that matter, delete the rest
+Who: agent proposes; you approve deletions. Proof: no orphan components, build passes.
+PASTE THIS  |  E4
+Obey docs/AGENT_RULES.md. Task E4. Using the list from E1, decide for each of the 9 unimported components: MOUNT (if it supports the demo), MERGE, or DELETE. Propose only; do not delete anything until I reply "approved".
+1. Table: component, size, what it does, last used, recommendation, reason.
+2. Mount CriticalAlertBanner and DisclaimerBanner on the triage page if they are small and tested; these support the safety story ("Decision support only. A clinician decides.").
+3. Mark LanguageToggle, SeatMapBedBoard, QueueEscalationTimer, ArrivingNowBanner, TermsPage, DisclaimerPage as DELETE or HIDE unless the queue and bed board (Part 7) use them.
+4. After I approve, delete the approved ones, delete FULL_CODE/web/src/types/index.js (a 77-byte duplicate of index.ts), run the build and the tests, and show the result.
+
+E5. Python inference service for the real model (Option A, part 1)
+Who: agent. When: only if you have time. Proof: curl returns the same level as the offline pipeline for 50 visits.
+PASTE THIS  |  E5
+Obey docs/AGENT_RULES.md. Task E5. Create FULL_CODE/h1_triage/serve/app.py using FastAPI with one endpoint POST /triage.
+1. Request: the same fields as the triage form (vitals, age in years and months, sex, pregnancy, arrival mode, complaint, conditions, medicines). Validate with pydantic; reject text longer than 500 characters.
+2. Response: level (1 to 5 or ABSTAIN), department, red flags, calibrated emergency probability, which rule fired, reasons, model version, latency in ms.
+3. Load models/h1_bundle.pkl at startup from a path in an environment variable. Never commit the bundle. If the file is missing, start in "rules-only" mode and say so in every response.
+4. The endpoint must apply the Section 8 floor: the returned level is the more urgent of rules and model.
+5. Add CORS for the site origin only; no wildcard. Add a simple per-IP rate limit and a health check at /health.
+6. Write a script that sends 50 training visits to the service and compares each result with the offline pipeline; report mismatches. Add the pytest for it.
+7. Write the exact commands to run it locally. Hosting is the next task.
+
+E6. Connect the website to the service with a safe fallback (Option A, part 2)
+Who: agent. When: after E5. Proof: the badge on the triage page says which engine answered.
+PASTE THIS  |  E6
+Obey docs/AGENT_RULES.md. Task E6.
+1. Add src/engine/client.ts with function triage(input) that first runs the local rules-only engine (instant), then calls VITE_TRIAGE_API_URL if set (timeout 2 seconds).
+2. If the API answers, show the model result; the final level is the more urgent of the local rules and the API result. If it fails or times out, show the local result with a visible badge "Offline mode: hard rules only".
+3. Show a small label on every result: "Engine: Model + rules" or "Engine: Rules only". Never show a result without that label.
+4. Never block the nurse: if the API is slow, the local result is shown first and the model result updates it when it arrives; a change of level triggers a visible highlight.
+5. Add tests with a mocked API: success, timeout, malformed response, API returning a less urgent level than the rules (must be ignored).
+6. Document the environment variable in .env.example (empty value).
+
+E7. Parity and drift guard
+Who: agent. When: after E2 and E6. Proof: one command fails the build if Python and TypeScript disagree.
+PASTE THIS  |  E7
+Obey docs/AGENT_RULES.md. Task E7.
+1. Add a script scripts/check_parity.sh that exports 500 fixed training rows, runs the Python rule layer, runs the TypeScript engine, and compares level, red-flag set, department and ABSTAIN status.
+2. Add a second parity set made of the 34 regression cases in Appendix A and 30 hand-built edge cases (every Section 8 boundary: SpO2 exactly at threshold, pulse at threshold, age exactly on a band edge, 2 years minus 1 day, pregnancy flag with male sex, blank text).
+3. Make the check part of npm test and of the CI workflow in T6.
+4. On a mismatch print a readable table: case id, field, Python value, TypeScript value.
+
+E8. Host the inference service 
+Who: you and agent. When: after E6 and only if there is time. Proof: live site shows "Model + rules".
+PASTE THIS  |  E8
+Obey docs/AGENT_RULES.md. Task E8. Propose, do not execute, a hosting plan for the FastAPI service with these constraints: free or very cheap, the 57 MB model is stored outside git (object storage or a build-time download from a private URL), secrets only in the host’s environment settings, and cold start under 15 seconds.
+1. Compare three options in a table (for example Render, Fly.io, Hugging Face Spaces, a small VPS): cost, cold start, how the model file is supplied, ease of rollback.
+2. Write a Dockerfile and a .dockerignore that excludes data, .env and the venv. Show the image size.
+3. Write the deployment steps as a numbered list I can follow, with a final smoke test using curl.
+4. List what happens to the demo if the host is down (the offline fallback from E6).
+
+
+
+
+then do these: 
+C1. Triage console layout and result card
+Who: agent. When: after E2. Proof: screenshot at 1280 and 1536 px; result shows level, department, rules fired, reasons, latency.
+PASTE THIS  |  C1
+Obey docs/AGENT_RULES.md. Task C1. Rebuild /staff/triage with three zones.
+1. Left, intake: SpO2, pulse, systolic, diastolic, temperature; age in years and months; sex; pregnancy (only when relevant); arrival mode; complaint in any language; known conditions; medicines. Large inputs, keyboard tab order, and a "not measured" tick for each vital. Inputs 44 px tall with labels above.
+2. Centre, result: a big level badge (64 px) showing the number and the word (for example "2 Emergent"), the department, red-flag chips that open a one-line definition, the list of Section 8 rules that fired by name, a plain-language reason list, the engine label from E6, and latency in milliseconds in small grey text. The result panel sticks to the top while the form scrolls.
+3. Right, arrivals: patients on their way, or recent assessments if arrivals are not built; collapses under the form on small screens.
+4. Bottom bar: "Accept and add to queue", "Override with reason" (at least 10 characters), a Quick Triage hint. Lowering a Level 1 or 2 asks for a second confirmation.
+5. Show data-quality warnings next to the affected input (for example "Systolic 0 treated as not measured").
+6. Never use colour alone: the badge has a number and a word, errors have an icon.
+
+C2. Quick Triage dialog (Ctrl+Q, Alt+Q fallback)
+Who: agent. When: after C1. Proof: you time yourself under 30 seconds on case A, by keyboard only.
+PASTE THIS  |  C2
+Obey docs/AGENT_RULES.md. Task C2. The problem statement gives the nurse under 60 seconds.
+1. A dialog with: name (optional), age, gender (press M, F or O), complaint, and an optional vitals row opened with V.
+2. A seconds counter starts when the dialog opens. The result appears while the nurse types, in the dialog.
+3. Enter accepts and adds the patient to the queue. Esc closes. Focus is trapped inside the dialog and returns to the previous element on close. A header button opens it too.
+4. Ctrl+Q is reserved by some browsers; Alt+Q is the fallback and the button always works. Show the shortcut hint in the button tooltip.
+5. Use the same engine and the same result component as the console. No second code path.
+6. Add a Playwright test that opens the dialog by keyboard, types case A, reads the result, presses Enter, and checks the queue contains the patient.
+
+C3. Language chips (offline, removable)
+Who: agent. When: after C1. Proof: typing "chhati noppi, bukhar" shows two chips; removing one changes the result.
+PASTE THIS  |  C3
+Obey docs/AGENT_RULES.md. Task C3.
+1. As the nurse types, show a chip for each recognised symptom: the typed word and its English meaning (for example "chhati noppi: chest pain", "bukhar: fever"). Use the shared lexicon from S5 so there is one list.
+2. Chips are removable; removing a chip re-runs the engine without that symptom and updates the result.
+3. Support English, Hinglish, Devanagari and Telugu-transliterated words that appear in the lexicon. Work with no network.
+4. Unrecognised words are not shown as chips; show a small hint "3 words not recognised" that opens the list.
+5. Add unit tests for ten inputs, including a misspelling and an SMS-style form.
+
+C4. Rules page with a live self-test
+Who: agent. When: after E2. Proof: press Run self-test and see green ticks for every rule.
+PASTE THIS  |  C4
+Obey docs/AGENT_RULES.md. Task C4. This is the clearest way to "show the hard-coded rules" required by the statement.
+1. A readable table of every Section 8 rule: condition, level, age band, pregnancy condition. Generate the table from the same data the engine uses, not from a copy.
+2. The cost table: missed emergency 20, under-triage 2 per level, over-triage 1 per level up to 4, abstain 0 when emergency or unassessable and 1.5 otherwise. The abstention rule in plain words.
+3. A "Run self-test" button: for each rule, create a sample patient that should trigger it, run the engine, show pass or fail with the actual level. Include boundary cases and the SBP 40 case from S4.
+4. If any self-test fails, show it in red with the actual output; do not hide it.
+5. A line at the bottom: "These rules are fixed in code. The model can raise urgency but can never lower a level set by a rule."
+
+C5. Metrics page, recall first, loaded from one file
+Who: agent. When: after M1 and M4. Proof: every number on the page equals reports/RESULTS_TABLE.md.
+PASTE THIS  |  C5
+Obey docs/AGENT_RULES.md. Task C5. Admin and Safety roles only. Load every number from public/validation.json so the page, README and slides always agree. No decorative charts.
+1. Top: two numbers side by side, 56 px: "Emergency recall counting nurse referrals" and "Emergency recall, explicit Level 1 or 2 only", with the counts (for example 196 of 215 and 62 of 215).
+2. Four smaller tiles: primary score, safety, department accuracy, red-flag F1, each with the baseline beside it.
+3. Workload: share predicted Level 1 or 2 versus the true share (about 4%), share abstained, and the number per 800-patient day.
+4. The operating curve image from M7 and the ablation table from M11.
+5. A table of recall by age band, sex and complaint style from M12, with gaps flagged.
+6. A Limits box: synthetic data, simplified primer, the missed emergencies and their patterns, why over-triage is high, not for clinical use.
+7. A footer line showing the date and commit hash from the JSON.
+
+C6. Override with reason and the audit trail
+Who: agent. When: after C1. Proof: an override appears in the patient audit tab with who, when and why.
+PASTE THIS  |  C6
+Obey docs/AGENT_RULES.md. Task C6.
+1. Override needs a reason of at least 10 characters. Lowering a Level 1 or 2 requires a second confirmation and a stronger reason (at least 20 characters) and creates an alert for the admin.
+2. Every login, accept and override writes an audit entry with: user role, time, patient id, old and new level, reason, engine version. Never store passwords, tokens or full complaint text in the audit log.
+3. The patient page shows the full trail in an Audit tab.
+4. Verify with the live checks that a nurse cannot edit or delete audit rows.
+5. Add tests for the validation rules and the confirmation flow.
+
+C7. Case A to H: record the real outputs
+Who: agent runs the engine; you check. Proof: docs/DEMO_CASES.md with real outputs.
+PASTE THIS  |  C7
+Obey docs/AGENT_RULES.md. Task C7. Do NOT trust my expected levels. Run each case through the engine and write down what it really outputs.
+1. Cases: A possible heart attack (58-year-old man, "chhati noppi, ghabrahat", sweating, pulse 128, SpO2 91, systolic 94). B messy vitals (adult, "bukhar", BP 0, temperature 96). C pregnancy danger (28-year-old, pregnant, severe headache, blurred vision, BP 164/112). D sick infant (6 months, fever 38.9, feeding poorly). E snake bite ("saanp ne kaata", any age). F atypical presentation (62-year-old diabetic, "gas, pet mein jalan", sweating). G mild case (24-year-old, "zukaam, halka bukhar", normal vitals). H cannot assess (blank complaint, one vital).
+2. For each: level, department, red flags, rules that fired, warnings and the engine label.
+3. If any case gives a result that would look wrong in front of a judge, list it clearly. Do not change the engine to fix a demo case without asking me.
+4. Save to docs/DEMO_CASES.md and use the same data in the seed script (D5).
+
+C8. Empty states, errors and offline behaviour on every judge page
+Who: agent. When: after C1 to C6. Proof: pages never show a blank screen or a raw error.
+PASTE THIS  |  C8
+Obey docs/AGENT_RULES.md. Task C8.
+1. Visit every route and list what shows when data is missing, the network fails, or the user lacks a role.
+2. For each, add an EmptyState with one line saying what is missing and one button to fix it. Use skeleton bars for loading, never a page-covering spinner.
+3. Add an error boundary that shows a short message and a "Reload" button and logs a non-sensitive error id.
+4. Add a global connection chip in the header (online, offline).
+5. Test by turning off the network in Playwright: the triage page must still work with the local rules engine.
+
+C9. Safety wording audit
+Who: agent. When: after C1 to C8. Proof: a list of every place that says anything clinical, with the fix.
+PASTE THIS  |  C9
+Obey docs/AGENT_RULES.md. Task C9.
+1. Search all screens, emails, toasts, errors and public pages for statements that could mislead: "diagnosis", "treatment", "safe", "no risk", "AI-powered", "accurate", "guaranteed".
+2. List each place, the exact text, and a replacement. Typical replacements: "Decision support only. A clinician decides.", "Estimated", "Cannot assess. Send to nurse now."
+3. Check that ABSTAIN never reads as "low priority" and that no screen shows a low level without the warning "Re-triage if the condition changes."
+4. Check the public pre-arrival form: self-reported vitals can only raise urgency; the form collects no phone, email or Aadhaar; the consent text is plain.
+5. Apply the replacements and show the diff.
+
+then Reproduce and own the numbers
+M1. One authoritative results table (reproduce baseline, validation and submission format)
+Who: you run on your own machine; agent writes the script. When: first ML task. Proof: a single reports/RESULTS_TABLE.md that every other document copies from.
+PASTE THIS  |  M1
+Obey docs/AGENT_RULES.md. Task M1. Python and the data pack live on my machine, not in your sandbox, so write the scripts and tell me exactly what to run; do not claim any number you did not run.
+1. Write scripts/reproduce.py with three subcommands: baseline-valid (run the organizers’ baseline on the validation week 2026-08-23 to 2026-08-29 and score it with the official evaluate.py), mine-valid (run my pipeline on the same rows and score it the same way), and format-check (run the official load_submission on submission/H1_predictions.csv).
+2. Output reports/RESULTS_TABLE.md with: primary score; the four components (safety, emergency recall, department accuracy, red-flag F1); cost breakdown (missed emergencies at 20 each, under-triage at 2 per level, over-triage at 1 per level up to 4, abstain at 1.5 when not needed); counts of Level 1 or 2 calls, ABSTAIN calls, truly unassessable cases; strict recall (Level 1 or 2 only) and ABSTAIN-inclusive recall; precision of explicit Level 1 or 2 calls; and the same table for the baseline.
+3. Also write reports/validation.json with the same numbers, and copy it to FULL_CODE/web/public/validation.json.
+4. Put a header in RESULTS_TABLE.md with the date, the git commit hash and the command used so the table can be reproduced.
+5. Tell me the exact commands. After I paste the output back, you will update the README, Metrics page and slides from this one file and from nothing else.
+
+M2. Cost breakdown and top confusions on the validation week
+Who: agent writes analysis script. When: after M1. Proof: a table of where each cost point comes from.
+PASTE THIS  |  M2
+Obey docs/AGENT_RULES.md. Task M2. Using the validation predictions from M1, write scripts/cost_breakdown.py that prints and saves reports/COST_BREAKDOWN.md.
+1. Total cost and its split: missed emergencies, under-triage, over-triage, ABSTAIN cost on visits that were not unassessable, ABSTAIN cost on unassessable visits (zero).
+2. Share of total cost that is ABSTAIN (the audit found about 34.5%).
+3. Top five confusions between predicted and true level, with counts and cost.
+4. A 5 by 5 plus ABSTAIN confusion matrix.
+5. A list of the visits that cost the most (top 25), with age, complaint, vitals and true and predicted levels, but only for READING. Do not use the validation week to choose thresholds or rules.
+6. A short plain-language paragraph: "Where the cost comes from", written so I can say it aloud to a judge.
+
+4.3 Fix level accuracy first: audit the rules against the labels
+This is the roadmap’s biggest unexplored lever. The primer says labels came from applying its rules to the true clinical state. A faithful implementation should explain most vitals-driven labels. Level accuracy near 58% suggests a rules or cleaning mismatch.
+M3. Audit each Section 8 rule against the TRAINING labels
+Who: agent. When: before changing any model. Proof: a table of violations per rule.
+PASTE THIS  |  M3
+Obey docs/AGENT_RULES.md. Task M3. Use TRAINING data only.
+1. For every training visit where the vitals are clean after utils/vitals.py cleaning and at least one Section 8 vital rule fires, compare the rule’s level to the true level. A rule is violated when the true level is LESS urgent than the rule says, and under-fired when the true level is MORE urgent and no rule fired.
+2. Report, per rule: number of times it fired, number of violations, violation rate, and the 5 most common (age band, true level) pairs among violations.
+3. Separately report the share of training visits whose true level is explained exactly by the rules alone (rule level equals true level) and the share where the rules give a level within 1.
+4. For each rule with a violation rate above 10%, check three possible causes: wrong threshold or age band, a cleaning step that changed the value (Fahrenheit conversion, swapped systolic and diastolic, zero BP), or the label depending on a condition we ignore (pregnancy, arrival mode, age in months). Print an example for each cause.
+5. Propose changes but do not apply them yet. For each proposed change, estimate on training data how many levels it would fix and break.
+6. Write the result to reports/RULES_VS_LABELS.md.
+
+M3b. Apply the proven rule and cleaning fixes and re-measure
+Who: agent. When: after you approve the proposals from M3. Proof: level accuracy on TRAINING out-of-fold rises; validation scored once.
+PASTE THIS  |  M3b
+Obey docs/AGENT_RULES.md. Task M3b. I approve these proposals from reports/RULES_VS_LABELS.md: (paste the numbers of the proposals you approve).
+1. Apply only approved changes to the Python rules and mirror them in the TypeScript engine.
+2. Re-run the rules-vs-labels audit and show before and after: violation rate per rule, rules-explained share, and level accuracy on training.
+3. Re-run the 34 regression cases and the 500-row parity test.
+4. Run the full pipeline on the validation week ONCE and log it in the experiment log. Keep the change only if all gates in docs/H1_RESULTS.md pass: primary score at least the previous value, strict recall not lower, department accuracy at least 0.65, red-flag F1 at least 0.63, no leakage.
+5. If a gate fails, revert and write down why.
+
+4.4 Make ABSTAIN honest
+M4. Report strict recall and ABSTAIN-inclusive recall everywhere
+Who: agent. When: right after M1. Proof: README, Metrics page and results file all show both numbers.
+PASTE THIS  |  M4
+Obey docs/AGENT_RULES.md. Task M4. The headline "emergency recall 0.9116" is true but 62% of it comes from ABSTAIN. A judge will find that, so we show it first.
+1. Define in docs/H1_RESULTS.md: strict recall = true emergencies predicted Level 1 or 2 divided by all true emergencies; inclusive recall = strict plus true emergencies predicted ABSTAIN. Show the numbers from reports/RESULTS_TABLE.md only.
+2. Update the README headline and the Metrics page so the sentence is: "Emergency recall is X% counting nurse referrals (ABSTAIN) and Y% counting only explicit Level 1 or 2 calls."
+3. Add the "workload" line: share of patients predicted Level 1 or 2, share ABSTAIN, and the share of both together, plus the number per 800-patient day.
+4. Do not change the model in this task.
+
+M5. Cap ABSTAIN with a documented policy and re-run honest evaluation
+Who: agent. When: after M4 and M3b. Proof: a table comparing abstain caps 22%, 15%, 10%, 5% with primary score and strict recall.
+PASTE THIS  |  M5
+Obey docs/AGENT_RULES.md. Task M5. The expected-cost rule currently abstains on 22.3% of validation visits, while only 1.8% are truly unassessable.
+1. On TRAINING out-of-fold predictions only, implement a parameter max_abstain_rate. When the expected-cost rule would abstain more than that share, keep only the cases with the highest expected-cost advantage for ABSTAIN and give the rest their lowest-cost level.
+2. Always abstain on primer Section 7 unassessable cases (blank complaint with fewer than the minimum usable vitals) regardless of the cap.
+3. For caps of uncapped, 15%, 10% and 5%, report on training out-of-fold predictions: primary score, strict recall, inclusive recall, precision of Level 1 or 2 calls, share flagged, total cost.
+4. Pick the cap with a written rule BEFORE seeing validation: for example "the largest cap that loses less than 0.01 of primary score on training out-of-fold". Write the rule down first in docs/ABSTAIN_POLICY.md.
+5. Run the validation week once with the chosen cap and log it. If primary score drops, report the drop honestly; do not tune the cap on validation.
+6. Write the one-paragraph answer I will give a judge: "Why do you abstain on X% of patients?"
+
+M6. Strict-recall model: a dedicated emergency classifier
+Who: agent. When: after M5. Proof: higher strict recall at the same flag rate on training out-of-fold.
+PASTE THIS  |  M6
+Obey docs/AGENT_RULES.md. Task M6. Goal: catch more true emergencies with explicit Level 1 or 2 calls, not with ABSTAIN. Use TRAINING data only.
+1. Build a binary model "emergency or not" (true Level 1 or 2). Features: TF-IDF word and character n-grams of complaint, known conditions and medicines; vital distances to age-specific danger thresholds; missing-value flags; age band and age in months for infants; pregnancy; arrival mode; interactions (diabetes with sweating or confusion, pregnancy with headache or high BP, infant with fever, ambulance arrival with chest pain).
+2. LightGBM with time-based cross-validation (train on earlier days, test on later days). Fix the random seed and record the library versions.
+3. Calibrate on out-of-fold predictions only (isotonic or Platt). Report a reliability table: predicted probability bins versus observed rate.
+4. Report AUC-PR, and recall at fixed flag rates of 5%, 10%, 15% and 20% of patients, on training out-of-fold.
+5. Compare with the current model at the same flag rates. Keep the new model only if it gives higher recall at equal flag rate and its calibration is no worse.
+6. Keep the Section 8 rules as a floor: the final level is the more urgent of rules and model.
+
+M7. Operating-point curve: workload versus recall
+Who: agent. When: after M6. Proof: one chart and one table you can show judges.
+PASTE THIS  |  M7
+Obey docs/AGENT_RULES.md. Task M7. Produce the chart the roadmap calls the most useful answer to "How is this triage?". Use TRAINING out-of-fold predictions.
+1. For flag thresholds from 2% to 40% of patients flagged Level 1 or 2, compute strict emergency recall, share abstained at each cap from M5, and nurse workload per 800-patient day.
+2. Draw reports/operating_curve.png (matplotlib, plain style, thin lines, labelled axes, no gradients) and save the underlying table as reports/operating_curve.csv.
+3. Mark three points: the metric-optimal point (where the cost table is lowest), the point I chose, and a "hospital alternative" with a smaller flag rate. Show the recall lost and the workload saved at each.
+4. Add a short paragraph for the README: "The scoring metric makes a missed emergency 20 times worse than over-triage, so the best score flags anyone above about 8 to 10 percent risk. A real hospital would choose its own balance; here is the curve."
+5. Copy the PNG and CSV to FULL_CODE/web/public/ so the Metrics page can show them.
+
+4.5 Improve department, red flags, calibration and fairness
+M8. Department classifier above 0.75
+Who: agent. When: after M6. Proof: department accuracy on training out-of-fold and one validation run.
+PASTE THIS  |  M8
+Obey docs/AGENT_RULES.md. Task M8. Department accuracy passes the baseline by only a few points (0.681 versus 0.644). The primer lists 13 departments; Level 1 and 2 still route to Emergency or Casualty.
+1. Train a multiclass classifier on TF-IDF word and character n-grams plus age band, sex, pregnancy and arrival mode. Try logistic regression and LightGBM; keep the simpler one unless the difference is above 0.01 on out-of-fold.
+2. Add a rule layer for obvious cases (pregnancy to Obstetrics, infants to Paediatrics, injuries to Orthopaedics or Casualty) only where the primer or the training data support it.
+3. Report accuracy per department, the confusion matrix, and the five most confused pairs with example complaints.
+4. Check that the department list in the code is exactly the 13 official departments and that no old-project department names (such as the 10 AimsDepartment values) remain.
+5. Validation week scored once. Keep the change only if the gates pass.
+
+M9. Red-flag classifiers with per-code thresholds
+Who: agent. When: after M8. Proof: red-flag F1 at or above 0.63 on validation, with per-code results table.
+PASTE THIS  |  M9
+Obey docs/AGENT_RULES.md. Task M9. Red-flag F1 is 0.631 (precision 0.658, recall 0.606). Four codes have policy "none" in the audit.
+1. List all 30 RF_ codes with their training frequency and current precision and recall. Identify the four codes with policy "none" and say why.
+2. Train one binary classifier per code that has at least 50 positive training examples; for rarer codes use keyword rules only. Choose a per-code threshold to maximise F1 on training out-of-fold predictions.
+3. Combine classifiers with the keyword rules (union for safety-critical flags, intersection where a flag is noisy). Document the choice for each code in docs/H1_RESULTS.md.
+4. Report micro F1 and per-code F1. Highlight codes below 0.3.
+5. Validation week scored once.
+
+M10. Calibration evidence and confidence intervals
+Who: agent. When: after M6. Proof: a reliability table and 95% intervals for headline metrics.
+PASTE THIS  |  M10
+Obey docs/AGENT_RULES.md. Task M10.
+1. Plot and tabulate calibration for the emergency probability on training out-of-fold: 10 bins, predicted versus observed, count per bin, Brier score.
+2. Compute 95% bootstrap confidence intervals (1000 resamples, fixed seed) on the validation week for: primary score, strict recall, inclusive recall, department accuracy, red-flag F1. The audit estimated about plus or minus 4 points on recall (196 of 215).
+3. Save reports/calibration.png, reports/confidence_intervals.md, and copy a one-table summary into docs/H1_RESULTS.md.
+4. Write one honest sentence about what the intervals mean: "With 215 emergencies, recall has a wide interval; small differences between versions are not meaningful."
+
+M11. Ablation ladder: baseline, rules only, rules plus text model, full
+Who: agent. When: after M6 to M10. Proof: a table judges can read in ten seconds.
+PASTE THIS  |  M11
+Obey docs/AGENT_RULES.md. Task M11. The audit says there are no ablations. Build the ladder and report it on the validation week (one run per rung, logged).
+1. Rung 0: the organizers’ baseline. Rung 1: rules only (Section 8 vitals plus red-flag keywords). Rung 2: rules plus the text classifier. Rung 3: rules plus the full model with calibration. Rung 4: the final system with the ABSTAIN cap.
+2. For each rung report: primary score, strict recall, inclusive recall, precision of Level 1 or 2 calls, share flagged, share abstained, department accuracy, red-flag F1.
+3. Add 95% intervals from M10.
+4. Write the one-sentence conclusion for each rung: "This layer adds X because Y".
+5. Save as reports/ABLATION.md and a compact version for the Metrics page.
+
+M12. Fairness table and honest limits
+Who: agent. When: after M11. Proof: a table by age band, sex and complaint style, with gaps flagged.
+PASTE THIS  |  M12
+Obey docs/AGENT_RULES.md. Task M12.
+1. Compute strict recall, inclusive recall, over-triage rate and cost by age band (under 2, 2 to 14, 15 to 59, 60 and above), sex, and complaint style (English, Hinglish, Devanagari, other). Define how you detect each style and print the number of emergencies in each group.
+2. Flag any group whose recall is more than 0.05 below the best group. Your own report already shows a Devanagari gap (15 emergencies, 86.7% recall); state that small groups have wide intervals.
+3. For each flagged group, either apply a mitigation tested on training out-of-fold (extra Devanagari n-grams, extra keywords) or list it under Limits with the reason.
+4. Write the Limits box used on the Metrics page: synthetic data, simplified primer, thresholds come from the data pack, no labs or imaging, small subgroups, not for clinical use.
+5. Save to docs/H1_RESULTS.md and FULL_CODE/web/public/fairness.json.
+
+M13. Reproducible training and a bundle that is not in git
+Who: agent. When: before packaging. Proof: one command trains, one predicts, one evaluates; a fresh clone plus data reproduces the submission.
+PASTE THIS  |  M13
+Obey docs/AGENT_RULES.md. Task M13. The 57 MB h1_bundle.pkl is in git history and a fresh clone does not contain it. The statement says models stay out of the zip.
+1. Create a Makefile or scripts with exactly three commands: train (writes models/h1_bundle.pkl, ignored by git), predict (writes submission/H1_predictions.csv), evaluate (runs the official scorer on the validation week).
+2. Fix all random seeds; save a manifest (python version, library versions, data file hashes, git commit) to models/MANIFEST.json.
+3. Add a check that predict refuses to run if the bundle manifest does not match the data hashes.
+4. Write the README section "Reproduce the submission" with these three commands and the expected output lines.
+5. Report how long each command takes and the peak memory.
+6. Do NOT regenerate submission/H1_predictions.csv unless I ask. Show how to compare a regenerated file to the committed one (row count, differing rows).
+
+M14. Final retrain and submission check
+Who: you and agent, at the very end. Proof: a valid file and numbers that match everywhere.
+PASTE THIS  |  M14
+Obey docs/AGENT_RULES.md. Task M14. Only run this when all earlier ML tasks are finished and I say so.
+1. Retrain on all training rows. Regenerate submission/H1_predictions.csv.
+2. Check: 8,872 rows, unique visit_ids, 5 columns, valid department names and RF_ codes separated by semicolons, confidence between 0 and 1, ABSTAIN rows with an empty department.
+3. Run the official format check (load_submission) and print the result.
+4. Run evaluate.py on the validation predictions. Write the numbers to reports/RESULTS_TABLE.md and copy them to README, docs/H1_RESULTS.md, FULL_CODE/web/public/validation.json and the slide numbers file docs/SLIDE_NUMBERS.md. All four must be identical.
+5. Print a diff of the old and new submission: number of rows with a changed level, and the count of rows that moved to or from ABSTAIN.
+
+
+Secrets and hygiene
+S1. Rotate leaked secrets (you do this by hand; the agent only checks)
+Who: You. When: today, before sharing any folder. Proof: new keys work, old keys fail.
+PASTE THIS  |  S1
+MANUAL STEPS FOR ME (do not ask the agent to do these):
+1. Supabase dashboard > Project Settings > API: rotate the service-role (secret) key. Update only my local .env.local and the Vercel environment settings, never the repository.
+2. Change the nurse and admin passwords: at least 10 characters, different from each other, not used anywhere else.
+3. If a Gemini key was ever in a file I zipped or pushed, rotate it in Google AI Studio.
+4. Delete any older zip that contains .env.local.
+
+THEN PASTE THIS TO THE AGENT:
+Obey docs/AGENT_RULES.md. Task S1-check. Do NOT open any .env file. Using only git commands and file-name listing:
+1. Run: git log --all --name-only --pretty=format: | sort -u | grep -i -E "\.env|secret|key|password" and list any matching file names that were ever committed.
+2. Run: git ls-files | grep -i -E "\.env" and confirm only .env.example is tracked.
+3. Search tracked files (not .env files) for these patterns and report file and line number only, never the matching value: "service_role", "SUPABASE_SERVICE_ROLE_KEY", "eyJ", "sk-", "AIza".
+4. Confirm .gitignore ignores .env, .env.*, !.env.example, *.pkl, data/*.csv, node_modules, dist, .venv, __pycache__.
+5. Report whether anything needs history cleanup. Propose commands; do not run them.
+
+S2. Add a secret scanner to the build and a pre-commit check
+Who: agent. When: after S1. Proof: scan passes on a clean repo and fails when you plant a fake key.
+PASTE THIS  |  S2
+Obey docs/AGENT_RULES.md. Task S2. In FULL_CODE/web add a script scripts/secret_scan.mjs and npm scripts "scan:secrets" and "prebuild".
+1. The scanner walks the repository tracked files and the dist/ folder (if present) and fails with a non-zero exit code if it finds: a JWT-looking string starting with "eyJ" and longer than 100 characters, the text SUPABASE_SERVICE_ROLE_KEY with an assigned value, "sk-" followed by 20+ characters, "AIza" followed by 30+ characters, or any file named .env or .env.local that is tracked.
+2. It must NEVER print the matching value; print only file path, line number and the rule name.
+3. Wire it so npm run build runs the scan first (prebuild), and add a root-level git pre-commit hook script in scripts/hooks/pre-commit with a one-line install note in README (do not install it automatically).
+4. Add a test that creates a temp file containing a fake key (assembled from pieces so it does not trip the scanner itself), runs the scanner on it, and expects failure; then removes the file.
+5. Report the scan result on the current repo. List false positives and how you avoided them.
+
+S3. Close the open anonymous inserts (rate limit and validation)
+Who: agent writes SQL and function; you run SQL in the Supabase editor. When: after S1. Proof: live check shows spam is blocked.
+PASTE THIS  |  S3
+Obey docs/AGENT_RULES.md. Task S3. The tables pre_arrival and contact_messages currently allow anonymous inserts with "with check (true)" and no rate limiting.
+1. Write a SQL delta file FULL_CODE/supabase/003_limit_anon_inserts.sql (do not run it). It must: replace "with check (true)" with checks on length (complaint 3 to 500 chars, message 3 to 1000 chars), allowed enumerations, age range 0 to 120, and block any column that could hold phone, email or Aadhaar numbers (reject values matching 10+ digits in free text).
+2. Add a per-client throttle: either (a) a Postgres function that counts inserts per hashed client token in the last 10 minutes and rejects above 5, or (b) route the insert through the existing Vercel serverless function with an in-memory plus header-based limiter. Choose the simpler one and explain why.
+3. Add a honeypot field (hidden input) and reject submissions that fill it.
+4. Add a CAPTCHA hook point but do not add a third-party dependency; leave a clear TODO and document it in docs/SECURITY.md.
+5. Extend scripts/live_checks to include: 6th insert in 10 minutes is rejected; oversized text is rejected; a 12-digit number in free text is rejected.
+6. Tell me exactly what to paste in the Supabase SQL editor and in what order. Mark live behaviour UNVERIFIED until I run the checks.
+
+S4. Fix the SBP below 50 bug in Python and TypeScript (T25)
+Who: agent. When: first correctness fix. Proof: T25 returns Level 1; parity test still passes.
+PASTE THIS  |  S4
+Obey docs/AGENT_RULES.md. Task S4. Bug: utils/vitals.py clean() treats systolic BP below 50 as missing, but the primer Section 7 usable range is 20 to 260. src/engine/sanitize.ts uses 50 to 300. A visit with SBP 40 becomes "missing" and falls to Level 3 instead of Level 1.
+1. First write a failing test (pytest in tests/test_vitals.py and vitest in the web engine) for: SBP 40 with a normal complaint must return Level 1 via the Section 8 hard rule; SBP 19 and SBP 261 must be treated as invalid (missing) with a warning; SBP 20 and 260 must be accepted.
+2. Change only the SBP range in utils/vitals.py to 20 to 260, with a comment citing primer Section 7. Mirror the same range in the TypeScript sanitizer. Check the primer ranges for the other vitals (SpO2, pulse, temperature, diastolic) and list any other mismatch, but DO NOT change them without telling me.
+3. Run the 34 cases in Appendix A of docs/REGRESSION_CASES.md (create the file from the table I give you if missing) and report which results changed. T25 must now be Level 1 and nothing that passed before may fail.
+4. Run the 500-row parity test between Python and TypeScript and show the output.
+5. Do NOT regenerate submission/H1_predictions.csv in this task. Tell me whether the SBP fix would change any submission row (count rows with SBP between 20 and 49).
+
+S5. Fix the rule-layer NLP misses (T03, T10, T31, T34)
+Who: agent. When: after S4. Proof: the four cases return Level 1 or 2; no previously passing case regresses.
+PASTE THIS  |  S5
+Obey docs/AGENT_RULES.md. Task S5. The Python rule layer (utils/red_flags.py and rules_engine.py) misses four synthetic emergencies: T03 breathing difficulty, T10 pregnancy with headache, blurred vision and BP 150/100, T31 dengue warning signs on day 4, T34 SMS-style chest pain. The primer says chest pain, breathlessness and pregnancy danger signs are red flags.
+1. Print the current text of each of the four cases and the RF_ codes the primer expects for them.
+2. Improve the keyword and pattern layer: add spelling variants and SMS-style forms (e.g. "chst pain", "cp", "saans nahi aa rahi", "sans lene me takleef", "breathless", "dam phoolna"), Hinglish and Devanagari forms, and a small normaliser that lowercases, strips repeated characters and common punctuation. Keep patterns in one data file (utils/lexicon.json or similar) so the TypeScript engine can import the same list.
+3. For T10: define a pregnancy-danger rule: pregnant AND (severe headache OR blurred vision OR swelling OR fits) AND (SBP >= 140 OR DBP >= 90 OR any one danger symptom with missing BP) must escalate to Level 2 and flag RF_ECLAMPSIA_SIGNS. Check the primer for the exact threshold and follow the primer, not my example.
+4. For T31: dengue warning signs (fever for 3+ days with bleeding, severe abdominal pain, persistent vomiting, lethargy) must escalate to at least Level 2 only if the primer lists it; otherwise record it as a known limit in docs/H1_RESULTS.md and do NOT invent a rule.
+5. Measure precision on TRAINING data: for each new pattern report how many training visits it matches and what share are true Level 1 or 2. Reject any pattern whose training precision is below the training base rate of emergencies.
+6. Re-run all 34 regression cases and show a before/after table. Also report any new false alarms on the 34 cases.
+
+S6. Stop spurious red flags (T20, T21, T28)
+Who: agent. When: after S5. Proof: flags only fire for the reasons the primer gives.
+PASTE THIS  |  S6
+Obey docs/AGENT_RULES.md. Task S6. The rule layer fires RF_RESP_DISTRESS on T20 and T21 purely from low SpO2, and RF_ECLAMPSIA_SIGNS on T28 (pregnant, BP 165/112, no symptoms). Red-flag F1 is a scored component, so a wrong flag costs precision, but a missing flag costs recall.
+1. Read the primer definitions of RF_RESP_DISTRESS and RF_ECLAMPSIA_SIGNS and quote them in your report.
+2. For each flag, list every code path that can set it (vitals path, keyword path, model path). Show the line numbers.
+3. Decide for each whether the vitals-only trigger is justified by the primer. If the primer defines the flag by symptom, do not set it from a vital alone: let the vital raise the LEVEL (safety) but not the RED FLAG label. If the primer defines it by vitals, keep it.
+4. Measure on TRAINING data: for each current trigger, report precision and recall against the true red-flag labels with and without the vitals-only path. Keep whichever gives the higher F1 on training out-of-fold predictions. Do not look at the validation week.
+5. Re-run the 34 cases and show before/after. The Level assignments for T20, T21 and T28 must remain Level 1 or 2 (safety floor).
+
+S7. Remove dead code and make rd_abstain a documented decision
+Who: agent. When: after S6. Proof: no unused functions; ABSTAIN logic documented in one place.
+PASTE THIS  |  S7
+Obey docs/AGENT_RULES.md. Task S7. Known issues from the audit: rules_engine.py has dead code (l5_signals, a line setting complaint_norm = str(feat).lower()); Section 7 ABSTAIN logic is computed as rd_abstain but decision.apply_final ignores it; the final submission imports RF_KEYWORDS from FULL_CODE/h1_triage/baseline.py, which is the organizers’ file.
+1. List every function, variable and import in rules_engine.py, red_flags.py, decision.py and utils/vitals.py that is never used. Show proof with a grep or a vulture run.
+2. Remove only the dead code you proved unused. Keep behaviour identical; show that the 500-row parity output and the 34 cases are byte-identical before and after.
+3. Create utils/keywords.py (or the lexicon file from S5) holding your own copy of RF_KEYWORDS with a header comment saying it started from the organizers’ baseline and listing what you added. Change the import so the pipeline no longer depends on baseline.py. Confirm baseline.py is untouched.
+4. For rd_abstain: write one paragraph in docs/ABSTAIN_POLICY.md describing exactly when the system abstains (primer Section 7 unassessable rule versus expected-cost rule), and either wire rd_abstain into decision.apply_final or delete it with a note. Ask me which before choosing if the choice changes predictions.
+5. Report the number of lines removed and the test results.
+
+S8. Security documentation and role tests in a real browser
+Who: agent writes tests; you run them. When: after S3. Proof: eight live checks PASS and browser tests pass.
+PASTE THIS  |  S8
+Obey docs/AGENT_RULES.md. Task S8. I have logged in once as the nurse. Do not read .env.local; the scripts read environment variables.
+1. Re-run npm run live:checks. For every check that does not PASS, diagnose it (missing policy, missing function, wrong role claim, missing audit row) and fix it with a small SQL delta file in FULL_CODE/supabase/. Tell me exactly what to run.
+2. Add a Playwright test for: wrong password shows one generic message ("Wrong ID or password"); five wrong attempts lock the form for 15 minutes; a nurse opening the audit-log, settings or metrics address sees a 403 page with no data; an admin opens them; a signed-out visitor is redirected to login; idle sign-out warns at 9 minutes and signs out at 10 (use a fake clock).
+3. Update docs/SECURITY.md with a table: protection, how it was tested, result, date. Include login, roles, row-level security, audit log, secret scan (S2), lockout, idle sign-out, anonymous insert limits (S3).
+4. Include an honest section "Known limits": prototype, no independent audit, Gemini receives complaint text unless redacted (see S9), service key only in local scripts.
+5. Mark everything that needs a live browser or live Supabase as UNVERIFIED until I paste the output.
+
+S9. Protect complaint text before it reaches Gemini
+Who: agent. When: after S3. Proof: unit test shows names, phone numbers and IDs are removed; an off switch exists.
+PASTE THIS  |  S9
+Obey docs/AGENT_RULES.md. Task S9. api/symptom-tags.ts sends the complaint text to the Gemini API. The statement says an LLM may only help read text, never set a level, and patient text can contain names and numbers.
+1. Add a redaction step before the call: remove sequences of 6 or more digits, email-like strings, URLs, and likely names introduced by "name is", "mera naam", "I am" followed by capitalised words. Cap length at 300 characters.
+2. Add an environment switch SYMPTOM_TAGS_PROVIDER = "local" or "gemini". Default to "local", which uses the offline lexicon only. The app must work with no network and no Gemini key.
+3. Make sure the Gemini response can only add symptom TAGS from an allowed list; it must never output a level or department. Validate the response against the allowed list and drop anything else.
+4. Log nothing from the complaint text on the server. Confirm no console.log prints it.
+5. Add unit tests for redaction with at least 10 inputs including Devanagari text and mixed digits. Report results.
+6. Add a plain-language line to the privacy page: "If enabled, short de-identified symptom text is sent to an external service to suggest tags. It never decides the triage level."
+
