@@ -76,6 +76,7 @@ declare module 'lucide-react' {
   export const ChevronUp: Icon;
   export const Circle: Icon;
   export const ClipboardList: Icon;
+  export const Cross: Icon;
   export const Clock: Icon;
   export const Cloud: Icon;
   export const Code: Icon;
@@ -94,6 +95,7 @@ declare module 'lucide-react' {
   export const Hash: Icon;
   export const Heart: Icon;
   export const HelpCircle: Icon;
+  export const Hospital: Icon;
   export const Home: Icon;
   export const Inbox: Icon;
   export const Info: Icon;
@@ -118,6 +120,7 @@ declare module 'lucide-react' {
   export const Package: Icon;
   export const Phone: Icon;
   export const PhoneCall: Icon;
+  export const PersonStanding: Icon;
   export const Pill: Icon;
   export const Plus: Icon;
   export const Printer: Icon;

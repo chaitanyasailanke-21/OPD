@@ -6,7 +6,7 @@
  * - Trip detail panel: status steps, ETA, Prepare Bed, Mark Arrived
  * - Unknown-patient trips raise an alert
  */
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from "react-leaflet";
 import L from "leaflet";
 import { useSearchParams, useNavigate } from "react-router-dom";
@@ -14,11 +14,11 @@ import { Plus, Copy, Check, Clock, ChevronRight } from "lucide-react";
 import { calcEta } from "../services/ambulanceEta";
 import { useHospital } from "../context/HospitalContext";
 import { supabase } from "../lib/supabase";
-import { createDriverTrip, driverUpdate } from "../services/driverTripService";
+import { createDriverTrip } from "../services/driverTripService";
+import { ArrivingPanel } from "../components/views/ArrivingPanel";
 
 const HOSP_LAT = parseFloat((import.meta.env.VITE_HOSPITAL_LAT as string) ?? "17.4231");
 const HOSP_LNG = parseFloat((import.meta.env.VITE_HOSPITAL_LNG as string) ?? "78.5036");
-const IS_DEMO  = import.meta.env.VITE_DEMO_MODE === "true";
 type AmbulanceStatus = 'dispatched' | 'en_route' | 'nearby' | 'arrived';
 interface AmbulanceTrip {
   id: string; ambNumber: string; status: AmbulanceStatus; patientRef: string;
@@ -77,11 +77,8 @@ export const AmbulancesPage: React.FC = () => {
   const [patientRef, setPatientRef] = useState("");
   const [driverLink, setDriverLink] = useState<string | null>(null);
   const [copied, setCopied]         = useState(false);
-  const [demoRunning, setDemoRunning] = useState(false);
   const [createError, setCreateError] = useState("");
   const [creating, setCreating] = useState(false);
-  const demoRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const demoTokensRef = useRef<Array<{ token: string; lat: number; lng: number }>>([]);
 
   useEffect(() => { document.title = "Ambulances — Chandrapuri District Hospital"; }, []);
 
@@ -166,38 +163,6 @@ export const AmbulancesPage: React.FC = () => {
     if (error) setCreateError('Could not update the trip. Check your staff session and Supabase setup.');
   }
 
-  async function startDemo() {
-    try {
-      const [one, two] = await Promise.all([
-        createDriverTrip('DEMO-AMB-01', 'DEMO case A001'),
-        createDriverTrip('DEMO-AMB-02', 'Unknown patient'),
-      ]);
-      demoTokensRef.current = [
-        { token: one.token, lat: HOSP_LAT + 0.08, lng: HOSP_LNG - 0.09 },
-        { token: two.token, lat: HOSP_LAT - 0.06, lng: HOSP_LNG + 0.07 },
-      ];
-    } catch {
-      setCreateError('Could not start the demo trips. Check your staff session and Supabase setup.');
-      return;
-    }
-    notify("DEMO ambulance dispatched", "DEMO trips use invented locations.", "warning");
-    setDemoRunning(true);
-    demoRef.current = setInterval(() => { void Promise.all(demoTokensRef.current.map(async trip => {
-      trip.lat += (HOSP_LAT - trip.lat) * 0.12;
-      trip.lng += (HOSP_LNG - trip.lng) * 0.12;
-      const { etaMinutes } = calcEta(trip.lat, trip.lng, HOSP_LAT, HOSP_LNG);
-      await driverUpdate(trip.token, trip.lat, trip.lng, etaMinutes <= 1 ? 'arrived' : 'on_the_way').catch(() => false);
-    }));
-    }, 3000);
-  }
-
-  function stopDemo() {
-    if (demoRef.current) clearInterval(demoRef.current);
-    demoTokensRef.current = [];
-    setDemoRunning(false);
-    setSelectedId(null);
-  }
-
   return (
     <div className="flex flex-col h-full gap-4">
       {/* Header */}
@@ -207,11 +172,6 @@ export const AmbulancesPage: React.FC = () => {
           <p className="text-sm text-text-muted">Live tracking · ETA is estimated</p>
         </div>
         <div className="flex items-center gap-2">
-          {IS_DEMO && (
-            demoRunning
-              ? <button onClick={stopDemo} className="px-3 py-2 rounded-lg text-sm bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 font-medium hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">■ Stop demo</button>
-              : <button onClick={startDemo} className="px-3 py-2 rounded-lg text-sm bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 font-medium hover:bg-amber-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">▶ Start demo ambulance</button>
-          )}
           <button
             onClick={() => { setShowCreate(v => !v); setDriverLink(null); }}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#1a4d35] hover:bg-[#245c41] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4d35]"
@@ -258,6 +218,8 @@ export const AmbulancesPage: React.FC = () => {
           )}
         </div>
       )}
+
+      <ArrivingPanel compact />
 
       {/* Main layout: map + list + detail */}
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-4 flex-1 min-h-0">

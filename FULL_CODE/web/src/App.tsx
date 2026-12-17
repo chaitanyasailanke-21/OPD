@@ -32,6 +32,9 @@ import { StaffLoginPage } from './pages/StaffLoginPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { FAQsPage } from './pages/FAQsPage';
+import { PreArrivalPage, PreArrivalStatusPage } from './pages/PreArrivalPage';
+import { DriverPage } from './pages/DriverPage';
+import { AmbulancesPage } from './pages/AmbulancesPage';
 import { PatientDetailPage } from './pages/PatientDetailPage';
 import { BedSetupPage } from './components/views/BedSetupPage';
 
@@ -53,6 +56,7 @@ import { Section8RulesPage }    from './components/views/Section8RulesPage';
 import { MetricsPage }          from './components/views/MetricsPage';
 import { H1ReplayPanel }        from './components/views/H1ReplayPanel';
 import { ArrivalLogsPage }      from './components/views/ArrivalLogsPage';
+import { TransfersPage }        from './components/views/TransfersPage';
 import { WaitingDisplayPage }   from './components/views/WaitingDisplayPage';
 
 export default function App() {
@@ -73,6 +77,8 @@ export default function App() {
                       <Route path="about"               element={<AboutPage />} />
                       <Route path="contact"             element={<ContactPage />} />
                       <Route path="faqs"                element={<FAQsPage />} />
+                      <Route path="arriving"             element={<PreArrivalPage />} />
+                      <Route path="arriving/status/:code" element={<PreArrivalStatusPage />} />
                     </Route>
 
                     {/* ── Standalone (no layout) ─────────────────────── */}
@@ -80,6 +86,7 @@ export default function App() {
                     <Route path="display"     element={<WaitingDisplayPage />} />
                     <Route path="403"         element={<ForbiddenPage />} />
                     <Route path="offline"     element={<OfflinePage />} />
+                    <Route path="driver/:token" element={<DriverPage />} />
 
                     {/* ── Staff portal (ProtectedRoute + StaffLayout) ─── */}
                     <Route
@@ -93,12 +100,14 @@ export default function App() {
                       <Route index element={<Navigate to="triage" replace />} />
                       <Route path="patients"            element={<PatientsPage />} />
                       <Route path="logs"                element={<ArrivalLogsPage />} />
+                      <Route path="transfers"           element={<TransfersPage />} />
                       <Route path="patients/:id"         element={<PatientDetailPage />} />
                       <Route path="triage"              element={<TriagePage />} />
                       <Route path="replay"              element={<H1ReplayPanel />} />
                       <Route path="bed-board"           element={<RealtimeBedBoardPage />} />
                       <Route path="queues"              element={<RealtimeQueuePage />} />
                       <Route path="alerts"              element={<AlertsPage />} />
+                      <Route path="ambulances"          element={<AmbulancesPage />} />
                       <Route path="analytics"           element={<AnalyticsPage />} />
                       <Route path="audit-log"           element={<AuditLogPage />} />
                       <Route path="settings"            element={<SettingsPage />} />

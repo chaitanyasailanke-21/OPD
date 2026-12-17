@@ -1,50 +1,111 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Shield, Lock, Eye, ChevronRight } from 'lucide-react';
+import { ChevronRight, Eye, Lock, Shield, ShieldCheck } from 'lucide-react';
+
+const TRIAGE_STEPS = [
+  {
+    title: 'Share your symptoms',
+    body: 'Tell us what brought you in through our simple intake form. No medical knowledge needed.',
+  },
+  {
+    title: 'Urgency is assessed',
+    body: 'Our system suggests a priority level based on your answers, symptoms, and vital signs.',
+  },
+  {
+    title: 'A clinician decides',
+    body: 'A nurse or doctor reviews the suggestion and makes the final call. The system is advisory only.',
+  },
+];
+
+const DATA_PROMISES = [
+  { Icon: Shield, text: 'Your data is encrypted in transit and at rest.' },
+  { Icon: Lock, text: 'We never share your information without your consent.' },
+  { Icon: Eye, text: 'You can request deletion of your data at any time.' },
+];
+
 export function AboutPage() {
-  useEffect(() => { document.title = 'About — Chandrapuri District Hospital'; }, []);
+  useEffect(() => { document.title = 'About — Chandrapuri Government Hospital TriageIQ'; }, []);
+
   return (
-    <main id="main-content" className="max-w-4xl mx-auto px-4 py-10 space-y-14">
-      <section>
-        <h1 className="text-[28px] font-semibold text-slate-950 dark:text-white mb-2">About Chandrapuri District Hospital</h1>
-        <p className="text-slate-700 dark:text-slate-200 text-lg leading-relaxed max-w-2xl">Chandrapuri District Hospital provides emergency and outpatient care, supported by tools that help clinical staff coordinate each visit.</p>
-      </section>
-      <section>
-        <h2 className="text-[20px] font-semibold text-[#202720] mb-3">Our Mission</h2>
-        <p className="text-[#202720] leading-relaxed max-w-2xl">Our mission is to provide timely, compassionate care by using smart triage to identify the most urgent cases first. Every patient receives attention proportionate to their clinical need, not their arrival order.</p>
-      </section>
-      <section>
-        <h2 className="text-[20px] font-semibold text-[#202720] mb-4">How Smart Triage Works</h2>
-        <ol className="space-y-4 max-w-2xl">
-          {[{n:1,title:'Share your symptoms',body:'Tell us what brought you in through our simple intake form. No medical knowledge needed.'},{n:2,title:'Urgency is assessed',body:'Our system suggests a priority level based on your answers, symptoms, and vital signs.'},{n:3,title:'A clinician decides',body:'A nurse or doctor reviews the suggestion and makes the final call. The system is advisory only.'}].map(({n,title,body})=>(
-            <li key={n} className="flex gap-4 items-start">
-              <span className="flex-shrink-0 w-8 h-8 rounded-full bg-[#14532D] text-white flex items-center justify-center text-sm font-semibold">{n}</span>
-              <div><p className="font-semibold text-[#202720]">{title}</p><p className="text-[#5B6B7F] text-sm mt-0.5">{body}</p></div>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-5 max-w-2xl border border-[#CBD5E1] rounded-lg p-4 bg-[#F7F9FC]">
-          <p className="text-sm text-[#202720]"><strong>Decision support only. A clinician decides.</strong> The system does not diagnose or treat.</p>
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-8" style={{ fontFamily: 'Lato, sans-serif' }}>
+      <section aria-labelledby="about-heading" className="rounded border border-[#D1D5DB] bg-white p-6 dark:border-[#2E3330] dark:bg-[#181B19] md:p-8">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div className="flex flex-col gap-4 lg:col-span-7">
+            <h1 id="about-heading" style={{ fontFamily: 'Poppins, sans-serif' }} className="text-balance text-[28px] font-semibold leading-9 tracking-[-0.25px] text-[#111827] dark:text-[#F3F4F6] md:text-[36px] md:leading-[44px]">
+              About Chandrapuri Government Hospital
+            </h1>
+            <p className="max-w-prose text-base leading-6 text-[#4B5563] dark:text-[#9CA3AF]">
+              Chandrapuri Government Hospital provides emergency and outpatient care, supported by tools that help clinical staff coordinate each visit.
+            </p>
+            <div className="border-t border-[#D1D5DB] pt-3 dark:border-[#2E3330]">
+              <h2 className="text-sm font-semibold leading-5 text-[#111827] dark:text-[#F3F4F6]">Our Mission</h2>
+              <p className="mt-1 text-sm leading-5 text-[#4B5563] dark:text-[#9CA3AF]">
+                Our mission is to provide timely, compassionate care by using smart triage to identify the most urgent cases first. Every patient receives attention proportionate to their clinical need, not their arrival order.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center justify-center rounded bg-white p-2 dark:bg-[#181B19] lg:col-span-5">
+            <img
+              src="/hospital-arrival-sketch.png"
+              alt="Line drawing illustration of Chandrapuri Government Hospital with ambulances outside"
+              width="1200"
+              height="896"
+              className="h-auto w-full max-w-md rounded object-contain"
+            />
+          </div>
         </div>
       </section>
-      <section>
-        <h2 className="text-[20px] font-semibold text-[#202720] mb-4">Your Data is Safe</h2>
-        <ul className="space-y-3 max-w-2xl">
-          {[{Icon:Shield,text:'Your data is encrypted in transit and at rest.'},{Icon:Lock,text:'We never share your information without your consent.'},{Icon:Eye,text:'You can request deletion of your data at any time.'}].map(({Icon,text})=>(
-            <li key={text} className="flex gap-3 items-center text-[#202720]"><Icon className="w-5 h-5 text-[#14532D] flex-shrink-0" aria-hidden="true" /><span>{text}</span></li>
+
+      <section aria-labelledby="triage-heading" className="flex flex-col gap-3">
+        <div>
+          <h2 id="triage-heading" style={{ fontFamily: 'Poppins, sans-serif' }} className="text-xl font-semibold leading-7 text-[#111827] dark:text-[#F3F4F6]">How Smart Triage Works</h2>
+          <p className="mt-1 text-sm leading-5 text-[#4B5563] dark:text-[#9CA3AF]">Structured intake and clinical decision support designed to keep every emergency visit transparent.</p>
+        </div>
+        <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
+          {TRIAGE_STEPS.map((step, index) => (
+            <article key={step.title} className="rounded border border-[#D1D5DB] bg-white p-4 dark:border-[#2E3330] dark:bg-[#181B19]">
+              <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-sm bg-[#DCFCE7] px-2 text-xs font-semibold text-[#14532D] dark:bg-[#14532D] dark:text-[#DCFCE7]">{index + 1}</span>
+              <h3 style={{ fontFamily: 'Poppins, sans-serif' }} className="mt-2 text-sm font-semibold leading-5 text-[#111827] dark:text-[#F3F4F6]">{step.title}</h3>
+              <p className="mt-1 text-sm leading-5 text-[#4B5563] dark:text-[#9CA3AF]">{step.body}</p>
+            </article>
           ))}
-        </ul>
-        <Link to="/privacy" className="mt-4 inline-flex items-center gap-1 text-[#14532D] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] rounded text-sm">Read our Privacy Policy <ChevronRight className="w-4 h-4" aria-hidden="true" /></Link>
+        </div>
       </section>
-      <section>
-        <h2 className="text-[20px] font-semibold text-[#202720] mb-4">Our Journey</h2>
-        <ol className="space-y-4 max-w-2xl border-l-2 border-[#CBD5E1] pl-6">
-          {[{year:'2020',title:'Hospital founded',desc:'Government Hospital established as a public teaching hospital. (DEMO DATE)'},{year:'2023',title:'Smart Triage pilot launched',desc:'500 patients assessed in the first month of the pilot programme. (DEMO DATE)'},{year:'2025',title:'Full system live',desc:'All departments connected to the TriageIQ platform. (DEMO DATE)'}].map(({year,title,desc})=>(
-            <li key={year} className="relative"><span className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-[#14532D] border-2 border-white" aria-hidden="true" /><p className="text-xs font-semibold text-[#14532D] uppercase tracking-wide">{year}</p><p className="font-semibold text-[#202720]">{title}</p><p className="text-sm text-[#5B6B7F]">{desc}</p></li>
-          ))}
-        </ol>
-      </section>
-      <footer className="border-t border-[#CBD5E1] pt-6"><p className="text-sm text-[#5B6B7F]">Decision support only. A clinician decides.</p></footer>
-    </main>
+
+      <aside className="flex items-center gap-2 rounded border border-[#D1D5DB] bg-white px-4 py-3 text-sm leading-5 text-[#111827] dark:border-[#2E3330] dark:bg-[#181B19] dark:text-[#F3F4F6]" aria-label="Clinical decision disclaimer">
+        <ShieldCheck className="h-4 w-4 shrink-0 text-[#14532D] dark:text-[#4ADE80]" aria-hidden="true" />
+        <p>Decision support only. A clinician decides. The system does not diagnose or treat.</p>
+      </aside>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <section aria-labelledby="data-heading" className="rounded border border-[#D1D5DB] bg-white p-5 dark:border-[#2E3330] dark:bg-[#181B19]">
+          <h2 id="data-heading" style={{ fontFamily: 'Poppins, sans-serif' }} className="text-base font-semibold leading-6 text-[#111827] dark:text-[#F3F4F6]">Your Data is Safe</h2>
+          <ul className="mt-3 space-y-3">
+            {DATA_PROMISES.map(({ Icon, text }) => (
+              <li key={text} className="flex items-center gap-3 text-sm leading-5 text-[#111827] dark:text-[#F3F4F6]">
+                <Icon className="h-4 w-4 shrink-0 text-[#14532D] dark:text-[#4ADE80]" aria-hidden="true" />
+                <span>{text}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 border-t border-[#D1D5DB] pt-3 dark:border-[#2E3330]">
+            <Link to="/privacy" className="inline-flex items-center gap-1 text-sm font-medium text-[#14532D] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] dark:text-[#4ADE80] dark:focus-visible:ring-[#4ADE80]">
+              Read our Privacy Policy <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+
+        <section aria-labelledby="journey-heading" className="rounded border border-[#D1D5DB] bg-white p-5 dark:border-[#2E3330] dark:bg-[#181B19]">
+          <h2 id="journey-heading" style={{ fontFamily: 'Poppins, sans-serif' }} className="text-base font-semibold leading-6 text-[#111827] dark:text-[#F3F4F6]">Our Journey</h2>
+          <div className="mt-3 flex items-start gap-3 border-b border-[#D1D5DB] pb-3 dark:border-[#2E3330]">
+            <span className="rounded-sm border border-[#E5E7EB] bg-[#F3F4F6] px-2 py-1 text-[10px] font-semibold text-[#14532D] dark:border-[#2E3330] dark:bg-[#242826] dark:text-[#4ADE80]">2020 · DEMO</span>
+            <div>
+              <h3 className="text-sm font-semibold leading-5 text-[#111827] dark:text-[#F3F4F6]">Hospital founded</h3>
+              <p className="text-sm leading-5 text-[#4B5563] dark:text-[#9CA3AF]">Government Hospital established as a public teaching hospital.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }

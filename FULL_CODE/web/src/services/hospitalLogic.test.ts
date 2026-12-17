@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { evaluateTriageCase, matchLocalBeds } from './hospitalLogic';
 import { Bed } from '../types';
 
-test('Triage logic assigns Priority 1 for severe hemodynamic compromise', () => {
+test('Triage logic assigns Level 1 for severe hemodynamic compromise', () => {
   const result = evaluateTriageCase({
     age: 62,
     symptoms: ['acute chest pain', 'sweating'],
@@ -18,12 +18,11 @@ test('Triage logic assigns Priority 1 for severe hemodynamic compromise', () => 
     },
   });
 
-  assert.equal(result.recommendedPriority, 1);
-  assert.ok(result.contributingFactors.length > 0);
-  assert.ok(result.clinicalAdvisoryNotice.toLowerCase().includes('advisory only'));
+  assert.equal(result.level, 1);
+  assert.ok(result.reasons.length > 0);
 });
 
-test('Triage logic identifies Emergency (Priority 2) with moderate hypoxia and chest symptoms', () => {
+test('Triage logic identifies Level 2 from chest symptoms', () => {
   const result = evaluateTriageCase({
     age: 55,
     symptoms: ['crushing chest pain', 'diaphoresis'],
@@ -38,11 +37,11 @@ test('Triage logic identifies Emergency (Priority 2) with moderate hypoxia and c
     },
   });
 
-  assert.equal(result.recommendedPriority, 2);
-  assert.ok(result.contributingFactors.length > 0);
+  assert.equal(result.level, 2);
+  assert.ok(result.redFlags.includes('RF_CHEST_PAIN_CARDIAC'));
 });
 
-test('Triage logic flags missing factors and computes uncertainty penalty', () => {
+test('Triage logic does not abstain when an informative complaint is present', () => {
   const result = evaluateTriageCase({
     age: 30,
     symptoms: ['mild rash'],
@@ -51,9 +50,8 @@ test('Triage logic flags missing factors and computes uncertainty penalty', () =
     },
   });
 
-  assert.ok(result.missingFactors.includes('Blood Pressure'));
-  assert.ok(result.missingFactors.includes('Pulse Oximetry (SpO2)'));
-  assert.ok(result.uncertaintyScore >= 40);
+  assert.notEqual(result.level, 'ABSTAIN');
+  assert.equal(result.redFlags.length, 0);
 });
 
 test('Bed matching prioritizes available beds with matching care level and equipment', () => {

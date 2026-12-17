@@ -3,8 +3,8 @@
  * 5 failed attempts → 15-minute client lockout, in addition to Supabase rate limits.
  */
 import React, { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
+import { useNavigate, useLocation, Link } from "react-router-dom";
+import { Eye, EyeOff, Hospital } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { getDefaultRouteForRole } from "../config/roles";
 
@@ -21,7 +21,7 @@ export const StaffLoginPage: React.FC = () => {
   const [error,         setError]         = useState("");
   const [lockRemaining, setLockRemaining] = useState(0);
 
-  useEffect(() => { document.title = "Staff — Chandrapuri District Hospital"; }, []);
+  useEffect(() => { document.title = "Staff Login — Chandrapuri Government Hospital"; }, []);
 
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -66,109 +66,105 @@ export const StaffLoginPage: React.FC = () => {
   const lockSecs = lockRemaining % 60;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
-      <div className="w-full max-w-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm p-8 space-y-6">
-
-        {/* Header */}
-        <div className="text-center space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">
-            Chandrapuri Government Hospital
-          </p>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Staff</h1>
-        </div>
-
-        {/* Signed-out message */}
-        {signedOutMessage && (
-          <div role="status" className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2 text-center">
-            {signedOutMessage}
-          </div>
-        )}
-
-        {/* Lockout */}
-        {isLocked && (
-          <div role="alert" className="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg px-3 py-2 text-center">
-            Too many failed attempts. Try again in{" "}
-            <strong>{lockMins}:{lockSecs.toString().padStart(2, "0")}</strong>.
-          </div>
-        )}
-
-        <form onSubmit={handleLogin} noValidate className="space-y-4">
-
-          {/* Staff ID */}
-          <div className="space-y-1">
-            <label htmlFor="staffId" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-              Staff ID
-            </label>
-            <input
-              id="staffId"
-              type="text"
-              autoComplete="username"
-              value={staffId}
-              onChange={e => setStaffId(e.target.value)}
-              disabled={isLocked}
-              placeholder="Your Staff ID"
-              aria-required="true"
-              aria-describedby={error ? "login-error" : undefined}
-              className="w-full min-h-[44px] border border-slate-300 dark:border-slate-600 rounded-lg px-3 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a4d35] dark:focus:ring-green-500 disabled:opacity-50"
-            />
-          </div>
-
-          {/* Password */}
-          <div className="space-y-1">
-            <label htmlFor="password" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-              Password
-            </label>
-            <div className="relative">
-              <input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="current-password"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                disabled={isLocked}
-                placeholder="Password"
-                aria-required="true"
-                className="w-full min-h-[44px] border border-slate-300 dark:border-slate-600 rounded-lg px-3 pr-10 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a4d35] dark:focus:ring-green-500 disabled:opacity-50"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(v => !v)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4d35] rounded"
-              >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
+    <div className="grid min-h-screen grid-cols-1 bg-[#F4F5F6] text-[#111827] dark:bg-[#111312] dark:text-[#F3F4F6] md:grid-cols-12" style={{ fontFamily: 'Lato, sans-serif' }}>
+      <main className="flex flex-col justify-between gap-8 border-b border-[#D1D5DB] bg-white p-8 dark:border-[#2E3330] dark:bg-[#181B19] md:col-span-5 md:border-b-0 md:border-r lg:p-12">
+        <div className="my-auto mx-auto flex w-full max-w-sm flex-col gap-5">
+          <div className="flex items-center gap-3 border-b border-[#D1D5DB] pb-3 dark:border-[#2E3330]">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded bg-[#14532D] text-white">
+              <Hospital className="h-[22px] w-[22px]" aria-hidden="true" />
+            </span>
+            <div>
+              <h1 className="text-xl font-semibold leading-7 text-[#111827] dark:text-[#F3F4F6]">Staff Sign In</h1>
+              <p className="text-xs leading-4 text-[#4B5563] dark:text-[#9CA3AF]">Chandrapuri Government Hospital</p>
             </div>
           </div>
 
-          {/* Attempts warning */}
-          {failedAttempts > 0 && !isLocked && (
-            <p className="text-xs text-amber-600 dark:text-amber-400" aria-live="polite">
-              {MAX_ATTEMPTS - failedAttempts} attempt{MAX_ATTEMPTS - failedAttempts !== 1 ? "s" : ""} remaining before lockout.
-            </p>
+          {signedOutMessage && (
+            <div role="status" className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+              {signedOutMessage}
+            </div>
           )}
 
-          {/* Error */}
-          {error && (
-            <p id="login-error" role="alert" className="text-xs text-red-600 dark:text-red-400">
-              {error}
-            </p>
+          {isLocked && (
+            <div role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+              Too many failed attempts. Try again in <strong>{lockMins}:{lockSecs.toString().padStart(2, "0")}</strong>.
+            </div>
           )}
 
-          <button
-            type="submit"
-            disabled={isLocked}
-            className="w-full min-h-[44px] bg-[#1a4d35] hover:bg-[#245c41] dark:bg-green-700 dark:hover:bg-green-600 text-white font-semibold rounded-lg text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4d35] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Sign in
-          </button>
-        </form>
+          <form onSubmit={handleLogin} noValidate className="flex flex-col gap-4">
+            <label htmlFor="staffId" className="flex flex-col gap-1.5 text-sm font-medium text-[#111827] dark:text-[#F3F4F6]">
+              <span>Staff ID</span>
+              <input
+                id="staffId"
+                type="text"
+                autoComplete="username"
+                value={staffId}
+                onChange={e => setStaffId(e.target.value)}
+                disabled={isLocked}
+                placeholder="e.g. NURSE-104"
+                aria-required="true"
+                aria-describedby={error ? "login-error" : undefined}
+                className="min-h-11 w-full rounded border border-[#D1D5DB] bg-white px-3 py-2 font-mono text-sm text-[#111827] placeholder:text-[#6B7280] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] disabled:opacity-50 dark:border-[#2E3330] dark:bg-[#181B19] dark:text-[#F3F4F6] dark:placeholder:text-[#9CA3AF] dark:focus-visible:ring-[#4ADE80]"
+              />
+            </label>
 
-        <div className="text-center">
-          <a href="/" className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 underline-offset-2 hover:underline">
-            ← Back to home
-          </a>
+            <label htmlFor="password" className="flex flex-col gap-1.5 text-sm font-medium text-[#111827] dark:text-[#F3F4F6]">
+              <span>Password</span>
+              <span className="relative flex items-center">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  disabled={isLocked}
+                  aria-required="true"
+                  aria-describedby={error ? "login-error" : undefined}
+                  className="min-h-11 w-full rounded border border-[#D1D5DB] bg-white py-2 pl-3 pr-12 text-sm text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] disabled:opacity-50 dark:border-[#2E3330] dark:bg-[#181B19] dark:text-[#F3F4F6] dark:focus-visible:ring-[#4ADE80]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(v => !v)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-1 inline-flex h-10 w-10 items-center justify-center rounded text-[#4B5563] hover:bg-[#F8F9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] dark:text-[#9CA3AF] dark:hover:bg-[#242826] dark:focus-visible:ring-[#4ADE80]"
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
+                </button>
+              </span>
+            </label>
+
+            {failedAttempts > 0 && !isLocked && (
+              <p className="text-xs text-amber-700 dark:text-amber-300" aria-live="polite">
+                {MAX_ATTEMPTS - failedAttempts} attempt{MAX_ATTEMPTS - failedAttempts !== 1 ? "s" : ""} remaining before lockout.
+              </p>
+            )}
+
+            {error && <p id="login-error" role="alert" className="text-xs text-red-700 dark:text-red-300">{error}</p>}
+
+            <button
+              type="submit"
+              disabled={isLocked}
+              className="min-h-11 w-full rounded bg-[#14532D] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1A4D35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#4ADE80] dark:text-[#052E16] dark:hover:bg-[#22C55E] dark:focus-visible:ring-[#4ADE80]"
+            >
+              Sign in
+            </button>
+          </form>
+
+          <div className="flex items-center justify-center border-t border-[#D1D5DB] pt-3 dark:border-[#2E3330]">
+            <Link to="/" className="inline-flex min-h-11 items-center px-3 text-xs font-medium text-[#14532D] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] dark:text-[#4ADE80] dark:focus-visible:ring-[#4ADE80]">
+              Return to Home
+            </Link>
+          </div>
         </div>
+        <footer className="text-center" />
+      </main>
+
+      <div className="relative min-h-[420px] overflow-hidden bg-[#E5F3EF] dark:bg-[#1E3028] md:col-span-7 md:min-h-screen">
+        <img
+          src="/staff-login-heart.png"
+          alt="Green anatomical heart etching illustration for Chandrapuri Government Hospital TriageIQ"
+          className="h-full min-h-[420px] w-full object-cover object-right md:absolute md:inset-0 md:min-h-0"
+        />
       </div>
     </div>
   );

@@ -13,17 +13,9 @@ import {
   Pill,
   HeartPulse,
   Thermometer,
-  RefreshCw,
 } from 'lucide-react';
 import { useHospital } from '../../context/HospitalContext';
-import {
-  FullTriageEvaluation,
-  RawVitalInputs,
-  runTriagePipeline,
-  SYMPTOM_LEXICON,
-  SymptomTagId,
-} from '../../services/triageEngine';
-import { fetchGeminiExtraSymptomTags } from '../../services/triageApi';
+import { triageRaw, type RawTriageIntake } from '../../triage/intake';
 import { AcuityPriority, Patient, VitalSigns } from '../../types';
 import { PriorityBadge, TRIAGE_LEVEL_META } from '../ui/Badge';
 import { EmptyState } from '../ui/EmptyState';
@@ -31,8 +23,9 @@ import { PageErrorAlert } from '../common/PageErrorAlert';
 import { ConditionSuggestions } from '../common/ConditionSuggestions';
 import { SymptomLanguageChips, SYMPTOM_LEXICON as LANGUAGE_SYMPTOMS } from '../common/SymptomLanguageChips';
 import { useLanguage } from '../../context/LanguageContext';
-import { cleanVitals as cleanSection8Vitals, evaluateSection8, shouldAbstain } from '../../triage/section8';
 import { createArrivalTimestamp, createVisitCode } from '../../triage/visitIdentity';
+import { ArrivingPanel } from './ArrivingPanel';
+import { AmbulanceMiniMapCard } from '../common/AmbulanceMiniMapCard';
 
 interface PresetCase {
   label: string;
@@ -42,7 +35,7 @@ interface PresetCase {
   knownConditions: string[];
   currentMedicines: string[];
   chiefComplaint: string;
-  vitals: Record<keyof RawVitalInputs, string>;
+  vitals: NonNullable<RawTriageIntake['vitals']>;
 }
 
 const KNOWN_CONDITION_OPTIONS = [
@@ -171,12 +164,12 @@ export const TriagePage: React.FC = () => {
   const [gender, setGender] = useState<'Female' | 'Male' | 'Other'>('Other');
   const [pregnancy, setPregnancy] = useState<'yes' | 'no' | 'unknown'>('unknown');
   const [arrivalMode, setArrivalMode] = useState<'walk_in' | 'family' | 'ambulance' | ''>('');
+  const [intakeStep, setIntakeStep] = useState<1 | 2 | 3>(1);
+  const [showTriageReview, setShowTriageReview] = useState(false);
   const [visitCode, setVisitCode] = useState(createVisitCode);
   const [arrivalTimestamp, setArrivalTimestamp] = useState(createArrivalTimestamp);
-  const [manualDepartment, setManualDepartment] = useState<Patient['department'] | 'Auto'>('Auto');
   const [chiefComplaint, setChiefComplaint] = useState('');
   const [selectedSymptomIds, setSelectedSymptomIds] = useState<string[]>([]);
-  const [catalogUrgencyFloor, setCatalogUrgencyFloor] = useState<AcuityPriority | null>(null);
 
   const [selectedConditions, setSelectedConditions] = useState<string[]>([]);
   const [customConditionsText, setCustomConditionsText] = useState('');
@@ -192,13 +185,6 @@ export const TriagePage: React.FC = () => {
   const [tempInput, setTempInput] = useState('');
   const [gcsInput, setGcsInput] = useState('');
 
-  // Step 4: Optional Gemini tag enrichment state
-  const [geminiExtraTags, setGeminiExtraTags] = useState<SymptomTagId[]>([]);
-  const [geminiAvailable, setGeminiAvailable] = useState(false);
-  const [geminiLoading, setGeminiLoading] = useState(false);
-  const [geminiNote, setGeminiNote] = useState<string>(
-    'Local fixed symptom lexicon active. Click "Check Gemini Tags" to run optional server-side symptom enrichment.',
-  );
 
   // Step 7: Nurse Accept / Override state (both saved with reason)
   const [decisionReason, setDecisionReason] = useState('');
@@ -208,7 +194,7 @@ export const TriagePage: React.FC = () => {
   const [overridePriority, setOverridePriority] = useState<AcuityPriority>(2);
   const [savedRecord, setSavedRecord] = useState<{
     patientId: string;
-    decision: 'Accepted' | 'Overridden';
+    decision: 'Accepted' | 'Overridden' | 'Sent to Nurse';
     priority: AcuityPriority;
     department: Patient['department'];
     reason: string;
@@ -240,7 +226,7 @@ export const TriagePage: React.FC = () => {
     ? parsedAgeYears + parsedAgeMonths / 12
     : parsedAgeYears;
 
-  const rawVitals: RawVitalInputs = useMemo(
+  const rawVitals: NonNullable<RawTriageIntake['vitals']> = useMemo(
     () => ({
       heartRate: heartRateInput,
       bloodPressureSys: bpSysInput,
@@ -253,72 +239,52 @@ export const TriagePage: React.FC = () => {
     [heartRateInput, bpSysInput, bpDiaInput, spO2Input, respRateInput, tempInput, gcsInput],
   );
 
-  const { evalResult, evalLatencyMs } = useMemo(() => {
+  const { evalResult, triageResult, evalLatencyMs } = useMemo(() => {
     const start = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    const base = runTriagePipeline({
-      age: parsedAge,
+    const complaintWithChips = [chiefComplaint, ...selectedSymptomIds.flatMap(id => {
+      const entry = LANGUAGE_SYMPTOMS.find(item => item.id === id);
+      return entry ? [entry.en] : [];
+    })].filter(Boolean).join('; ');
+    const rawResult = triageRaw({
+      ageYears: parsedAgeYears,
+      ageMonths: parsedAgeMonths,
       sex: gender,
-      vitals: rawVitals,
-      complaintText: chiefComplaint,
-      extraSymptoms: selectedSymptomIds.flatMap(id => {
-        const entry = LANGUAGE_SYMPTOMS.find(item => item.id === id);
-        return entry ? [entry.en] : [];
-      }),
+      pregnant: pregnancy,
+      complaint: complaintWithChips,
       knownConditions,
-      currentMedicines,
-      geminiExtraTags,
-      geminiAvailable,
+      currentMedications: currentMedicines,
+      vitals: rawVitals,
     });
-    const toNumber = (value: string) => value.trim() === '' ? undefined : Number(value);
-    const section8Vitals = cleanSection8Vitals({
-      sbp: toNumber(bpSysInput),
-      dbp: toNumber(bpDiaInput),
-      hr: toNumber(heartRateInput),
-      tempC: toNumber(tempInput),
-      spo2: toNumber(spO2Input),
-    });
-    const pregnancyReported = pregnancy === 'yes' || knownConditions.some(condition => /pregnan/i.test(condition));
-    const respiratoryDistress = selectedSymptomIds.includes('s02')
-      || /shortness of breath|difficulty breathing|breathless|cannot breathe/i.test(chiefComplaint);
-    const section8 = evaluateSection8(section8Vitals, parsedAge, pregnancyReported, respiratoryDistress);
-    const modelPriority = base.modelPriority;
-    const floorAdjustedPriority = section8.levelFloor === null
-      ? modelPriority
-      : Math.min(section8.levelFloor, modelPriority) as AcuityPriority;
-    const withSection8 = {
-      ...base,
-      modelPriority,
-      ruleBasedPriority: section8.levelFloor,
-      recommendedPriority: floorAdjustedPriority,
-      priorityLabel: TRIAGE_LEVEL_META[floorAdjustedPriority].label,
-      criticalRuleFired: section8.levelFloor === 1,
-      abstained: base.abstained || shouldAbstain(
-        chiefComplaint,
-        section8Vitals.nUsable,
-        /^(\?|unknown|not sure|unclear)$/i.test(chiefComplaint.trim()),
-      ),
-      abstentionHeadline: base.abstained || shouldAbstain(
-        chiefComplaint,
-        section8Vitals.nUsable,
-        /^(\?|unknown|not sure|unclear)$/i.test(chiefComplaint.trim()),
-      ) ? 'Cannot assess. Send to nurse now.' : base.abstentionHeadline,
-      plainReasons: [
-        ...base.plainReasons.filter(reason => !/\bR(?:0[1-9]|1[0-3])[a-z]?\b/i.test(reason)),
-        ...section8.ruleIds.map(rule => `Primer Section 8 rule ${rule} set a Level ${section8.levelFloor} floor.`),
-      ],
-      warnings: [...new Set([...base.warnings, ...section8Vitals.warnings])],
+    const cleanedVitals = {
+      heartRate: rawResult.vitals.hr,
+      bloodPressureSys: rawResult.vitals.sbp,
+      bloodPressureDia: rawResult.vitals.dbp,
+      spO2: rawResult.vitals.spo2,
+      respiratoryRate: Number(rawVitals.respiratoryRate) || undefined,
+      temperatureC: rawResult.vitals.tempC,
+      gcs: Number(rawVitals.gcs) || undefined,
     };
-    const res = catalogUrgencyFloor !== null && catalogUrgencyFloor < withSection8.recommendedPriority
-      ? {
-          ...withSection8,
-          recommendedPriority: catalogUrgencyFloor,
-          priorityLabel: TRIAGE_LEVEL_META[catalogUrgencyFloor].label,
-          plainReasons: [...withSection8.plainReasons, `Condition reference raised the minimum urgency to Level ${catalogUrgencyFloor}.`],
-        }
-      : withSection8;
+    const missingVitals = [
+      ['Heart Rate', cleanedVitals.heartRate], ['Systolic BP', cleanedVitals.bloodPressureSys],
+      ['Diastolic BP', cleanedVitals.bloodPressureDia], ['SpO₂', cleanedVitals.spO2],
+      ['Respiratory Rate', cleanedVitals.respiratoryRate], ['Temperature', cleanedVitals.temperatureC],
+      ['GCS', cleanedVitals.gcs],
+    ].filter(([, value]) => value === undefined).map(([label]) => label as string);
+    const res = {
+      ...rawResult,
+      recommendedPriority: rawResult.level === 'ABSTAIN' ? 2 as AcuityPriority : rawResult.level,
+      suggestedDepartment: rawResult.department,
+      abstentionReasons: rawResult.reasons,
+      abstentionHeadline: rawResult.abstentionMessage,
+      plainReasons: rawResult.reasons,
+      sanitization: { sanitizedVitals: cleanedVitals, missingVitals, fahrenheitCheck: null },
+      redFlags: rawResult.redFlags,
+      rulesFired: rawResult.rulesFired,
+    };
     const end = typeof performance !== 'undefined' ? performance.now() : Date.now();
     return {
       evalResult: res,
+      triageResult: rawResult,
       evalLatencyMs: Math.max(1, Math.round(end - start)),
     };
   }, [
@@ -333,24 +299,11 @@ export const TriagePage: React.FC = () => {
     tempInput,
     spO2Input,
     selectedSymptomIds,
-    catalogUrgencyFloor,
     knownConditions,
     currentMedicines,
-    geminiExtraTags,
-    geminiAvailable,
   ]);
 
-  const effectiveDepartment: Patient['department'] = evalResult.recommendedPriority <= 2
-    ? 'Emergency/Casualty' as Patient['department']
-    : manualDepartment === 'Auto' ? evalResult.suggestedDepartment : manualDepartment;
-
-  const lexiconLookup = useMemo(() => {
-    const map = new Map<SymptomTagId, { label: string; redFlag: boolean }>();
-    for (const entry of SYMPTOM_LEXICON) {
-      map.set(entry.id, { label: entry.label, redFlag: entry.redFlag });
-    }
-    return map;
-  }, []);
+  const effectiveDepartment = evalResult.department;
 
   const toggleChip = (list: string[], setList: React.Dispatch<React.SetStateAction<string[]>>, value: string) => {
     setList(prev => (prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]));
@@ -367,50 +320,28 @@ export const TriagePage: React.FC = () => {
     setName(preset.name);
     setAgeInput(preset.age);
     setGender(preset.gender);
+    // Presets are labeled DEMO, so use a clearly synthetic walk-in mode for their examples.
+    setArrivalMode('walk_in');
+    setIntakeStep(1);
+    setShowTriageReview(false);
     setPregnancy(preset.gender === 'Female' && preset.knownConditions.some(condition => /pregnan/i.test(condition)) ? 'yes' : 'no');
     setAgeMonthsInput('');
     setSelectedConditions(preset.knownConditions);
-    setCatalogUrgencyFloor(null);
     setCustomConditionsText('');
     setSelectedMedicines(preset.currentMedicines);
     setCustomMedicinesText('');
     setChiefComplaint(preset.chiefComplaint);
-    setHeartRateInput(preset.vitals.heartRate);
-    setBpSysInput(preset.vitals.bloodPressureSys);
-    setBpDiaInput(preset.vitals.bloodPressureDia);
-    setSpO2Input(preset.vitals.spO2);
-    setRespRateInput(preset.vitals.respiratoryRate);
-    setTempInput(preset.vitals.temperatureC);
-    setGcsInput(preset.vitals.gcs);
-    setManualDepartment('Auto');
-    setGeminiExtraTags([]);
-    setGeminiAvailable(false);
-    setGeminiNote('Local fixed symptom lexicon active for this case.');
+    setHeartRateInput(String(preset.vitals.heartRate ?? ''));
+    setBpSysInput(String(preset.vitals.bloodPressureSys ?? ''));
+    setBpDiaInput(String(preset.vitals.bloodPressureDia ?? ''));
+    setSpO2Input(String(preset.vitals.spO2 ?? ''));
+    setRespRateInput(String(preset.vitals.respiratoryRate ?? ''));
+    setTempInput(String(preset.vitals.temperatureC ?? ''));
+    setGcsInput(String(preset.vitals.gcs ?? ''));
     setDecisionReason('');
     setDecisionError(null);
     setShowOverridePanel(false);
     setSavedRecord(null);
-  };
-
-  const handleRunGeminiTagging = async () => {
-    setGeminiLoading(true);
-    const res = await fetchGeminiExtraSymptomTags({
-      complaintText: chiefComplaint,
-      knownConditions,
-      currentMedicines,
-    });
-    setGeminiLoading(false);
-    setGeminiAvailable(res.available);
-    setGeminiExtraTags(res.extraTags);
-    if (res.available) {
-      setGeminiNote(
-        res.extraTags.length > 0
-          ? `Gemini (${res.model}) added ${res.extraTags.length} tag(s) from the fixed lexicon on top of the local baseline.`
-          : `Gemini (${res.model}) checked the fixed lexicon — no extra tags needed beyond the local baseline.`,
-      );
-    } else {
-      setGeminiNote(res.reason || 'Gemini unavailable — local symptom lexicon baseline used.');
-    }
   };
 
   const buildPatientVitalPayload = (): VitalSigns => {
@@ -427,6 +358,14 @@ export const TriagePage: React.FC = () => {
   };
 
   const handleSaveDecision = async (mode: 'confirm' | 'override') => {
+    if (savedRecord?.abstained && mode === 'confirm') {
+      setDecisionError('This unassessable visit is already queued for nurse assessment.');
+      return;
+    }
+    if (evalResult.abstained && mode === 'confirm') {
+      setDecisionError('Cannot confirm a triage level after ABSTAIN. Use Override only after clinician assessment.');
+      return;
+    }
     const trimmedReason = decisionReason.trim();
     if (!trimmedReason) {
       setDecisionError('Please enter a reason before saving (required for both accept and override).');
@@ -465,6 +404,7 @@ export const TriagePage: React.FC = () => {
           abstained: evalResult.abstained,
         });
       } else {
+        const submissionDecision = evalResult.abstained && mode === 'confirm' ? undefined : mode;
         const pid = await submitNewTriageCase({
         name: name.trim(),
         age: parsedAgeYears,
@@ -479,14 +419,14 @@ export const TriagePage: React.FC = () => {
         vitals: buildPatientVitalPayload(),
         knownConditions,
         currentMedicines,
-        fullEvaluation: evalResult,
-        decision: mode,
+        triageResult,
+        decision: submissionDecision,
         overridePriority: mode === 'override' ? overridePriority : undefined,
         decisionReason: trimmedReason,
         });
         setSavedRecord({
           patientId: pid,
-          decision: mode === 'confirm' ? 'Accepted' : 'Overridden',
+          decision: submissionDecision === undefined ? 'Sent to Nurse' : mode === 'confirm' ? 'Accepted' : 'Overridden',
           priority: chosenPriority,
           department: effectiveDepartment,
           reason: trimmedReason,
@@ -517,9 +457,14 @@ export const TriagePage: React.FC = () => {
     : undefined;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <ArrivingPanel compact />
+        <AmbulanceMiniMapCard />
+      </div>
+
       {/* Preset Test Scenarios */}
-      <div className="bg-surface p-3.5 rounded-xl border border-border shadow-xs">
+      <div className="rounded-lg border border-border bg-surface p-3.5 shadow-xs">
         <span className="text-xs font-bold uppercase tracking-wider text-text-muted block mb-2">
           Load Clinical Scenario Presets (Demo Data)
         </span>
@@ -537,23 +482,35 @@ export const TriagePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Two-Column Console */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left Column: Step 1 Structured Intake (7 Cols) */}
-        <div className="lg:col-span-7 bg-surface rounded-xl border border-border p-5 shadow-xs space-y-4">
-          <div className="pb-2 border-b border-border flex items-center justify-between">
-            <h3 className="text-sm font-bold text-text">1. Patient Intake, History & Vitals</h3>
-            <span className="text-xs text-text-muted">Arrival time is recorded automatically</span>
+      <div className="grid grid-cols-1 gap-4">
+        <div className="col-span-full space-y-4 rounded-lg border border-border bg-surface p-5 shadow-xs">
+          <div className="border-b border-border pb-2">
+            <h2 className="text-base font-bold text-text">Patient Intake</h2>
           </div>
-          <div className="grid gap-2 rounded-lg border border-border bg-surface-muted p-3 text-sm sm:grid-cols-2">
-            <p><span className="text-text-muted">Visit ID</span><br/><strong className="font-mono">{visitCode}</strong></p>
-            <p><span className="text-text-muted">Arrival time</span><br/><strong>{new Date(arrivalTimestamp).toLocaleString()}</strong></p>
+          <div className="grid grid-cols-1 gap-2 rounded-lg border border-border bg-surface-muted p-2 sm:grid-cols-3">
+            {([
+              [1, 'Identity and Complaint'],
+              [2, 'History and Medicines'],
+              [3, 'Vitals'],
+            ] as const).map(([step, label]) => (
+              <button
+                key={step}
+                type="button"
+                onClick={() => { setIntakeStep(step); if (step !== 3) setShowTriageReview(false); }}
+                aria-current={intakeStep === step ? 'step' : undefined}
+                className={`flex min-h-10 items-center gap-2 rounded-md px-2 text-left text-xs font-semibold ${intakeStep === step ? 'bg-primary text-primary-contrast' : 'border border-border bg-surface text-text'}`}
+              >
+                <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] ${intakeStep === step ? 'bg-surface text-primary' : 'bg-surface-muted text-text'}`}>{step}</span>
+                {label}
+              </button>
+            ))}
           </div>
 
           <div className="space-y-4 text-xs">
             {/* Demographics */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-              <div>
+            {intakeStep === 1 && <>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-6">
+              <div className="sm:col-span-3">
                 <label htmlFor="triage-name" className="block text-text font-semibold mb-1">
                   Patient Full Name
                 </label>
@@ -569,7 +526,12 @@ export const TriagePage: React.FC = () => {
                 />
               </div>
 
-              <div>
+              <div className="sm:col-span-3">
+                <label htmlFor="triage-visit-code" className="block text-text font-semibold mb-1">Patient ID</label>
+                <input id="triage-visit-code" type="text" value={visitCode} readOnly aria-readonly="true" title={`Arrival time recorded automatically: ${new Date(arrivalTimestamp).toLocaleString()}`} className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm font-mono text-text" />
+              </div>
+
+              <div className="sm:col-span-2">
                 <label htmlFor="triage-age" className="block text-text font-semibold mb-1">
                   Age (Years)
                 </label>
@@ -589,12 +551,12 @@ export const TriagePage: React.FC = () => {
                 />
               </div>
 
-              {parsedAgeYears < 2 && <div>
+              {ageInput.trim() !== '' && parsedAgeYears < 2 && <div className="sm:col-span-2">
                 <label htmlFor="triage-age-months" className="block text-text font-semibold mb-1">Age (Completed Months, under 2 years)</label>
                 <input id="triage-age-months" type="number" min="0" max="23" step="1" value={ageMonthsInput} onChange={event => { setAgeMonthsInput(event.target.value); setSavedRecord(null); }} className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/40" />
               </div>}
 
-              <div>
+              <div className="sm:col-span-2">
                 <label htmlFor="triage-sex" className="block text-text font-semibold mb-1">
                   Sex
                 </label>
@@ -613,14 +575,16 @@ export const TriagePage: React.FC = () => {
                 </select>
               </div>
 
-              <div>
-                <label htmlFor="triage-pregnancy" className="block text-text font-semibold mb-1">Pregnant?</label>
-                <select id="triage-pregnancy" value={pregnancy} onChange={event => setPregnancy(event.target.value as typeof pregnancy)} className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text"><option value="unknown">Not known / not asked</option><option value="no">No</option><option value="yes">Yes</option></select>
-              </div>
-
-              <div>
-                <label htmlFor="triage-arrival-mode" className="block text-text font-semibold mb-1">Arrival mode</label>
-                <select id="triage-arrival-mode" required value={arrivalMode} onChange={event => setArrivalMode(event.target.value as typeof arrivalMode)} className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text"><option value="">Select arrival mode</option><option value="walk_in">Walk-in</option><option value="family">Brought by family</option><option value="ambulance">Ambulance</option></select>
+              <div className="sm:col-span-2">
+                <span className="mb-1 block text-text font-semibold">Pregnant?</span>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['yes', 'no'] as const).map(value => (
+                    <button key={value} type="button" aria-pressed={pregnancy === value} onClick={() => setPregnancy(value)} className={`min-h-[44px] rounded-lg border text-sm font-semibold ${pregnancy === value ? 'border-primary bg-primary text-primary-contrast' : 'border-border bg-surface-muted text-text'}`}>
+                      {value === 'yes' ? 'Yes' : 'No'}
+                    </button>
+                  ))}
+                </div>
+                {pregnancy === 'unknown' && <span className="mt-1 block text-[10px] text-text-muted">Not reported</span>}
               </div>
             </div>
 
@@ -630,15 +594,6 @@ export const TriagePage: React.FC = () => {
                 <label htmlFor="triage-complaint" className="text-text font-semibold">
                   Complaint (in the patient&apos;s words)
                 </label>
-                <button
-                  type="button"
-                  onClick={handleRunGeminiTagging}
-                  disabled={geminiLoading || chiefComplaint.trim().length < 3}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold bg-surface-muted text-primary border border-border hover:bg-primary/10 disabled:opacity-50 transition-colors"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${geminiLoading ? 'animate-spin' : ''}`} />
-                  <span>{geminiLoading ? 'Checking Gemini...' : 'Check Gemini Tags'}</span>
-                </button>
               </div>
               <textarea
                 id="triage-complaint"
@@ -646,7 +601,6 @@ export const TriagePage: React.FC = () => {
                 value={chiefComplaint}
                 onChange={e => {
                   setChiefComplaint(e.target.value);
-                  setGeminiExtraTags([]);
                   setSavedRecord(null);
                 }}
                 placeholder="Type what the patient says is wrong, in their own words..."
@@ -660,16 +614,16 @@ export const TriagePage: React.FC = () => {
                 />
               </div>
             </div>
+            </>}
 
             {/* Known Conditions */}
+            {intakeStep === 2 && <>
             <div>
               <label htmlFor="triage-conditions" className="block text-text font-semibold mb-1.5">
                 Known Conditions
               </label>
               <ConditionSuggestions onSelect={condition => {
                 setSelectedConditions(previous => previous.includes(condition.name) ? previous : [...previous, condition.name]);
-                const floor = Math.max(1, Math.min(5, Math.round(condition.minLevelHint))) as AcuityPriority;
-                setCatalogUrgencyFloor(previous => previous === null ? floor : Math.min(previous, floor) as AcuityPriority);
                 setSavedRecord(null);
               }} />
               <div className="flex flex-wrap gap-2 mb-2">
@@ -743,8 +697,14 @@ export const TriagePage: React.FC = () => {
                 className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
               />
             </div>
+            <div>
+              <label htmlFor="triage-arrival-mode" className="mb-1.5 block font-semibold text-text">Arrival mode</label>
+              <select id="triage-arrival-mode" required value={arrivalMode} onChange={event => setArrivalMode(event.target.value as typeof arrivalMode)} className="w-full min-h-[44px] rounded-lg border border-border bg-surface-muted px-3 py-2 text-sm text-text"><option value="">Select arrival mode</option><option value="walk_in">Walk-in</option><option value="family">Brought by family</option><option value="ambulance">Ambulance</option></select>
+            </div>
+            </>}
 
             {/* Vitals (raw entries; 0 -> missing, 96°C -> impossible & checked as Fahrenheit) */}
+            {intakeStep === 3 && <>
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
@@ -881,28 +841,6 @@ export const TriagePage: React.FC = () => {
                   <span className="text-xs text-text-muted">15 = Fully alert</span>
                 </div>
 
-                <div className="sm:col-span-2 bg-surface-muted p-3 rounded-lg border border-border">
-                  <label htmlFor="triage-department" className="text-xs text-text-muted font-medium block">
-                    Department Routing (Auto-follows suggestion unless changed)
-                  </label>
-                  <select
-                    id="triage-department"
-                    value={manualDepartment}
-                    onChange={e => {
-                      setManualDepartment(e.target.value as Patient['department'] | 'Auto');
-                      setSavedRecord(null);
-                    }}
-                    className="w-full min-h-[44px] mt-1 px-3 py-2 bg-surface border border-border rounded-lg text-sm text-text font-semibold focus:outline-none focus:ring-2 focus:ring-primary/40"
-                  >
-                    <option value="Auto">Suggested: {evalResult.suggestedDepartment}</option>
-                    <option value="Emergency">Emergency</option>
-                    <option value="Cardiology">Cardiology</option>
-                    <option value="Trauma">Trauma</option>
-                    <option value="Internal Medicine">Internal Medicine</option>
-                    <option value="Pediatrics">Pediatrics</option>
-                    <option value="Outpatient">Outpatient</option>
-                  </select>
-                </div>
               </div>
 
               {/* Step 2 Live Sanitized Vitals Verification */}
@@ -968,20 +906,23 @@ export const TriagePage: React.FC = () => {
                     </strong>
                   </div>
                 </div>
-                {evalResult.sanitization.fahrenheitCheck && (
-                  <p className="text-xs font-medium text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1.5 rounded border border-amber-200 dark:border-amber-800">
-                    Fahrenheit check: {evalResult.sanitization.fahrenheitCheck.enteredValue}°F ={' '}
-                    {evalResult.sanitization.fahrenheitCheck.convertedCelsius}°C (
-                    {evalResult.sanitization.fahrenheitCheck.interpretation}) — not entered as real °C.
-                  </p>
-                )}
               </div>
             </div>
+            </>}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+            {intakeStep > 1 ? (
+              <button type="button" onClick={() => { setIntakeStep(intakeStep === 3 ? 2 : 1); setShowTriageReview(false); }} className="min-h-10 rounded-lg border border-border px-3 text-xs font-semibold text-text">← Back</button>
+            ) : <span />}
+            {intakeStep === 1 && <button type="button" onClick={() => setIntakeStep(2)} className="min-h-10 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-contrast">Next: History and Medicines →</button>}
+            {intakeStep === 2 && <button type="button" onClick={() => setIntakeStep(3)} className="min-h-10 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-contrast">Next: Vitals →</button>}
+            {intakeStep === 3 && <button type="button" onClick={() => setShowTriageReview(true)} className="min-h-10 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-contrast">Review Triage Recommendation →</button>}
           </div>
         </div>
 
-        {/* Right Column: Steps 2-7 Console Output & Nurse Decision (5 Cols) */}
-        <div className="lg:col-span-5 space-y-4">
+        {/* Show recommendations only after the nurse has completed the intake steps. */}
+        {showTriageReview && <div className="col-span-full space-y-4">
           <div className="bg-surface rounded-xl border border-border p-5 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border">
               <div className="flex items-center gap-2">
@@ -1035,19 +976,7 @@ export const TriagePage: React.FC = () => {
                       <PriorityBadge priority={evalResult.recommendedPriority} />
                     </div>
                     <div className="flex flex-wrap gap-2 text-xs text-text-muted">
-                      <span>
-                        Rule floor:{' '}
-                        <strong className="text-text">
-                          {evalResult.ruleBasedPriority !== null
-                            ? TRIAGE_LEVEL_META[evalResult.ruleBasedPriority].code
-                            : 'None'}
-                        </strong>
-                      </span>
-                      <span>•</span>
-                      <span>
-                        Risk score: <strong className="text-text">{evalResult.riskScore}/100</strong> (
-                        {TRIAGE_LEVEL_META[evalResult.modelPriority].code})
-                      </span>
+                      <span>Section 8 rules fired: <strong className="text-text">{evalResult.rulesFired.join(', ') || 'None'}</strong></span>
                     </div>
                   </div>
                 </div>
@@ -1067,7 +996,7 @@ export const TriagePage: React.FC = () => {
                 <Building2 className="w-4 h-4 text-green-600 dark:text-green-400" />
                 <span>Department</span>
               </div>
-              <span className="font-bold text-text">{effectiveDepartment}</span>
+              <span className="font-bold text-text">{effectiveDepartment || 'Department: see Replay'}</span>
             </div>
 
             {/* Red Flags */}
@@ -1111,41 +1040,6 @@ export const TriagePage: React.FC = () => {
                   </li>
                 ))}
               </ul>
-            </div>
-
-            {/* Matched Symptom Lexicon Tags (Local baseline + optional Gemini extras) */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-text">Matched Symptom Tags (Fixed Lexicon)</span>
-                <span className="text-xs text-text-muted">
-                  {evalResult.localSymptomTags.length} local • {evalResult.geminiExtraTags.length} Gemini
-                </span>
-              </div>
-              {evalResult.matchedSymptomTags.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {evalResult.localSymptomTags.map(tagId => (
-                    <span
-                      key={`local-${tagId}`}
-                      className="px-2 py-0.5 rounded text-xs font-semibold bg-surface-muted border border-border text-text"
-                      title="Matched locally from fixed lexicon"
-                    >
-                      {lexiconLookup.get(tagId)?.label || tagId} (Local)
-                    </span>
-                  ))}
-                  {evalResult.geminiExtraTags.map(tagId => (
-                    <span
-                      key={`gemini-${tagId}`}
-                      className="px-2 py-0.5 rounded text-xs font-semibold bg-green-50 dark:bg-green-950/60 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200"
-                      title="Added by Gemini from the fixed lexicon"
-                    >
-                      {lexiconLookup.get(tagId)?.label || tagId} (Gemini)
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-xs text-text-muted">No fixed symptom tags matched from complaint text.</p>
-              )}
-              <p className="text-xs text-text-muted">{geminiNote}</p>
             </div>
 
             {/* Warnings (Sanitization, Fahrenheit Check, Drug Interactions, Safety Lock) */}
@@ -1327,7 +1221,7 @@ export const TriagePage: React.FC = () => {
               )}
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );

@@ -31,8 +31,7 @@ import {
   INITIAL_QUEUES, 
   INITIAL_TRANSFERS 
 } from '../data/mockData';
-import { evaluateTriageCase } from '../services/hospitalLogic';
-import type { FullTriageEvaluation } from '../services/triageEngine';
+import type { TriageRawResult } from '../triage/intake';
 import { useAuth } from './AuthContext';
 import { requireSupabase, supabase } from '../lib/supabase';
 
@@ -73,12 +72,12 @@ interface HospitalContextType {
     arrivalMode?: 'walk_in' | 'family' | 'ambulance';
     arrivalTimestamp?: string;
     visitCode?: string;
-    department: 'Emergency' | 'Outpatient' | 'Cardiology' | 'Internal Medicine' | 'Pediatrics' | 'Trauma';
+    department: string;
     chiefComplaint: string;
     vitals: VitalSigns;
     knownConditions?: string[];
     currentMedicines?: string[];
-    fullEvaluation?: FullTriageEvaluation;
+    triageResult: TriageRawResult;
     decision?: 'confirm' | 'override';
     overridePriority?: AcuityPriority;
     decisionReason?: string;
@@ -501,41 +500,25 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
     arrivalMode?: 'walk_in' | 'family' | 'ambulance';
     arrivalTimestamp?: string;
     visitCode?: string;
-    department: 'Emergency' | 'Outpatient' | 'Cardiology' | 'Internal Medicine' | 'Pediatrics' | 'Trauma';
+    department: string;
     chiefComplaint: string;
     vitals: VitalSigns;
     knownConditions?: string[];
     currentMedicines?: string[];
-    fullEvaluation?: FullTriageEvaluation;
+    triageResult: TriageRawResult;
     decision?: 'confirm' | 'override';
     overridePriority?: AcuityPriority;
     decisionReason?: string;
   }): Promise<string> => {
-    const evalResult = data.fullEvaluation
-      ? {
-          recommendedPriority: data.fullEvaluation.recommendedPriority,
-          priorityLabel: data.fullEvaluation.priorityLabel,
-          contributingFactors: data.fullEvaluation.plainReasons,
-          missingFactors: data.fullEvaluation.missingFactors,
-          uncertaintyScore: data.fullEvaluation.uncertaintyScore,
-          uncertaintyRationale: data.fullEvaluation.uncertaintyRationale,
-          clinicalAdvisoryNotice: data.fullEvaluation.clinicalAdvisoryNotice,
-          fullEvaluation: data.fullEvaluation,
-        }
-      : evaluateTriageCase({
-          age: data.age,
-          symptoms: [data.chiefComplaint],
-          vitals: data.vitals,
-          history: data.knownConditions,
-          medicines: data.currentMedicines,
-        });
-
-    const full = evalResult.fullEvaluation;
+    const full = data.triageResult;
     const hasDecision = data.decision === 'confirm' || data.decision === 'override';
     const finalPriority: AcuityPriority =
       data.decision === 'override' && data.overridePriority
         ? data.overridePriority
-        : evalResult.recommendedPriority;
+        : full.level === 'ABSTAIN' ? 2 : full.level;
+    const savedLevel = data.decision === 'override' && data.overridePriority
+      ? data.overridePriority
+      : full.level;
     const savedReason = (data.decisionReason ?? '').trim();
 
     const newId = crypto.randomUUID();
@@ -548,7 +531,7 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
         ? 'Clinician Confirmed'
         : data.decision === 'override'
         ? 'Clinician Overridden'
-        : full?.abstained
+        : full.abstained
         ? 'Needs Clinician Review'
         : 'Pending Review';
 
@@ -579,9 +562,9 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
           ? data.decision === 'confirm'
             ? `Accepted priority P${finalPriority} (${data.department}). Reason: ${resolvedDecisionReason}`
             : `Overridden to P${finalPriority} (${data.department}). Reason: ${resolvedDecisionReason}`
-          : full?.abstained
-          ? `Engine abstained (${full.abstentionHeadline}). Sent for immediate nurse evaluation.`
-          : `Advisory Priority P${evalResult.recommendedPriority} calculated. Awaiting clinician sign-off.`,
+          : full.abstained
+          ? `Engine abstained (${full.abstentionMessage}). Sent for immediate nurse evaluation.`
+          : `Rules-only Level ${full.level} calculated. Awaiting clinician sign-off.`,
         completed: hasDecision,
       },
     ];
@@ -600,23 +583,21 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       currentMedicines: data.currentMedicines,
       acuityPriority: finalPriority,
       status: hasDecision ? 'Triaged' : 'Waiting Triage',
-      triageNotes: full?.abstained
-        ? `${full.abstentionHeadline}: ${full.abstentionReasons.join('; ')}`
-        : `Advisory Recommendation: ${evalResult.priorityLabel}. Reasons: ${evalResult.contributingFactors.join('; ')}`,
+      triageNotes: full.abstained
+        ? `${full.abstentionMessage}: ${full.reasons.join('; ')}`
+        : `Rules-only recommendation: Level ${full.level}. Reasons: ${full.reasons.join('; ')}`,
       triageDecisionReason: resolvedDecisionReason,
       clinicianOverrideReason: data.decision === 'override' ? resolvedDecisionReason : undefined,
-      triageSnapshot: full
-        ? {
-            suggestedDepartment: full.suggestedDepartment,
-            redFlags: full.redFlags,
-            plainReasons: full.plainReasons,
-            warnings: full.warnings,
-            matchedSymptomTags: full.matchedSymptomTags,
-            geminiExtraTags: full.geminiExtraTags,
-            abstained: full.abstained,
-            abstentionHeadline: full.abstentionHeadline,
-          }
-        : undefined,
+      triageSnapshot: {
+        suggestedDepartment: full.department,
+        redFlags: full.redFlags,
+        plainReasons: full.reasons,
+        warnings: full.warnings,
+        matchedSymptomTags: [],
+        geminiExtraTags: [],
+        abstained: full.abstained,
+        abstentionHeadline: full.abstentionMessage,
+      },
       clinicianReviewStatus: reviewStatus,
       reviewedBy: hasDecision ? actorLabel : undefined,
       reviewedAt: hasDecision ? nowTime : undefined,
@@ -625,16 +606,16 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
 
     const client = requireSupabase();
     const { error: insertError } = await client.from('visits').insert({
-      id: newId, display_name: data.name.trim() || null, age_years: data.age, age_months: data.age < 2 ? data.ageMonths ?? null : null,
+      id: newId, visit_code: newMrn, display_name: data.name.trim() || null, age_years: data.age, age_months: data.age < 2 ? data.ageMonths ?? null : null,
       sex: data.gender === 'Female' ? 'F' : data.gender === 'Male' ? 'M' : 'Other', pregnant: data.pregnant ?? 'unknown',
       arrival_mode: data.arrivalMode ?? 'walk_in', created_at: arrivalTimestamp,
       vitals: data.vitals, complaint: data.chiefComplaint, known_conditions: (data.knownConditions ?? []).join(', '),
-      tags: full?.matchedSymptomTags ?? [], level: String(finalPriority), department: data.department,
-      red_flags: full?.redFlags ?? [], reasons: {
+      tags: [], level: String(savedLevel), department: data.department || null,
+      red_flags: full.redFlags, reasons: {
         visit_code: newMrn, token_number: `T-${newMrn.slice(-4)}`, arrival_timestamp: arrivalTimestamp,
-        consultation_minutes: null, consult_start_timestamp: null, trace: full?.plainReasons ?? [],
+        consultation_minutes: null, consult_start_timestamp: null, trace: full.reasons,
         current_medications: data.currentMedicines ?? [],
-      }, rule_ids: full?.criticalRuleFired ? ['section8_floor'] : [],
+      }, rule_ids: full.rulesFired,
       stage: 'waiting', stage_changed_by_name: actorLabel, visit_notes: '', overridden: data.decision === 'override',
       override_reason: data.decision === 'override' ? resolvedDecisionReason : null, provisional: !hasDecision,
     });
@@ -682,17 +663,17 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
     } else {
       logAction(
         'Triage Recommendation',
-        full?.abstained
-          ? `Abstained on ${data.name} (${newMrn}) — sent to nurse now (${full.abstentionReasons.join('; ')}).`
-          : `Advisory priority P${evalResult.recommendedPriority} (${data.department}) generated for ${data.name} (${newMrn}).`,
+        full.abstained
+          ? `Abstained on ${data.name} (${newMrn}) — sent to nurse now (${full.reasons.join('; ')}).`
+          : `Rules-only Level ${full.level} (${data.department || 'Department: see Replay'}) generated for ${data.name} (${newMrn}).`,
         { patientId: newId }
       );
       notify(
-        full?.abstained ? 'Nurse Assessment Required' : 'Encounter Registered',
-        full?.abstained
+        full.abstained ? 'Nurse Assessment Required' : 'Encounter Registered',
+        full.abstained
           ? `${data.name} flagged: Cannot assess — send to nurse now`
-          : `${data.name} queued with advisory priority P${finalPriority}`,
-        full?.abstained ? 'warning' : 'success'
+          : `${data.name} queued with rules-only Level ${full.level}`,
+        full.abstained ? 'warning' : 'success'
       );
     }
 

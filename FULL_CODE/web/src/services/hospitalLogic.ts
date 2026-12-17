@@ -1,58 +1,31 @@
 import { AcuityPriority, Bed, CareLevel, EquipmentType, VitalSigns } from '../types';
-import { FullTriageEvaluation, runTriagePipeline } from '../engine/index';
+import { triageRaw, type TriageRawResult } from '../triage/intake';
 
-export interface TriageEvaluationResult {
-  recommendedPriority: AcuityPriority;
-  priorityLabel: string;
-  contributingFactors: string[];
-  missingFactors: string[];
-  uncertaintyScore: number; // 0 - 100%
-  uncertaintyRationale: string;
-  clinicalAdvisoryNotice: string;
-  fullEvaluation?: FullTriageEvaluation;
-}
-
-/**
- * Advisory Triage Evaluation Logic
- * STRICT RULE: Only generates advisory decision-support suggestions.
- * Never diagnoses, prescribes, or makes final clinical determinations.
- */
+/** Compatibility helper for non-screen callers; all decisions come from triageRaw. */
 export function evaluateTriageCase(params: {
   age: number;
   symptoms: string[];
   vitals: Partial<VitalSigns>;
   history?: string[];
   medicines?: string[];
-}): TriageEvaluationResult {
+}): TriageRawResult {
   const { age, symptoms = [], vitals = {}, history = [], medicines = [] } = params;
-  const full = runTriagePipeline({
-    age,
-    vitals,
-    complaintText: symptoms.join('; '),
-    extraSymptoms: symptoms,
+  return triageRaw({
+    ageYears: age,
+    sex: 'Other',
+    complaint: symptoms.join('; '),
     knownConditions: history,
-    currentMedicines: medicines,
+    currentMedications: medicines,
+    vitals: {
+      heartRate: vitals.heartRate,
+      bloodPressureSys: vitals.bloodPressureSys,
+      bloodPressureDia: vitals.bloodPressureDia,
+      spO2: vitals.spO2,
+      respiratoryRate: vitals.respiratoryRate,
+      temperatureC: vitals.temperatureC,
+      gcs: vitals.gcs,
+    },
   });
-
-  const missingFactors = Array.from(
-    new Set([
-      ...(full.missingFactors.some(m => m === 'Systolic BP' || m === 'Diastolic BP')
-        ? ['Blood Pressure']
-        : []),
-      ...full.missingFactors,
-    ]),
-  );
-
-  return {
-    recommendedPriority: full.recommendedPriority,
-    priorityLabel: full.priorityLabel,
-    contributingFactors: full.plainReasons,
-    missingFactors,
-    uncertaintyScore: full.uncertaintyScore,
-    uncertaintyRationale: full.uncertaintyRationale,
-    clinicalAdvisoryNotice: full.clinicalAdvisoryNotice,
-    fullEvaluation: full,
-  };
 }
 
 /**

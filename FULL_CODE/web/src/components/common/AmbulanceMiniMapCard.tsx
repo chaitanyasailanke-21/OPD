@@ -60,8 +60,8 @@ export const AmbulanceMiniMapCard: React.FC = () => {
   const points = useMemo<[number, number][]>(() => [HOSPITAL, ...mapped.map(({ trip }) => [trip.lat as number, trip.lng as number] as [number, number])], [mapped]);
 
   return <section className="overflow-hidden rounded-lg border border-border bg-surface">
-    <div className="flex items-start justify-between gap-3 p-3"><div><h2 className="text-sm font-semibold text-text">Ambulances approaching</h2><p className="text-xs text-text-muted">ETA is estimated · {mapped.length} active</p></div><a href="/staff/ambulances" className="text-xs font-semibold text-primary underline">Open map</a></div>
-    <div className="h-48 border-y border-border">
+    <div className="flex items-start justify-between gap-3 p-3"><div><h2 className="text-sm font-semibold text-text">Ambulances</h2><p className="text-xs text-text-muted">{mapped.length} active</p></div><a href="/staff/ambulances" className="text-xs font-semibold text-primary underline">Open map</a></div>
+    <div className="h-60 border-y border-border">
       <MapContainer center={HOSPITAL} zoom={11} scrollWheelZoom={false} className="h-full w-full" aria-label="Incoming ambulance mini map">
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap" />
         <FitMiniMap points={points}/>

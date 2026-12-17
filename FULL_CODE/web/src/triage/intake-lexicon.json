@@ -1,0 +1,995 @@
+{
+  "version": 1,
+  "features": [
+    {
+      "name": "rf_chest_pain_cardiac",
+      "patterns": [
+        "chest pain",
+        "chest mein dard",
+        "seene mein dard",
+        "seene dard",
+        "chhati mein dard",
+        "chhati dard",
+        "chest heaviness",
+        "chest pressure",
+        "chest tightness",
+        "chest discomfort",
+        "chest me dard",
+        "सीने में दर्द",
+        "छाती में दर्द",
+        "buke byatha",
+        "nenju vali",
+        "chaati noppi",
+        "left arm pain",
+        "jaw pain",
+        "radiating chest",
+        "ghabrahat",
+        "ghabra",
+        "uneasy",
+        "uneasiness",
+        "sweating chest",
+        "pet mein gas sweating",
+        "gas sweating"
+      ]
+    },
+    {
+      "name": "rf_stroke_signs",
+      "patterns": [
+        "face droop",
+        "face deviated",
+        "mouth deviated",
+        "mouth tilted",
+        "muh tedha",
+        "munh tedha",
+        "muh ek taraf",
+        "chehra tedha",
+        "slurred speech",
+        "speech problem",
+        "can not speak",
+        "cannot speak",
+        "zubaan",
+        "bolne mein dikkat",
+        "one side weakness",
+        "ek taraf kamzori",
+        "ek taraf",
+        "ek haath",
+        "arm weakness",
+        "leg weakness",
+        "haath nahi utha",
+        "paralysis",
+        "lakwa",
+        "फेस ड्रूप",
+        "लकवा",
+        "stroke",
+        "fast criteria"
+      ]
+    },
+    {
+      "name": "rf_resp_distress",
+      "patterns": [
+        "cannot breathe",
+        "can not breathe",
+        "breathing difficulty",
+        "gasping",
+        "choking",
+        "struggling to breathe",
+        "saans nahi le",
+        "saans bilkul",
+        "saans ukhad",
+        "saans nahi aa",
+        "pasli chal",
+        "pasli chalti",
+        "chest indrawing",
+        "साँस नहीं",
+        "सांस नहीं",
+        "breathless",
+        "can not speak full sentences",
+        "foreign body throat",
+        "foreign body airway",
+        "ukku",
+        "moochu"
+      ]
+    },
+    {
+      "name": "rf_altered_sensorium",
+      "patterns": [
+        "unconscious",
+        "unresponsive",
+        "not responding",
+        "not responding to",
+        "behosh",
+        "behoshi",
+        "hosh nahi",
+        "hosh kho",
+        "confused",
+        "confusion",
+        "pehchaan nahi",
+        "nahi pehchan",
+        "drowsy",
+        "drowsiness",
+        "sleepy after fit",
+        "new confusion",
+        "disoriented",
+        "बेहोश",
+        "होश नहीं"
+      ]
+    },
+    {
+      "name": "rf_seizure",
+      "patterns": [
+        "fit",
+        "fits",
+        "convulsion",
+        "convulsions",
+        "seizure",
+        "seizures",
+        "jhatke",
+        "jhatkay",
+        "mirgi",
+        "daura",
+        "dauraa",
+        "fall with shaking",
+        "झटके",
+        "मिर्गी",
+        "epilepsy",
+        "epileptic"
+      ]
+    },
+    {
+      "name": "rf_severe_bleeding",
+      "patterns": [
+        "vomiting blood",
+        "blood in vomit",
+        "khoon ki ulti",
+        "khoon ulta",
+        "haematemesis",
+        "hematemesis",
+        "black stool",
+        "black tarry",
+        "kaali tatti",
+        "dark stool",
+        "malaena",
+        "coughing blood",
+        "blood in sputum",
+        "haemoptysis",
+        "bleeding not stop",
+        "khoon band nahi",
+        "uncontrolled bleeding",
+        "wound bleed"
+      ]
+    },
+    {
+      "name": "rf_pregnancy_bleeding",
+      "patterns": [
+        "bleeding in pregnancy",
+        "pregnancy mein bleeding",
+        "garbh mein khoon",
+        "vaginal bleeding pregnancy",
+        "pregnancy bleeding",
+        "after delivery bleeding",
+        "postpartum bleeding",
+        "heavy bleeding after delivery",
+        "spotting pregnancy"
+      ]
+    },
+    {
+      "name": "rf_eclampsia_signs",
+      "patterns": [
+        "eclampsia",
+        "pre-eclampsia",
+        "preeclampsia",
+        "severe headache pregnancy",
+        "headache pregnancy",
+        "blurred vision pregnancy",
+        "vision problem pregnancy",
+        "upper abdominal pain pregnancy",
+        "face swelling pregnancy",
+        "hand swelling pregnancy",
+        "fits pregnancy",
+        "swelling pregnancy"
+      ]
+    },
+    {
+      "name": "rf_reduced_fetal_movement",
+      "patterns": [
+        "reduced fetal movement",
+        "baby not moving",
+        "baby ki harkat nahi",
+        "reduced baby movement",
+        "absent fetal movement",
+        "bachche ki harkat",
+        "bache ka hilna band"
+      ]
+    },
+    {
+      "name": "rf_poisoning",
+      "patterns": [
+        "poison",
+        "poisoning",
+        "pesticide",
+        "insecticide",
+        "kerosene",
+        "mitti ka tel",
+        "rat poison",
+        "overdose",
+        "zeher",
+        "keede maarne wali",
+        "keetnashak",
+        "ज़हर",
+        "कीटनाशक",
+        "tablet overdose",
+        "goliyan kha",
+        "tablet kha",
+        "medicine kha",
+        "frothing",
+        "organophosphate",
+        "swallowed",
+        "ingested"
+      ]
+    },
+    {
+      "name": "rf_snakebite",
+      "patterns": [
+        "snake bite",
+        "snakebite",
+        "snake",
+        "saanp",
+        "saap",
+        "paamu",
+        "paambu",
+        "shaap",
+        "nagin",
+        "साँप",
+        "सांप"
+      ]
+    },
+    {
+      "name": "rf_scorpion_sting",
+      "patterns": [
+        "scorpion",
+        "scorpion sting",
+        "bichhu",
+        "bichhoo",
+        "vinchu",
+        "बिच्छू"
+      ]
+    },
+    {
+      "name": "rf_severe_dehydration",
+      "patterns": [
+        "severe dehydration",
+        "unable to drink",
+        "not drinking",
+        "lethargic dehydration",
+        "sunken eyes",
+        "skin pinch slow",
+        "fainting dehydration",
+        "urine very little dehydration",
+        "diarrhoea vomiting lethargy",
+        "pani nahi pi sakta",
+        "bahut kamzor diarrhoea"
+      ]
+    },
+    {
+      "name": "rf_high_fever_infant",
+      "patterns": [
+        "fever infant",
+        "baby fever",
+        "newborn fever",
+        "chota bacha bukhar",
+        "2 month fever",
+        "infant temperature",
+        "chhota bachcha ko bukhar"
+      ]
+    },
+    {
+      "name": "rf_child_danger_signs",
+      "patterns": [
+        "unable to drink",
+        "not drinking",
+        "vomiting everything",
+        "lethargic child",
+        "unconscious child",
+        "convulsions child",
+        "fits child",
+        "pet mein kuch nahi ja raha",
+        "kuch nahi pi sakta",
+        "doodh nahi pi raha"
+      ]
+    },
+    {
+      "name": "rf_sepsis_signs",
+      "patterns": [
+        "fever cold limbs",
+        "fever cold hands",
+        "fever cold feet",
+        "fever clammy",
+        "fever confusion",
+        "bukhar thanda haath",
+        "bukhar thanda pair",
+        "chemotherapy fever",
+        "chemo fever",
+        "cancer fever",
+        "urine very less fever",
+        "peshab nahi bukhar"
+      ]
+    },
+    {
+      "name": "rf_meningitis_signs",
+      "patterns": [
+        "neck stiffness",
+        "neck stiff",
+        "stiff neck",
+        "gardan akad",
+        "gardan akad gaya",
+        "fever confusion child",
+        "fever unresponsive child",
+        "meningitis",
+        "encephalitis",
+        "गर्दन अकड़"
+      ]
+    },
+    {
+      "name": "rf_dengue_warning",
+      "patterns": [
+        "dengue",
+        "dengue warning",
+        "dengue fever",
+        "abdominal pain fever",
+        "persistent vomiting fever",
+        "bleeding gums fever",
+        "black stool fever",
+        "lethargy fever",
+        "restlessness fever",
+        "giddiness fever",
+        "platelet",
+        "dard bukhar",
+        "ulti bukhar",
+        "pet dard bukhar"
+      ]
+    },
+    {
+      "name": "rf_suicidal",
+      "patterns": [
+        "suicide",
+        "suicidal",
+        "self harm",
+        "self-harm",
+        "marne ka",
+        "marna chahta",
+        "marna chahti",
+        "end life",
+        "ending life",
+        "jaan dena",
+        "does not want to live",
+        "nahi jeena",
+        "after quarrel",
+        "jhagda ke baad tablet",
+        "poison intent",
+        "zeher piya quarrel"
+      ]
+    },
+    {
+      "name": "rf_acute_psychosis_agitation",
+      "patterns": [
+        "violent",
+        "agitated",
+        "aggressive",
+        "dangerous behaviour",
+        "attacking",
+        "mara maar",
+        "haath utha raha",
+        "acute psychosis",
+        "psychotic"
+      ]
+    },
+    {
+      "name": "rf_trauma_major",
+      "patterns": [
+        "road accident",
+        "rta",
+        "hit by truck",
+        "hit by bus",
+        "thrown from vehicle",
+        "multiple injuries",
+        "cannot get up",
+        "fell from roof",
+        "fell from height",
+        "chhat se gira",
+        "ped se gira",
+        "tree fall",
+        "head injury blackout",
+        "head injury vomiting",
+        "head injury confusion",
+        "accident bleeding",
+        "accident head"
+      ]
+    },
+    {
+      "name": "rf_anaphylaxis",
+      "patterns": [
+        "anaphylaxis",
+        "anaphylactic",
+        "lip swelling",
+        "tongue swelling",
+        "face swelling allergy",
+        "throat closing",
+        "throat swelling",
+        "gala band",
+        "hont aur chehra",
+        "breathing difficulty allergy",
+        "allergic collapse"
+      ]
+    },
+    {
+      "name": "rf_dka_signs",
+      "patterns": [
+        "dka",
+        "diabetic ketoacidosis",
+        "diabetic vomiting abdominal pain",
+        "diabetic deep breathing",
+        "diabetic drowsy high sugar",
+        "sugar high vomiting",
+        "sugar high pain",
+        "sugar high drowsy",
+        "diabetes abdominal pain breathing"
+      ]
+    },
+    {
+      "name": "rf_hypoglycaemia",
+      "patterns": [
+        "hypoglycaemia",
+        "hypoglycemia",
+        "low sugar",
+        "sugar low",
+        "diabetic sweating shaking",
+        "diabetic confusion sweating",
+        "insulin sweating",
+        "tablet sugar sweating",
+        "odd behaviour diabetic",
+        "shakiness diabetic",
+        "sugar kam",
+        "sugar girna"
+      ]
+    },
+    {
+      "name": "rf_heat_stroke",
+      "patterns": [
+        "heat stroke",
+        "heat exposure confusion",
+        "heat collapse",
+        "garmi se behosh",
+        "garmi mein behoshi",
+        "very hot body confusion"
+      ]
+    },
+    {
+      "name": "rf_acute_abdomen",
+      "patterns": [
+        "severe abdominal pain",
+        "hard belly",
+        "distended abdomen",
+        "rigid abdomen",
+        "no stool",
+        "no gas",
+        "stuck hernia",
+        "painful hernia",
+        "one sided pain missed period",
+        "ectopic",
+        "pet bilkul sakht",
+        "pet phat raha"
+      ]
+    },
+    {
+      "name": "rf_thunderclap_headache",
+      "patterns": [
+        "thunderclap headache",
+        "worst headache",
+        "worst ever headache",
+        "sudden severe headache",
+        "sar phat",
+        "sar phata",
+        "sudden headache"
+      ]
+    },
+    {
+      "name": "rf_testicular_torsion",
+      "patterns": [
+        "testicular torsion",
+        "testicular pain sudden",
+        "sudden testicular",
+        "sudden scrotal",
+        "anda dard achanak",
+        "andkosh mein dard achanak"
+      ]
+    },
+    {
+      "name": "rf_eye_emergency",
+      "patterns": [
+        "chemical eye",
+        "lime eye",
+        "acid eye",
+        "tezaab aankh",
+        "chuna aankh",
+        "splash eye",
+        "sudden loss of vision",
+        "sudden vision loss",
+        "vision gone suddenly",
+        "aankh se dikhna band"
+      ]
+    },
+    {
+      "name": "rf_burns_major",
+      "patterns": [
+        "major burns",
+        "large burns",
+        "burns face",
+        "burns chest",
+        "burns breathing",
+        "extensive burns",
+        "fire injury large",
+        "jal gaya bahut",
+        "aag se bada"
+      ]
+    },
+    {
+      "name": "dept_obs_gynaec",
+      "patterns": [
+        "pregnant",
+        "pregnancy",
+        "pregnan",
+        "pet se",
+        "garbh",
+        "period",
+        "mahina",
+        "white discharge",
+        "safed paani",
+        "anc",
+        "antenatal",
+        "postnatal",
+        "delivery",
+        "labour",
+        "vaginal",
+        "gynaec",
+        "menstrual"
+      ]
+    },
+    {
+      "name": "dept_paediatric",
+      "patterns": [
+        "child",
+        "bacha",
+        "bachi",
+        "bachcha",
+        "infant",
+        "baby",
+        "newborn",
+        "neonatal",
+        "shishu",
+        "bachche ko"
+      ]
+    },
+    {
+      "name": "dept_dental",
+      "patterns": [
+        "tooth",
+        "teeth",
+        "toothache",
+        "daant",
+        "daadh",
+        "gum",
+        "masood",
+        "pannu",
+        "daat dard"
+      ]
+    },
+    {
+      "name": "dept_ophtho",
+      "patterns": [
+        "eye",
+        "aankh",
+        "vision",
+        "chashma",
+        "glasses",
+        "spectacles",
+        "motiyabind",
+        "cataract",
+        "dikh nahi"
+      ]
+    },
+    {
+      "name": "dept_ent",
+      "patterns": [
+        "ear",
+        "kaan",
+        "throat",
+        "gala",
+        "nose",
+        "naak",
+        "tonsil",
+        "ear pain",
+        "ear discharge",
+        "foreign body ear"
+      ]
+    },
+    {
+      "name": "dept_derma",
+      "patterns": [
+        "itching",
+        "khujli",
+        "ringworm",
+        "daad",
+        "rash",
+        "pimple",
+        "skin problem",
+        "scabies",
+        "khurna",
+        "eczema",
+        "white patch"
+      ]
+    },
+    {
+      "name": "dept_ortho",
+      "patterns": [
+        "back pain",
+        "kamar dard",
+        "knee pain",
+        "ghutn dard",
+        "sprain",
+        "moch",
+        "fracture",
+        "haddi toot",
+        "neck pain",
+        "gardan dard",
+        "shoulder pain",
+        "joint pain"
+      ]
+    },
+    {
+      "name": "dept_surgery",
+      "patterns": [
+        "wound",
+        "cut",
+        "kat gaya",
+        "boil",
+        "phoda",
+        "abscess",
+        "dog bite",
+        "kutte ne kata",
+        "piles",
+        "bawaseer",
+        "hernia",
+        "kidney stone",
+        "pathri",
+        "urine retention",
+        "appendix",
+        "appendi",
+        "right lower pain"
+      ]
+    },
+    {
+      "name": "dept_pulmo_tb",
+      "patterns": [
+        "cough 2 weeks",
+        "khansi 2 hafte",
+        "tb",
+        "tuberculosis",
+        "asthma",
+        "copd",
+        "inhaler",
+        "wheez"
+      ]
+    },
+    {
+      "name": "dept_cardiology",
+      "patterns": [
+        "palpitations settled",
+        "palpitation",
+        "dhadkan",
+        "leg swelling breathlessness",
+        "heart failure"
+      ]
+    },
+    {
+      "name": "dept_psychiatry",
+      "patterns": [
+        "sleep problem",
+        "neend nahi",
+        "tension",
+        "anxiety",
+        "depression",
+        "udaas",
+        "alcohol",
+        "daru"
+      ]
+    },
+    {
+      "name": "ctx_fever",
+      "patterns": [
+        "fever",
+        "bukhar",
+        "temperature",
+        "buhkar",
+        "jwara",
+        "bukhaar",
+        "paichha",
+        "jwaram"
+      ]
+    },
+    {
+      "name": "ctx_diabetes",
+      "patterns": [
+        "sugar",
+        "diabetes",
+        "diabetic",
+        "dm",
+        "t2dm",
+        "insulin",
+        "madhumeh",
+        "sugar ka",
+        "sugar hai"
+      ]
+    },
+    {
+      "name": "ctx_hypertension",
+      "patterns": [
+        "bp high",
+        "hypertension",
+        "htn",
+        "blood pressure high",
+        "bp",
+        "bp hai"
+      ]
+    },
+    {
+      "name": "ctx_known_cardiac",
+      "patterns": [
+        "heart patient",
+        "heart disease",
+        "cardiac",
+        "bypass",
+        "stent",
+        "coronary",
+        "cad",
+        "ihd"
+      ]
+    },
+    {
+      "name": "ctx_severity_amplifier",
+      "patterns": [
+        "severe",
+        "very severe",
+        "bahut",
+        "bahut tez",
+        "bahut zyada",
+        "extreme",
+        "intense",
+        "unbearable",
+        "worst",
+        "sudden onset",
+        "emergency",
+        "life threatening",
+        "bahut mushkil",
+        "bahut takleef"
+      ]
+    },
+    {
+      "name": "ctx_pregnancy",
+      "patterns": [
+        "pregnant",
+        "pregnancy",
+        "garbhvati",
+        "pet se",
+        "expecting",
+        "maternity"
+      ]
+    },
+    {
+      "name": "ctx_child_under5",
+      "patterns": [
+        "2 year",
+        "3 year",
+        "4 year",
+        "1 year",
+        "toddler",
+        "2 sal",
+        "3 sal",
+        "bacha chhota"
+      ]
+    },
+    {
+      "name": "ctx_diarrhoea",
+      "patterns": [
+        "diarrhoea",
+        "diarrhea",
+        "loose motion",
+        "loose stool",
+        "pani ka tatti",
+        "dast",
+        "potty paani"
+      ]
+    },
+    {
+      "name": "ctx_vomiting",
+      "patterns": [
+        "vomiting",
+        "vomit",
+        "nausea",
+        "ulti",
+        "ulta",
+        "mataali",
+        "vomits everything"
+      ]
+    }
+  ],
+  "redFlagCodes": [
+    "RF_CHEST_PAIN_CARDIAC",
+    "RF_STROKE_SIGNS",
+    "RF_RESP_DISTRESS",
+    "RF_ALTERED_SENSORIUM",
+    "RF_SEIZURE",
+    "RF_SEVERE_BLEEDING",
+    "RF_PREGNANCY_BLEEDING",
+    "RF_ECLAMPSIA_SIGNS",
+    "RF_REDUCED_FETAL_MOVEMENT",
+    "RF_POISONING",
+    "RF_SNAKEBITE",
+    "RF_SCORPION_STING",
+    "RF_SEVERE_DEHYDRATION",
+    "RF_HIGH_FEVER_INFANT",
+    "RF_CHILD_DANGER_SIGNS",
+    "RF_SEPSIS_SIGNS",
+    "RF_MENINGITIS_SIGNS",
+    "RF_DENGUE_WARNING",
+    "RF_SUICIDAL",
+    "RF_ACUTE_PSYCHOSIS_AGITATION",
+    "RF_TRAUMA_MAJOR",
+    "RF_ANAPHYLAXIS",
+    "RF_DKA_SIGNS",
+    "RF_HYPOGLYCAEMIA",
+    "RF_HEAT_STROKE",
+    "RF_ACUTE_ABDOMEN",
+    "RF_THUNDERCLAP_HEADACHE",
+    "RF_TESTICULAR_TORSION",
+    "RF_EYE_EMERGENCY",
+    "RF_BURNS_MAJOR"
+  ],
+  "special": {
+    "version": 1,
+    "chestPain": {
+      "patterns": [
+        "chest pn",
+        "seene me dard",
+        "chhati me dard",
+        "सीने में दर्द",
+        "छाती में दर्द"
+      ]
+    },
+    "respiratoryDistress": {
+      "patterns": [
+        "saans nahi aa rahi",
+        "sans nahi aa rahi",
+        "saans lene me takleef",
+        "sans lene me taklif",
+        "dam phoolna",
+        "सांस नहीं आ रही",
+        "साँस नहीं आ रही",
+        "सांस लेने में तकलीफ",
+        "साँस लेने में तकलीफ",
+        "दम फूलना"
+      ]
+    },
+    "eclampsia": {
+      "explicitPatterns": [
+        "eclampsia",
+        "pre eclampsia",
+        "preeclampsia",
+        "postpartum eclampsia"
+      ],
+      "dangerSymptoms": [
+        "severe headache",
+        "sudden severe headache",
+        "blurred vision",
+        "vision blurred",
+        "dhundla dikhna",
+        "dhundla nazar",
+        "face swelling",
+        "hand swelling",
+        "face hand swelling",
+        "chehre par sujan",
+        "haath me sujan",
+        "upper abdominal pain",
+        "fits",
+        "दौरा",
+        "झटके",
+        "धुंधला दिखना",
+        "चेहरे पर सूजन",
+        "हाथ में सूजन"
+      ]
+    },
+    "dengue": {
+      "feverPatterns": [
+        "fever",
+        "bukhar",
+        "bukhaar",
+        "jwar",
+        "jwaram"
+      ],
+      "durationPatterns": [
+        "day 2",
+        "day 3",
+        "day 4",
+        "day 5",
+        "day 6",
+        "day 7",
+        "2 days",
+        "3 days",
+        "4 days",
+        "5 days",
+        "6 days",
+        "7 days",
+        "2d",
+        "3d",
+        "4d",
+        "5d",
+        "6d",
+        "7d",
+        "2 din",
+        "3 din",
+        "4 din",
+        "5 din",
+        "6 din",
+        "7 din",
+        "do din",
+        "teen din",
+        "chaar din",
+        "paanch din",
+        "che din",
+        "saat din"
+      ],
+      "warningPatterns": [
+        "abdominal pain",
+        "severe abdominal pain",
+        "pet dard",
+        "pet me dard",
+        "persistent vomiting",
+        "vomiting everything",
+        "bar bar ulti",
+        "lagatar ulti",
+        "bleeding gums",
+        "bleeding nose",
+        "gum bleeding",
+        "nose bleeding",
+        "black stools",
+        "black stool",
+        "kala stool",
+        "kali tatti",
+        "lethargy",
+        "very drowsy",
+        "restlessness",
+        "giddiness",
+        "chakkar",
+        "सुस्ती",
+        "मसूड़ों से खून",
+        "नाक से खून",
+        "लगातार उल्टी",
+        "पेट में दर्द"
+      ],
+      "alternateSourcePatterns": [
+        "loose motions",
+        "loose motion",
+        "diarrhoea",
+        "diarrhea",
+        "burning urine",
+        "urine burning",
+        "peshab me jalan",
+        "vaginal discharge",
+        "right lower abdomen",
+        "right lower abdominal pain",
+        "jaundice",
+        "yellow eyes",
+        "पीली आंखें"
+      ]
+    }
+  }
+}

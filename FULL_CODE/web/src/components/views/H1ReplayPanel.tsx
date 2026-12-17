@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { runTriagePipeline, type RawVitalInputs } from '../../services/triageEngine';
+import { triageRaw } from '../../triage/intake';
 
 interface ReplayRow {
   visit_id: string; age_years: string; age_months: string; sex: string; pregnant: string;
@@ -47,18 +47,19 @@ export const H1ReplayPanel: React.FC = () => {
 
   const live = useMemo(() => {
     if (!selected) return null;
-    const vitals: RawVitalInputs = {
-      heartRate: selected.vitals.hr, bloodPressureSys: selected.vitals.sbp,
-      bloodPressureDia: selected.vitals.dbp, spO2: selected.vitals.spo2,
-      temperatureC: selected.vitals.tempC, respiratoryRate: '', gcs: '',
-    };
-    return runTriagePipeline({
-      age: Number(selected.age_years || 0) + Number(selected.age_months || 0) / 12,
+    return triageRaw({
+      ageYears: Number(selected.age_years || 0),
+      ageMonths: selected.age_months ? Number(selected.age_months) : null,
       sex: selected.sex === 'M' ? 'Male' : selected.sex === 'F' ? 'Female' : 'Other',
-      vitals,
-      complaintText: selected.chief_complaint,
+      pregnant: selected.pregnant === 'Y',
+      vitals: {
+        heartRate: selected.vitals.hr, bloodPressureSys: selected.vitals.sbp,
+        bloodPressureDia: selected.vitals.dbp, spO2: selected.vitals.spo2,
+        temperatureC: selected.vitals.tempC,
+      },
+      complaint: selected.chief_complaint,
       knownConditions: selected.known_conditions && selected.known_conditions !== '-' ? selected.known_conditions.split('|') : [],
-      currentMedicines: selected.current_medications && selected.current_medications !== '-' ? selected.current_medications.split('|') : [],
+      currentMedications: selected.current_medications && selected.current_medications !== '-' ? selected.current_medications.split('|') : [],
     });
   }, [selected]);
 
@@ -67,6 +68,6 @@ export const H1ReplayPanel: React.FC = () => {
     <p className="mt-1 text-xs text-text-muted">DEMO test data only. Compare the saved Python H1 output with the current TypeScript triage result.</p>
     <form onSubmit={lookup} className="mt-3 flex flex-wrap gap-2"><label className="sr-only" htmlFor="replay-visit-id">Test visit ID</label><input id="replay-visit-id" value={visitId} onChange={e => setVisitId(e.target.value)} placeholder="Enter visit_id" className="min-h-11 min-w-56 flex-1 rounded-lg border border-border bg-surface px-3 text-sm"/><button type="submit" disabled={!visitId.trim() || loading} className="min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-white disabled:opacity-50">{loading ? 'Loading…' : 'Replay'}</button></form>
     {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
-    {selected && live && <div className="mt-4 grid gap-3 md:grid-cols-2"><article className="rounded-lg border border-border p-3"><h3 className="font-semibold">Python H1 output</h3><dl className="mt-2 space-y-1 text-sm"><div>Level: {selected.python.triage_level}</div><div>Department: {selected.python.department}</div><div>Confidence: {selected.python.confidence.toFixed(3)}</div><div>Red flags: {parseRedFlags(selected.python.red_flags).join(', ') || 'None'}</div></dl></article><article className="rounded-lg border border-border p-3"><h3 className="font-semibold">Live TypeScript result</h3><dl className="mt-2 space-y-1 text-sm"><div>Level: {live.abstained ? 'ABSTAIN' : live.recommendedPriority}</div><div>Department: {live.suggestedDepartment}</div><div>Uncertainty: {live.uncertaintyScore.toFixed(3)}</div><div>Red flags: {live.redFlags.join(', ') || 'None'}</div></dl><p className="mt-2 text-xs text-text-muted">Decision support only. A clinician decides.</p></article></div>}
+    {selected && live && <div className="mt-4 grid gap-3 md:grid-cols-2"><article className="rounded-lg border border-border p-3"><h3 className="font-semibold">Python H1 output</h3><dl className="mt-2 space-y-1 text-sm"><div>Level: {selected.python.triage_level}</div><div>Department: {selected.python.department}</div><div>Confidence: {selected.python.confidence.toFixed(3)}</div><div>Red flags: {parseRedFlags(selected.python.red_flags).join(', ') || 'None'}</div></dl></article><article className="rounded-lg border border-border p-3"><h3 className="font-semibold">Live TypeScript rules result</h3><dl className="mt-2 space-y-1 text-sm"><div>Level: {live.level}</div><div>Department: {live.department || 'see Replay'}</div><div>Rules fired: {live.rulesFired.join(', ') || 'None'}</div><div>Red flags: {live.redFlags.join(', ') || 'None'}</div></dl><p className="mt-2 text-xs text-text-muted">Decision support only. A clinician decides.</p></article></div>}
   </section>;
 };

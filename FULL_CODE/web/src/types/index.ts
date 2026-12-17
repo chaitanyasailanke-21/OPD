@@ -64,7 +64,7 @@ export interface Patient {
   name: string;
   age: number;
   gender: 'Female' | 'Male' | 'Other';
-  department: 'Emergency' | 'Outpatient' | 'Cardiology' | 'Internal Medicine' | 'Pediatrics' | 'Trauma';
+  department: string;
   arrivalTime: string;
   chiefComplaint: string;
   vitals: VitalSigns;
@@ -77,7 +77,7 @@ export interface Patient {
   currentMedicines?: string[];
   triageDecisionReason?: string;
   triageSnapshot?: {
-    suggestedDepartment: Patient['department'];
+    suggestedDepartment: string;
     redFlags: string[];
     plainReasons: string[];
     warnings: string[];
