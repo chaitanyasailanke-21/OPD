@@ -239,8 +239,8 @@ export const AmbulancesPage: React.FC = () => {
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-4 flex-1 min-h-0">
 
         {/* Map */}
-        <div className="bg-surface border border-border rounded-xl overflow-hidden" style={{ minHeight: 400 }}>
-          <MapContainer center={[HOSP_LAT, HOSP_LNG]} zoom={12} style={{ width: "100%", height: "100%" }} zoomControl>
+        <div className="relative z-0 isolate bg-surface border border-border rounded-xl overflow-hidden" style={{ minHeight: 400 }}>
+          <MapContainer center={[HOSP_LAT, HOSP_LNG]} zoom={12} style={{ width: "100%", height: "100%" }} className="relative z-0 isolate" zoomControl>
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
             <Marker position={[HOSP_LAT, HOSP_LNG]} icon={hospitalIcon}><Popup>Hospital</Popup></Marker>
             {trips.map(t => (

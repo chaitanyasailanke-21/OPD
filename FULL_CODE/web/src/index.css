@@ -25,7 +25,7 @@
   --color-text-muted: #475569;
 
   /* Brand primary — W7.1: deep green, single brand colour */
-  --color-primary:          #1a4d35;
+  --color-primary:          #14532D;
   --color-primary-contrast: #FFFFFF;
   --color-accent:           #2d6b4a;
 
@@ -44,7 +44,7 @@
   --color-mild:     #15803D;
 
   /* Status colors are restricted to triage badges and the bed board. */
-  --color-action:       #1a4d35;   /* brand green */
+  --color-action:       #14532D;   /* Stitch clinical operations primary */
   --color-triage-l1:   #D32F2F;
   --color-triage-l2:   #F57C00;
   --color-triage-l3:   #FBC02D;

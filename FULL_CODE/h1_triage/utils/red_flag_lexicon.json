@@ -1,5 +1,14 @@
 {
   "version": 1,
+  "unassessableComplaints": [
+    "na", "n a", "nil", "none", "unknown", "blank", "xx", "asdf",
+    "check", "same", "opd", "opd ticket", "doctor ko dikhana hai",
+    "dr ko dikhana hai", "dikhana hai", "doctor se milna hai",
+    "language not understood", "pt language not understood", "pt lang not understood",
+    "patient language not understood", "patient not able to explain",
+    "patient unable to explain", "unable to explain", "not able to explain",
+    "cannot explain", "cannot tell", "no details"
+  ],
   "chestPain": {
     "patterns": [
       "chest pn",

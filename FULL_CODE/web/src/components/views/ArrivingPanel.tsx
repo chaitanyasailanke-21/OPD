@@ -24,7 +24,14 @@ const hospitalIcon = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: 
 
 function FitArrivals({ points }: { points: [number, number][] }) {
   const map = useMap();
-  useEffect(() => { if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [20, 20], maxZoom: 13 }); else map.setView(HOSPITAL, 11); }, [map, points]);
+  useEffect(() => {
+    let frame = 0;
+    const fit = () => { map.invalidateSize({ pan: false }); if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [20, 20], maxZoom: 13 }); else map.setView(HOSPITAL, 11); };
+    frame = window.requestAnimationFrame(fit);
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    observer.observe(map.getContainer());
+    return () => { window.cancelAnimationFrame(frame); observer.disconnect(); };
+  }, [map, points]);
   return null;
 }
 
@@ -63,11 +70,11 @@ export const ArrivingPanel: React.FC<{ compact?: boolean }> = ({ compact = false
   const locatedRows = useMemo(() => rows.filter(row => row.lat !== null && row.lng !== null), [rows]);
   const mapPoints = useMemo<[number, number][]>(() => [HOSPITAL, ...locatedRows.map(row => [row.lat as number, row.lng as number] as [number, number])], [locatedRows]);
 
-  return <section className={`rounded-lg border border-border bg-surface ${compact ? 'p-3' : 'p-4'}`}>
+  return <section className={`relative z-0 isolate rounded-lg border border-border bg-surface ${compact ? 'p-3' : 'p-4'}`}>
     <div className="flex items-center justify-between gap-2"><h2 className="font-semibold text-text">Arriving</h2><span className="rounded-full bg-surface-muted px-2 py-1 text-xs">{rows.length}</span></div>
     <p className="mt-1 text-xs text-text-muted">Self-reported and unverified · re-measure on arrival.</p>
     {message && <p role="status" className="mt-2 text-xs text-text-muted">{message}</p>}
-    {locatedRows.length > 0 && <div className="mt-3 overflow-hidden rounded-lg border border-border"><div className="h-48"><MapContainer center={HOSPITAL} zoom={11} scrollWheelZoom={false} className="h-full w-full" aria-label="Live map of consented incoming patient locations"><TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap"/><FitArrivals points={mapPoints}/><Marker position={HOSPITAL} icon={hospitalIcon} title="Hospital"/>{locatedRows.map(row => { const eta = calcEta(row.lat as number, row.lng as number, HOSPITAL[0], HOSPITAL[1], transportSpeed[row.travel_mode ?? ''] ?? 20); const lastFix = Date.parse(row.location_updated_at ?? row.created_at); const live = now - lastFix <= 30_000; return <Marker key={row.id} position={[row.lat as number, row.lng as number]} icon={arrivalIcon(row.travel_mode, eta.etaMinutes, live)} title={live ? 'Recent consented location' : 'Position lost'}><Popup>{row.name} · {row.case_code}<br/>{transportEmoji[row.travel_mode ?? ''] ?? '📍'} {row.travel_mode ?? 'Travel mode unknown'}<br/>{live ? `Estimated arrival: ${eta.etaMinutes} min` : 'Position lost · showing last location'}</Popup></Marker>; })}</MapContainer></div><p className="border-t border-border p-2 text-xs text-text-muted">Consent-based location · ETA is an estimate · {locatedRows.length} location{locatedRows.length === 1 ? '' : 's'}</p></div>}
+    {locatedRows.length > 0 && <div className="relative z-0 isolate mt-3 overflow-hidden rounded-lg border border-border"><div className="h-48"><MapContainer center={HOSPITAL} zoom={11} scrollWheelZoom={false} className="relative z-0 isolate h-full w-full" aria-label="Live map of consented incoming patient locations"><TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap"/><FitArrivals points={mapPoints}/><Marker position={HOSPITAL} icon={hospitalIcon} title="Hospital"/>{locatedRows.map(row => { const eta = calcEta(row.lat as number, row.lng as number, HOSPITAL[0], HOSPITAL[1], transportSpeed[row.travel_mode ?? ''] ?? 20); const lastFix = Date.parse(row.location_updated_at ?? row.created_at); const live = now - lastFix <= 30_000; return <Marker key={row.id} position={[row.lat as number, row.lng as number]} icon={arrivalIcon(row.travel_mode, eta.etaMinutes, live)} title={live ? 'Recent consented location' : 'Position lost'}><Popup>{row.name} · {row.case_code}<br/>{transportEmoji[row.travel_mode ?? ''] ?? '📍'} {row.travel_mode ?? 'Travel mode unknown'}<br/>{live ? `Estimated arrival: ${eta.etaMinutes} min` : 'Position lost · showing last location'}</Popup></Marker>; })}</MapContainer></div><p className="border-t border-border p-2 text-xs text-text-muted">Consent-based location · ETA is an estimate · {locatedRows.length} location{locatedRows.length === 1 ? '' : 's'}</p></div>}
     {rows.length === 0 ? <p className="mt-3 text-sm text-text-muted">No one is arriving right now.</p> : <ul className={`mt-2 space-y-2 overflow-y-auto ${compact ? 'max-h-44' : 'max-h-[28rem]'}`}>
       {rows.map(row => <li key={row.id} className={`rounded-lg border border-border ${compact ? 'p-2' : 'p-3'}`}>
         <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate text-sm font-semibold">{row.name} · {row.age ?? 'Age unknown'}</p><p className="text-xs text-text-muted">{row.emergency_types.join(', ') || row.description || 'Details not provided'}</p><p className="text-xs text-text-muted">{transportEmoji[row.travel_mode ?? ''] ?? '📍'} {row.travel_mode || 'Travel mode unknown'} · Case {row.case_code}</p>{row.lat !== null && row.lng !== null && <p className="text-xs font-medium text-primary">{now - Date.parse(row.location_updated_at ?? row.created_at) > 30_000 ? 'Position lost · last known location shown' : `${calcEta(row.lat, row.lng, HOSPITAL[0], HOSPITAL[1], transportSpeed[row.travel_mode ?? ''] ?? 20).etaMinutes} min estimated · live location`}</p>}{row.lat === null && <p className="text-xs text-text-muted">Location not shared</p>}</div>

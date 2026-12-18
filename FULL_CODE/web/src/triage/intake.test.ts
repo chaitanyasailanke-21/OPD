@@ -116,4 +116,15 @@ describe('primer-based synthetic intake checks', () => {
     expect(result.redFlags).toContain(expectedFlag);
     expect(result.level).toBeLessThanOrEqual(2);
   });
+
+  it('always abstains on a Section 7 informationless complaint with at most one usable vital', () => {
+    const result = triageRaw({ ageYears: 40, complaint: 'doctor ko dikhana hai', vitals: { heartRate: 80 } });
+    expect(result.level).toBe('ABSTAIN');
+    expect(result.department).toBe('');
+  });
+
+  it('does not abstain under Section 7 when two usable vitals are available', () => {
+    const result = triageRaw({ ageYears: 40, complaint: 'same', vitals: { heartRate: 80, temperatureC: 37 } });
+    expect(result.level).not.toBe('ABSTAIN');
+  });
 });

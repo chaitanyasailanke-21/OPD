@@ -131,18 +131,17 @@ def evaluate(
     all_vital_rules: list[str] = []
 
     # ── ABSTAIN check (Section 7) ─────────────────────────────────────────
-    is_empty = bool(feat.get("is_empty", 0.0))
-    complaint_len = int(feat.get("complaint_len", 0))
-    if is_empty or complaint_len < 3:
-        if cv.n_usable <= 1 and not red_flags:
-            reasoning.append("ABSTAIN: complaint uninformative and ≤1 usable vital")
-            return RulesDecision(
-                triage_level=ABSTAIN,
-                department="",
-                red_flags=[],
-                vital_rules=[],
-                reasoning=reasoning,
-            )
+    uninformative = bool(feat.get("is_unassessable_complaint",
+                                 bool(feat.get("is_empty", 0.0)) or int(feat.get("complaint_len", 0)) < 3))
+    if uninformative and cv.n_usable <= 1:
+        reasoning.append("ABSTAIN: primer Section 7; uninformative complaint and ≤1 usable vital")
+        return RulesDecision(
+            triage_level=ABSTAIN,
+            department="",
+            red_flags=red_flags,
+            vital_rules=[],
+            reasoning=reasoning,
+        )
 
     # ── Step A: Level 1 ──────────────────────────────────────────────────
     l1_rule = level1_vital(cv, age, resp_distress=resp_distress)

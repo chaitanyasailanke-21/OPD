@@ -22,6 +22,8 @@ from typing import Optional
 with Path(__file__).with_name("red_flag_lexicon.json").open(encoding="utf-8") as _lexicon_file:
     SHARED_RED_FLAG_LEXICON = json.load(_lexicon_file)
 
+UNINFORMATIVE_COMPLAINTS = set(SHARED_RED_FLAG_LEXICON["unassessableComplaints"])
+
 # ─── Normalise text ───────────────────────────────────────────────────────────
 
 def _norm(text: Optional[str]) -> str:
@@ -527,6 +529,13 @@ def extract(
     feats["is_pregnant"]   = 1.0 if str(pregnant).strip().upper() == "Y" else 0.0
     feats["is_empty"]      = 1.0 if t.strip() == "" else 0.0
     feats["complaint_len"] = float(len(t))
+
+    # Keep this policy-only feature out of feature_names(), so saved ML model
+    # dimensions remain unchanged. Assessability is based on the complaint, not
+    # on history/medication text, as specified by primer Section 7.
+    feats["is_unassessable_complaint"] = float(
+        complaint_text in UNINFORMATIVE_COMPLAINTS or complaint_text == ""
+    )
 
     return feats
 

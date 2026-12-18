@@ -50,7 +50,8 @@ def pair_cost(t: int, action: int) -> float:
     return 0.0
 
 
-def expected_cost(action, q: np.ndarray, p_assess: float) -> float:
+def expected_cost(action, q: np.ndarray, p_assess: float,
+                  abstain_penalty: Optional[float] = None) -> float:
     """
     action: int 1..5 or 'ABSTAIN'.
     q: calibrated probabilities for true levels 1..5 (sum ~= 1).
@@ -58,7 +59,8 @@ def expected_cost(action, q: np.ndarray, p_assess: float) -> float:
     """
     if action == ABSTAIN or action == 0:
         p_nonem = float(1.0 - (q[0] + q[1]))
-        return C_ABSTAIN_ASSESSABLE * p_nonem * p_assess
+        penalty = C_ABSTAIN_ASSESSABLE if abstain_penalty is None else float(abstain_penalty)
+        return penalty * p_nonem * p_assess
     c = 0.0
     for t in range(1, 6):
         pt = float(q[t - 1])
@@ -68,15 +70,16 @@ def expected_cost(action, q: np.ndarray, p_assess: float) -> float:
 
 
 def choose_action(q: np.ndarray, p_assess: float,
-                  floor_level: Optional[int] = None) -> int:
+                  floor_level: Optional[int] = None,
+                  abstain_penalty: Optional[float] = None) -> int:
     """
     Return the cost-minimising action as int 1..5 (ABSTAIN represented by 0).
     Tie-break towards the more urgent (lower) level.
     floor_level: 1, 2, or 3 from the hard rules layer; applied after selection.
     """
-    best_a, best_c = 0, expected_cost(ABSTAIN, q, p_assess)
+    best_a, best_c = 0, expected_cost(ABSTAIN, q, p_assess, abstain_penalty)
     for a in range(1, 6):
-        c = expected_cost(a, q, p_assess)
+        c = expected_cost(a, q, p_assess, abstain_penalty)
         if c < best_c - 1e-12 or (abs(c - best_c) <= 1e-12 and a < best_a):
             best_a, best_c = a, c
     if floor_level is not None and floor_level in (1, 2, 3):
@@ -90,7 +93,8 @@ def choose_action(q: np.ndarray, p_assess: float,
 def choose_actions(q_rows: np.ndarray, p_assess: float,
                    floor_levels: list[Optional[int]],
                    unassessable: np.ndarray,
-                   max_abstain_rate: Optional[float] = None) -> np.ndarray:
+                   max_abstain_rate: Optional[float] = None,
+                   abstain_penalty: Optional[float] = None) -> np.ndarray:
     """Choose expected-cost actions for a batch, optionally limiting discretionary ABSTAINs.
 
     Section 7 unassessable rows are always referred. For remaining rows, the
@@ -106,15 +110,24 @@ def choose_actions(q_rows: np.ndarray, p_assess: float,
         raise ValueError("floors and unassessable must match q_rows")
     if max_abstain_rate is not None and not 0 <= max_abstain_rate <= 1:
         raise ValueError("max_abstain_rate must be None or between 0 and 1")
+    if abstain_penalty is not None and (not np.isfinite(abstain_penalty) or abstain_penalty < 0):
+        raise ValueError("abstain_penalty must be finite and non-negative")
+    p_assess_rows = np.asarray(p_assess, dtype=float)
+    if p_assess_rows.ndim == 0:
+        p_assess_rows = np.full(len(q_rows), float(p_assess_rows))
+    if p_assess_rows.shape != (len(q_rows),) or not np.isfinite(p_assess_rows).all() \
+       or np.any((p_assess_rows < 0) | (p_assess_rows > 1)):
+        raise ValueError("p_assess must be a probability or one probability per row")
 
     actions = np.zeros(len(q_rows), dtype=int)
     advantages = np.full(len(q_rows), -np.inf, dtype=float)
     discretionary = []
     for i, q in enumerate(q_rows):
+        row_p_assess = float(p_assess_rows[i])
         allowed_max = floor_levels[i] if floor_levels[i] in (1, 2, 3) else 5
-        numeric = min(range(1, allowed_max + 1), key=lambda a: (expected_cost(a, q, p_assess), a))
-        numeric_cost = expected_cost(numeric, q, p_assess)
-        abstain_cost = expected_cost(ABSTAIN, q, p_assess)
+        numeric = min(range(1, allowed_max + 1), key=lambda a: (expected_cost(a, q, row_p_assess, abstain_penalty), a))
+        numeric_cost = expected_cost(numeric, q, row_p_assess, abstain_penalty)
+        abstain_cost = expected_cost(ABSTAIN, q, row_p_assess, abstain_penalty)
         advantages[i] = numeric_cost - abstain_cost
         actions[i] = 0 if abstain_cost <= numeric_cost + 1e-12 else numeric
         if forced[i]:
@@ -132,7 +145,7 @@ def choose_actions(q_rows: np.ndarray, p_assess: float,
         if i not in keep:
             allowed_max = floor_levels[i] if floor_levels[i] in (1, 2, 3) else 5
             actions[i] = min(range(1, allowed_max + 1),
-                             key=lambda a: (expected_cost(a, q_rows[i], p_assess), a))
+                             key=lambda a: (expected_cost(a, q_rows[i], float(p_assess_rows[i]), abstain_penalty), a))
     return actions
 
 

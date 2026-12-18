@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, lstatSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Buffer } from 'node:buffer';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../..');
@@ -65,11 +66,26 @@ function scanFile(filePath, findings) {
     rule.regex.lastIndex = 0;
     let match;
     while ((match = rule.regex.exec(content)) !== null) {
-      if (rule.name === 'long-jwt-looking-string' && match[0].length <= 100) continue;
+      if (rule.name === 'long-jwt-looking-string') {
+        if (match[0].length <= 100 || isSupabaseAnonymousPublicKey(match[0])) continue;
+      }
       const line = content.slice(0, match.index).split(/\r\n|\r|\n/).length;
       findings.push({ file: normalize(filePath), line, rule: rule.name });
       if (match[0].length === 0) rule.regex.lastIndex += 1;
     }
+  }
+}
+
+// Supabase anon keys are designed to be public browser configuration. Validate
+// the JWT payload instead of exempting all JWT-shaped strings in generated JS.
+function isSupabaseAnonymousPublicKey(token) {
+  try {
+    const [header, payload, signature] = token.split('.');
+    if (!header || !payload || !signature) return false;
+    const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    return decoded.iss === 'supabase' && decoded.role === 'anon';
+  } catch {
+    return false;
   }
 }
 

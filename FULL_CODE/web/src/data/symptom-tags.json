@@ -1,0 +1,1627 @@
+{
+  "version": "1.0",
+  "entries": [
+    {
+      "id": "cardiac_arrest",
+      "severity": 1,
+      "patterns": {
+        "en": [
+          "cardiac arrest",
+          "no pulse",
+          "not breathing",
+          "stopped breathing",
+          "agonal breathing",
+          "cyanosis",
+          "asphyxia",
+          "pulseless",
+          "heart stopped",
+          "clinically dead"
+        ],
+        "te": [
+          "గుండె ఆగిపోయింది",
+          "గుండె ఆగింది",
+          "పల్స్ లేదు",
+          "శ్వాస ఆగిపోయింది",
+          "శ్వాస తీసుకోవడం లేదు",
+          "నీలి రంగులోకి మారింది"
+        ],
+        "hi": [
+          "दिल बंद हो गया",
+          "कार्डियक अरेस्ट",
+          "नब्ज नहीं है",
+          "सांस नहीं आ रही",
+          "सांस रुक गई",
+          "नीला पड़ गया"
+        ],
+        "transliteration": [
+          "gunde agipoyindi",
+          "gunde agindi",
+          "pulse ledu",
+          "swasa agipoyindi",
+          "swasa teesukavadam ledu",
+          "dil band ho gaya",
+          "nabz nahi hai",
+          "sans nahi aa rahi",
+          "cardiac arrest"
+        ]
+      }
+    },
+    {
+      "id": "unresponsive",
+      "severity": 1,
+      "patterns": {
+        "en": [
+          "unresponsive",
+          "unconscious",
+          "not waking up",
+          "won't wake",
+          "coma",
+          "no response",
+          "not responding",
+          "collapsed",
+          "found unconscious",
+          "loss of consciousness"
+        ],
+        "te": [
+          "స్పృహ కోల్పోయారు",
+          "స్పృహ లేదు",
+          "మేల్కొనడం లేదు",
+          "లేవడం లేదు",
+          "కోమాలో ఉన్నారు",
+          "స్పందన లేదు",
+          "పడిపోయారు"
+        ],
+        "hi": [
+          "बेहोश हैं",
+          "होश नहीं है",
+          "उठ नहीं रहे",
+          "जाग नहीं रहे",
+          "कोमा में हैं",
+          "कोई प्रतिक्रिया नहीं",
+          "गिर पड़े"
+        ],
+        "transliteration": [
+          "spruha kolpoyaru",
+          "spruha ledu",
+          "melkonalam ledu",
+          "levadlam ledu",
+          "behosh hain",
+          "hosh nahi hai",
+          "uth nahi rahe",
+          "jaag nahi rahe",
+          "koi pratikriya nahi"
+        ]
+      }
+    },
+    {
+      "id": "chest_pain",
+      "severity": 2,
+      "patterns": {
+        "en": [
+          "chest pain",
+          "chest tightness",
+          "chest pressure",
+          "crushing chest",
+          "retrosternal",
+          "squeezing chest",
+          "radiating arm pain",
+          "jaw pain with chest",
+          "stemi",
+          "myocardial infarction",
+          "heart attack",
+          "angina"
+        ],
+        "te": [
+          "గుండె నొప్పి",
+          "రొమ్ము నొప్పి",
+          "ఛాతీ నొప్పి",
+          "ఛాతీ బిగుతు",
+          "ఛాతీలో మంట",
+          "గుండె మంట",
+          "రొమ్ము బిగుతు"
+        ],
+        "hi": [
+          "सीने में दर्द",
+          "छाती में दर्द",
+          "सीने में जकड़न",
+          "सीने में दबाव",
+          "दिल में दर्द",
+          "छाती में जलन",
+          "हार्ट अटैक",
+          "एंजाइना"
+        ],
+        "transliteration": [
+          "gunde noppi",
+          "rommu noppi",
+          "chaati noppi",
+          "chaati bigutu",
+          "seene mein dard",
+          "chhati mein dard",
+          "seene mein jakadn",
+          "dil mein dard",
+          "heart noppi"
+        ]
+      }
+    },
+    {
+      "id": "shortness_of_breath",
+      "severity": 2,
+      "patterns": {
+        "en": [
+          "shortness of breath",
+          "difficulty breathing",
+          "can't breathe",
+          "can't catch breath",
+          "breathless",
+          "breathlessness",
+          "dyspnea",
+          "dyspnoea",
+          "gasping",
+          "laboured breathing",
+          "unable to speak full sentences",
+          "breathing difficulty",
+          "respiratory distress"
+        ],
+        "te": [
+          "శ్వాస తీసుకోవడం కష్టంగా ఉంది",
+          "ఊపిరి అందడం లేదు",
+          "శ్వాస ఆయాసం",
+          "ఊపిరి ఆడలేదు",
+          "శ్వాస తీసుకోలేకపోతున్నాను",
+          "గుండె ఆయాసం"
+        ],
+        "hi": [
+          "सांस लेने में तकलीफ",
+          "सांस नहीं आ रही",
+          "सांस फूल रही है",
+          "सांस की तंगी",
+          "सांस रुकती है",
+          "दम घुट रहा है"
+        ],
+        "transliteration": [
+          "swasa theesukavadaniki kashtanga undi",
+          "oopiri andadam ledu",
+          "swasa ayasam",
+          "swasa ayyasam",
+          "sans lene mein takleef",
+          "sans nahi aa rahi",
+          "sans phool rahi hai",
+          "dam ghut raha hai",
+          "breathing kashtam"
+        ]
+      }
+    },
+    {
+      "id": "stroke_signs",
+      "severity": 2,
+      "patterns": {
+        "en": [
+          "stroke",
+          "face droop",
+          "facial droop",
+          "slurred speech",
+          "one-sided weakness",
+          "one sided weakness",
+          "arm weakness",
+          "sudden numbness",
+          "facial asymmetry",
+          "sudden vision loss",
+          "sudden speech problem",
+          "fast protocol",
+          "tia",
+          "transient ischemic attack"
+        ],
+        "te": [
+          "పక్షవాతం",
+          "మూతి వంగిపోయింది",
+          "మాట రావడం లేదు",
+          "మాట స్పష్టంగా రావడం లేదు",
+          "ఒక వైపు శరీరం చచ్చుబడింది",
+          "చేయి నిర్వికారంగా ఉంది",
+          "హఠాత్తుగా కళ్ళు కనబడడం లేదు"
+        ],
+        "hi": [
+          "लकवा",
+          "पक्षाघात",
+          "मुंह टेढ़ा हो गया",
+          "बोलने में तकलीफ",
+          "एक तरफ हाथ-पैर नहीं चल रहे",
+          "अचानक दृष्टि चली गई",
+          "बोली अटक रही है",
+          "चेहरा लटक गया"
+        ],
+        "transliteration": [
+          "pakshavatapu lakshanallu",
+          "muti vangipoyindi",
+          "maata raavadam ledu",
+          "oka vaipa shareeram chachubadindi",
+          "lakva",
+          "pakshaghat",
+          "muh tedha ho gaya",
+          "bolne mein takleef",
+          "ek taraf hath pair nahi chal rahe"
+        ]
+      }
+    },
+    {
+      "id": "severe_bleeding",
+      "severity": 2,
+      "patterns": {
+        "en": [
+          "severe bleeding",
+          "heavy bleeding",
+          "active bleeding",
+          "haemorrhage",
+          "hemorrhage",
+          "bleeding won't stop",
+          "blood loss",
+          "uncontrolled bleeding",
+          "arterial bleed",
+          "profuse bleeding",
+          "coughing up blood",
+          "haemoptysis",
+          "hemoptysis"
+        ],
+        "te": [
+          "భారీగా రక్తస్రావం",
+          "రక్తం ఆగడం లేదు",
+          "చాలా రక్తం పోతోంది",
+          "గాయం నుండి రక్తం ధారగా వస్తోంది",
+          "దగ్గులో రక్తం వస్తోంది"
+        ],
+        "hi": [
+          "बहुत खून बह रहा है",
+          "खून नहीं रुक रहा",
+          "भारी रक्तस्राव",
+          "घाव से खून बह रहा है",
+          "खांसी में खून आ रहा है"
+        ],
+        "transliteration": [
+          "bhaareega raktasravam",
+          "raktam agadam ledu",
+          "chala raktam potundi",
+          "bahut khoon bah raha hai",
+          "khoon nahi ruk raha",
+          "bhari raktasrav",
+          "gaav se khoon bah raha hai"
+        ]
+      }
+    },
+    {
+      "id": "anaphylaxis",
+      "severity": 1,
+      "patterns": {
+        "en": [
+          "anaphylaxis",
+          "anaphylactic shock",
+          "throat swelling",
+          "tongue swelling",
+          "lip swelling",
+          "allergic reaction breathing",
+          "severe allergy",
+          "face swelling",
+          "angioedema",
+          "epi-pen",
+          "epinephrine given"
+        ],
+        "te": [
+          "గొంతు వాచింది",
+          "నాలుక వాచింది",
+          "పెదవి వాచింది",
+          "తీవ్రమైన అలెర్జీ ప్రతిచర్య",
+          "ముఖం వాచింది",
+          "శ్వాసతో అలెర్జీ"
+        ],
+        "hi": [
+          "गला सूज गया",
+          "जीभ सूज गई",
+          "होंठ सूज गए",
+          "गंभीर एलर्जी",
+          "चेहरा सूज गया",
+          "गले में सूजन के साथ सांस की तकलीफ"
+        ],
+        "transliteration": [
+          "gontu vachindi",
+          "naluka vachindi",
+          "pedavi vachindi",
+          "mukham vachindi",
+          "gala sooj gaya",
+          "jeebh sooj gayi",
+          "hont sooj gaye",
+          "gambhir allergy",
+          "chehra sooj gaya"
+        ]
+      }
+    },
+    {
+      "id": "seizure",
+      "severity": 1,
+      "patterns": {
+        "en": [
+          "seizure",
+          "convulsion",
+          "convulsing",
+          "fitting",
+          "fits",
+          "status epilepticus",
+          "epileptic episode",
+          "jerking movements",
+          "tonic clonic",
+          "grand mal",
+          "fell and shook"
+        ],
+        "te": [
+          "మూర్ఛ వ్యాధి",
+          "మూర్ఛ వచ్చింది",
+          "పడిపోయి వణికారు",
+          "మెదడు పోటు",
+          "ఒళ్ళు వణికింది",
+          "కాళ్ళు చేతులు కొట్టుకున్నాయి"
+        ],
+        "hi": [
+          "मिर्गी",
+          "दौरा",
+          "दौरे आए",
+          "झटके आए",
+          "कंपकंपी आई",
+          "बेहोश होकर गिरे और कांपे"
+        ],
+        "transliteration": [
+          "moorcha vachindi",
+          "murchha vayyaadhi",
+          "padi poy vanikaaru",
+          "ollu vanikindi",
+          "mirgi",
+          "daura",
+          "dauraa aaya",
+          "jhatke aaye",
+          "murchha padi",
+          "fits vachindi"
+        ]
+      }
+    },
+    {
+      "id": "suicidal_ideation",
+      "severity": 2,
+      "patterns": {
+        "en": [
+          "suicidal",
+          "suicide",
+          "want to die",
+          "self-harm",
+          "self harm",
+          "cutting self",
+          "overdose intentional",
+          "trying to kill myself",
+          "end my life",
+          "no reason to live",
+          "took too many pills"
+        ],
+        "te": [
+          "ఆత్మహత్య",
+          "చనిపోవాలని ఉంది",
+          "జీవితం అనవసరంగా అనిపిస్తోంది",
+          "తనను తాను హాని చేసుకున్నారు",
+          "మందులు ఎక్కువ తీసుకున్నారు"
+        ],
+        "hi": [
+          "आत्महत्या",
+          "मरना चाहते हैं",
+          "जीना नहीं चाहते",
+          "खुद को नुकसान पहुंचाया",
+          "बहुत सारी दवाएं खा लीं"
+        ],
+        "transliteration": [
+          "atmahatya",
+          "chanipovaalani undi",
+          "jeevitam anavasamga anipistundi",
+          "tananu taanu haani chesukunnaru",
+          "aatmhatya",
+          "marna chahte hain",
+          "jeena nahi chahte",
+          "khud ko nuksan pahuncha",
+          "bahut dari dawaiyan kha li"
+        ]
+      }
+    },
+    {
+      "id": "poisoning",
+      "severity": 1,
+      "patterns": {
+        "en": [
+          "poisoning",
+          "swallowed poison",
+          "ingested poison",
+          "toxic ingestion",
+          "rat poison",
+          "pesticide ingestion",
+          "chemical ingestion",
+          "organophosphate",
+          "bleach ingestion",
+          "acid ingestion",
+          "drug overdose",
+          "overdose",
+          "took too many tablets",
+          "kerosene ingestion"
+        ],
+        "te": [
+          "విషం తాగారు",
+          "విషం మింగారు",
+          "పురుగుమందు తాగారు",
+          "ఎలుక మందు తాగారు",
+          "ఎక్కువ మందులు తీసుకున్నారు",
+          "యాసిడ్ తాగారు",
+          "కిరోసిన్ తాగారు"
+        ],
+        "hi": [
+          "जहर खाया",
+          "जहर पिया",
+          "कीटनाशक पिया",
+          "चूहे मारने की दवा खाई",
+          "बहुत दवाएं खा लीं",
+          "एसिड पिया",
+          "मिट्टी का तेल पिया"
+        ],
+        "transliteration": [
+          "visham taagaru",
+          "visham mingaru",
+          "purugumandu taagaru",
+          "eluka mandu taagaru",
+          "ekkuva mandulu theesukunnaru",
+          "zahar khaya",
+          "zahar piya",
+          "keetnaashak piya",
+          "chuhe maarne ki dawa khai",
+          "acid piya"
+        ]
+      }
+    },
+    {
+      "id": "snake_bite",
+      "severity": 1,
+      "patterns": {
+        "en": [
+          "snake bite",
+          "snakebite",
+          "bitten by snake",
+          "snake attack",
+          "cobra bite",
+          "viper bite",
+          "krait bite",
+          "venomous bite",
+          "reptile bite"
+        ],
+        "te": [
+          "పాము కాటు",
+          "పాము కొట్టింది",
+          "పాము కరిచింది",
+          "విషపు పాము కాటు"
+        ],
+        "hi": [
+          "सांप ने काटा",
+          "सर्पदंश",
+          "सांप का काटा",
+          "जहरीले सांप ने काटा"
+        ],
+        "transliteration": [
+          "paamu kaatu",
+          "paamu kottindi",
+          "paamu karichindi",
+          "saanp ne kaata",
+          "sarpadansh",
+          "saanp ka kaata",
+          "jaherile saanp ne kaata"
+        ]
+      }
+    },
+    {
+      "id": "vomiting_blood",
+      "severity": 1,
+      "patterns": {
+        "en": [
+          "vomiting blood",
+          "vomited blood",
+          "blood in vomit",
+          "hematemesis",
+          "haematemesis",
+          "coffee ground vomit",
+          "black vomit",
+          "throwing up blood",
+          "blood from mouth"
+        ],
+        "te": [
+          "వాంతిలో రక్తం",
+          "వాంతిలో నల్లగా వస్తోంది",
+          "నోటి నుండి రక్తం వస్తోంది",
+          "రక్తం వాంతి అయింది",
+          "కాఫీ రంగులో వాంతి"
+        ],
+        "hi": [
+          "उल्टी में खून",
+          "खून की उल्टी",
+          "काली उल्टी",
+          "मुंह से खून आ रहा है",
+          "कॉफी जैसी उल्टी"
+        ],
+        "transliteration": [
+          "vaantilho raktam",
+          "vaanti lho nallaga vastundi",
+          "noti nundi raktam vastundi",
+          "ulti mein khoon",
+          "khoon ki ulti",
+          "kaali ulti",
+          "muh se khoon aa raha hai"
+        ]
+      }
+    },
+    {
+      "id": "pregnancy_related",
+      "severity": 2,
+      "patterns": {
+        "en": [
+          "pregnancy",
+          "pregnant",
+          "obstetric",
+          "labour pain",
+          "labor pain",
+          "water broke",
+          "contractions",
+          "ante partum",
+          "antepartum",
+          "post partum",
+          "postpartum",
+          "eclampsia",
+          "pre-eclampsia",
+          "placenta",
+          "fetal movement",
+          "prenatal",
+          "antenatal",
+          "third trimester",
+          "weeks pregnant",
+          "weeks gestation",
+          "maternity"
+        ],
+        "te": [
+          "గర్భం",
+          "గర్భిణి",
+          "నొప్పులు వస్తున్నాయి",
+          "పుట్టుక నొప్పులు",
+          "నీళ్ళు పడ్డాయి",
+          "గర్భంలో నొప్పి",
+          "పుట్టబోతున్న సమయం",
+          "ప్రసవం",
+          "గర్భవతి"
+        ],
+        "hi": [
+          "गर्भावस्था",
+          "गर्भवती",
+          "प्रसव पीड़ा",
+          "दर्द आ रहे हैं",
+          "पानी की थैली फट गई",
+          "बच्चे की हलचल नहीं है",
+          "नौ महीने का"
+        ],
+        "transliteration": [
+          "garbham",
+          "garbhini",
+          "noppulu vastunnai",
+          "puttuka noppulu",
+          "neellu paddayi",
+          "prasavam",
+          "garbhavati",
+          "garbhavastha",
+          "garbhavati",
+          "prasav peeda",
+          "paani ki thaili phat gayi",
+          "bachche ki halchal nahi"
+        ]
+      }
+    },
+    {
+      "id": "poor_feeding",
+      "severity": 2,
+      "patterns": {
+        "en": [
+          "poor feeding",
+          "not feeding",
+          "not drinking",
+          "refusing breast",
+          "refusing bottle",
+          "not latching",
+          "baby not eating",
+          "infant not drinking",
+          "not nursing",
+          "feeding difficulty",
+          "unable to swallow",
+          "won't feed"
+        ],
+        "te": [
+          "పాలు తాగడం లేదు",
+          "తినడం లేదు",
+          "పాల వదులుతోంది",
+          "పసికందు తాగడం మానింది",
+          "బాబు పాలు తాగడం లేదు",
+          "మింగడం కష్టంగా ఉంది"
+        ],
+        "hi": [
+          "दूध नहीं पी रहा",
+          "खाना नहीं खा रहा",
+          "बच्चा दूध छोड़ रहा है",
+          "निगलने में तकलीफ",
+          "शिशु दूध नहीं पी रहा"
+        ],
+        "transliteration": [
+          "paalu taagadam ledu",
+          "tinadam ledu",
+          "paala vadulutundi",
+          "pasikondu taagadam maanindi",
+          "doodh nahi pee raha",
+          "khaana nahi kha raha",
+          "bachcha doodh chhor raha hai",
+          "nigalne mein takleef"
+        ]
+      }
+    },
+    {
+      "id": "reduced_fetal_movement",
+      "severity": 2,
+      "patterns": {
+        "en": [
+          "reduced fetal movement",
+          "baby not moving",
+          "fetal movement decreased",
+          "no fetal movement",
+          "less baby movement",
+          "baby is still",
+          "baby hasn't moved",
+          "kick count reduced",
+          "no kicks"
+        ],
+        "te": [
+          "పిల్ల కదలడం తగ్గింది",
+          "పిల్ల కదలడం లేదు",
+          "గర్భంలో పిల్ల కదలడం లేదు",
+          "బిడ్డ కదలడం తగ్గింది"
+        ],
+        "hi": [
+          "बच्चे की हलचल कम हो गई",
+          "बच्चा हिल नहीं रहा",
+          "गर्भ में बच्चे का हिलना बंद",
+          "किक कम हो गई"
+        ],
+        "transliteration": [
+          "pilla kadaladam tagginadi",
+          "pilla kadaladam ledu",
+          "garbham lo pilla kadaladam ledu",
+          "bachche ki halchal kam ho gayi",
+          "bachcha hil nahi raha",
+          "garbh mein bachche ka hilna band",
+          "kick kam ho gayi"
+        ]
+      }
+    },
+    {
+      "id": "severe_headache",
+      "severity": 2,
+      "patterns": {
+        "en": [
+          "severe headache",
+          "worst headache of my life",
+          "thunderclap headache",
+          "sudden severe headache",
+          "explosive headache",
+          "headache with stiff neck",
+          "subarachnoid",
+          "10/10 headache",
+          "blinding headache",
+          "migraine with aura"
+        ],
+        "te": [
+          "తీవ్రమైన తలనొప్పి",
+          "భరించలేని తలనొప్పి",
+          "హఠాత్తుగా తీవ్ర తలనొప్పి",
+          "మెడ పట్టుతో తలనొప్పి",
+          "జీవితంలో ఎప్పుడూ లేని తలనొప్పి"
+        ],
+        "hi": [
+          "बहुत तेज सिरदर्द",
+          "असहनीय सिरदर्द",
+          "अचानक तेज सिरदर्द",
+          "गर्दन अकड़न के साथ सिरदर्द",
+          "जिंदगी का सबसे बुरा सिरदर्द"
+        ],
+        "transliteration": [
+          "theevramaina talanoppi",
+          "bharinchaleni talanoppi",
+          "meda pattutho talanoppi",
+          "bahut tej sirdard",
+          "asahniye sirdard",
+          "achanak tej sirdard",
+          "gardan akdan ke saath sirdard",
+          "zindagi ka sabse bura sirdard"
+        ]
+      }
+    },
+    {
+      "id": "drowsiness",
+      "severity": 2,
+      "patterns": {
+        "en": [
+          "drowsy",
+          "drowsiness",
+          "very sleepy",
+          "hard to wake",
+          "difficult to rouse",
+          "lethargic",
+          "lethargy",
+          "not fully awake",
+          "heavy eyes",
+          "keeps falling asleep",
+          "can't stay awake",
+          "sedated"
+        ],
+        "te": [
+          "నిద్రమత్తుగా ఉన్నారు",
+          "మేల్కొలపడం కష్టంగా ఉంది",
+          "చాలా మత్తుగా ఉంది",
+          "నిద్రలోంచి లేపడం కష్టం",
+          "జోగుతున్నారు"
+        ],
+        "hi": [
+          "नींद आ रही है बहुत",
+          "बहुत नींद में हैं",
+          "उठाना मुश्किल है",
+          "बहुत सुस्त हैं",
+          "झपकी आ रही है"
+        ],
+        "transliteration": [
+          "nidramattuga unnaru",
+          "melkolpadam kashtanga undi",
+          "chala mattuga undi",
+          "nindrolonchi lepdam kashtam",
+          "neend aa rahi hai bahut",
+          "bahut nind mein hain",
+          "uthana mushkil hai",
+          "bahut sust hain"
+        ]
+      }
+    },
+    {
+      "id": "confusion",
+      "severity": 2,
+      "patterns": {
+        "en": [
+          "confused",
+          "confusion",
+          "disoriented",
+          "disorientation",
+          "delirious",
+          "delirium",
+          "not making sense",
+          "talking nonsense",
+          "doesn't know where they are",
+          "altered sensorium",
+          "agitated and confused"
+        ],
+        "te": [
+          "గందరగోళంగా మాట్లాడుతున్నారు",
+          "తికమక పడుతున్నారు",
+          "మతిభ్రమించినట్లు ఉంది",
+          "ఎక్కడ ఉన్నారో తెలియడం లేదు",
+          "సరిగ్గా మాట్లాడలేకపోతున్నారు"
+        ],
+        "hi": [
+          "भ्रमित हैं",
+          "उलझन में हैं",
+          "ठीक से बात नहीं कर रहे",
+          "पहचान नहीं रहे",
+          "बकवास बोल रहे हैं",
+          "कहाँ हैं नहीं जानते"
+        ],
+        "transliteration": [
+          "gandaraolangaa maatladutunnaru",
+          "tikamaka padutunnaru",
+          "matibhraminchinatlu undi",
+          "bhramit hain",
+          "uljhan mein hain",
+          "theek se baat nahi kar rahe",
+          "pahchan nahi rahe",
+          "bakvaas bol rahe hain"
+        ]
+      }
+    },
+    {
+      "id": "high_fever",
+      "severity": 3,
+      "patterns": {
+        "en": [
+          "fever",
+          "high fever",
+          "temperature high",
+          "febrile",
+          "rigors",
+          "chills",
+          "shivering with fever",
+          "high temperature",
+          "pyrexia",
+          "burning up"
+        ],
+        "te": [
+          "జ్వరం",
+          "అధిక జ్వరం",
+          "జ్వరం వస్తోంది",
+          "చలి జ్వరం",
+          "చలి వస్తోంది",
+          "ఒళ్ళు వేడిగా ఉంది",
+          "మలేరియా జ్వరం"
+        ],
+        "hi": [
+          "बुखार",
+          "तेज बुखार",
+          "बुखार आया",
+          "ठंड के साथ बुखार",
+          "कंपकंपी के साथ बुखार",
+          "बदन गरम है",
+          "मलेरिया बुखार"
+        ],
+        "transliteration": [
+          "jwaram",
+          "adhika jwaram",
+          "jwaram vastundi",
+          "chali jwaram",
+          "ollu vediga undi",
+          "bukhar",
+          "tez bukhar",
+          "thhand ke saath bukhar",
+          "kampkampi ke saath bukhar",
+          "badan garam hai"
+        ]
+      }
+    },
+    {
+      "id": "altered_mental_status",
+      "severity": 2,
+      "patterns": {
+        "en": [
+          "altered mental status",
+          "altered consciousness",
+          "change in mental status",
+          "sudden behaviour change",
+          "acting strange",
+          "not himself",
+          "not herself",
+          "personality change",
+          "new confusion"
+        ],
+        "te": [
+          "మెదడు పని చేయడం లేదు",
+          "హఠాత్తుగా ప్రవర్తన మారింది",
+          "గుర్తుపట్టడం లేదు",
+          "సరిగ్గా లేరు",
+          "వింతగా ప్రవర్తిస్తున్నారు"
+        ],
+        "hi": [
+          "मानसिक स्थिति बदल गई",
+          "अचानक व्यवहार बदला",
+          "पहचान नहीं रहा",
+          "सही नहीं हैं",
+          "अजीब व्यवहार कर रहे हैं"
+        ],
+        "transliteration": [
+          "medadu pani cheyadam ledu",
+          "hathattuga pravartana marindi",
+          "gurtupattedam ledu",
+          "mansik sthiti badal gayi",
+          "achanak vyavhaar badla",
+          "pahchaan nahi raha",
+          "ajeeb vyavahar kar rahe hain"
+        ]
+      }
+    },
+    {
+      "id": "palpitations",
+      "severity": 3,
+      "patterns": {
+        "en": [
+          "palpitations",
+          "heart racing",
+          "heart pounding",
+          "rapid heartbeat",
+          "irregular heartbeat",
+          "heart skipping",
+          "fluttering heart",
+          "fast heart rate",
+          "heart beating fast",
+          "arrhythmia"
+        ],
+        "te": [
+          "గుండె వేగంగా కొట్టుకుంటోంది",
+          "గుండె దడ",
+          "గుండె ఆటుపోట్లు",
+          "గుండె చప్పుడు",
+          "గుండె అనమానంగా కొట్టుకుంటోంది"
+        ],
+        "hi": [
+          "दिल तेज धड़क रहा है",
+          "घबराहट",
+          "दिल की धड़कन बढ़ गई",
+          "दिल अनियमित रूप से धड़क रहा है",
+          "दिल कांप रहा है"
+        ],
+        "transliteration": [
+          "gunde veganga kottukundundi",
+          "gunde dada",
+          "gunde aatupotlu",
+          "dil tej dhadak raha hai",
+          "ghabrahat",
+          "dil ki dhadkan badh gayi",
+          "dil aniyamit roop se dhadak raha hai"
+        ]
+      }
+    },
+    {
+      "id": "wheezing_asthma",
+      "severity": 2,
+      "patterns": {
+        "en": [
+          "wheezing",
+          "wheeze",
+          "asthma",
+          "asthma attack",
+          "bronchospasm",
+          "chest tightness with wheeze",
+          "whistling breath",
+          "noisy breathing",
+          "asthma flare",
+          "nebulization",
+          "inhaler"
+        ],
+        "te": [
+          "ఆయాసం",
+          "వంటి నిండా వేడిగా",
+          "గూళ్ళ శ్వాస",
+          "శ్వాస చేతులు",
+          "హళ్ళీ శ్వాస",
+          "ఆస్తమా",
+          "ఆస్తమా ముదిరింది"
+        ],
+        "hi": [
+          "सांस में सीटी",
+          "सांस फूलना",
+          "अस्थमा",
+          "अस्थमा का दौरा",
+          "सांस में आवाज आना",
+          "श्वास नली सिकुड़ना"
+        ],
+        "transliteration": [
+          "swasalho seeti",
+          "aayasam",
+          "asthma",
+          "asthma mudirindi",
+          "swasa chetuloo",
+          "sans mein seeti",
+          "sans phoolna",
+          "asthma ka daura",
+          "sans mein awaaz aana"
+        ]
+      }
+    },
+    {
+      "id": "trauma_injury",
+      "severity": 3,
+      "patterns": {
+        "en": [
+          "trauma",
+          "fracture",
+          "broken bone",
+          "accident",
+          "road traffic accident",
+          "rta",
+          "fall",
+          "fell down",
+          "head injury",
+          "hit head",
+          "collision",
+          "sprain",
+          "dislocation",
+          "laceration",
+          "deep cut",
+          "penetrating injury"
+        ],
+        "te": [
+          "గాయం",
+          "ఎముక విరిగింది",
+          "పడిపోయారు",
+          "ప్రమాదం జరిగింది",
+          "యాక్సిడెంట్",
+          "తలకు దెబ్బ తగిలింది",
+          "కాలు విరిగింది",
+          "చేయి విరిగింది"
+        ],
+        "hi": [
+          "चोट लगी",
+          "हड्डी टूट गई",
+          "गिर गए",
+          "दुर्घटना हुई",
+          "एक्सीडेंट",
+          "सिर पर चोट",
+          "पैर टूट गया",
+          "हाथ टूट गया"
+        ],
+        "transliteration": [
+          "gaayam",
+          "emuka virigindi",
+          "padipoyaru",
+          "pramaadam jarigindi",
+          "accident",
+          "talaku debba tagillindi",
+          "kaalu virigindi",
+          "chot lagi",
+          "haddi toot gayi",
+          "gir gaye",
+          "durghatna hui",
+          "sir par chot"
+        ]
+      }
+    },
+    {
+      "id": "rash_allergy",
+      "severity": 4,
+      "patterns": {
+        "en": [
+          "rash",
+          "skin rash",
+          "itching",
+          "hives",
+          "urticaria",
+          "allergic rash",
+          "red spots",
+          "blister",
+          "skin reaction",
+          "dermatitis",
+          "eczema",
+          "itchy skin",
+          "welts"
+        ],
+        "te": [
+          "చర్మం దద్దుర్లు",
+          "దురద",
+          "దద్దుర్లు",
+          "గజ్జి",
+          "చర్మం ఎర్రబడింది",
+          "మొటిమలు",
+          "చర్మ అలెర్జీ"
+        ],
+        "hi": [
+          "चकत्ते",
+          "खुजली",
+          "पित्ती",
+          "एलर्जी के दाने",
+          "त्वचा लाल हो गई",
+          "त्वचा में जलन",
+          "खुजलाहट"
+        ],
+        "transliteration": [
+          "charmapu daddurlu",
+          "durada",
+          "daddurlu",
+          "gajji",
+          "charmapu errabadindi",
+          "chakatte",
+          "khujli",
+          "pitti",
+          "allergy ke daane",
+          "twacha laal ho gayi"
+        ]
+      }
+    },
+    {
+      "id": "eye_symptoms",
+      "severity": 3,
+      "patterns": {
+        "en": [
+          "eye pain",
+          "eye injury",
+          "eye swelling",
+          "vision loss",
+          "blurred vision",
+          "double vision",
+          "sudden blindness",
+          "red eye",
+          "eye discharge",
+          "foreign body in eye",
+          "chemical in eye",
+          "acid in eye",
+          "eye infection",
+          "conjunctivitis"
+        ],
+        "te": [
+          "కన్ను నొప్పి",
+          "కన్ను వాచింది",
+          "దృష్టి మసకగా కనబడుతోంది",
+          "కళ్ళు కనబడడం లేదు",
+          "కన్నులో గాయం",
+          "కన్ను ఎర్రగా ఉంది",
+          "కన్నులో ఏదో పడింది"
+        ],
+        "hi": [
+          "आंख में दर्द",
+          "आंख सूज गई",
+          "धुंधला दिखना",
+          "अचानक दिखना बंद",
+          "आंख लाल है",
+          "आंख में कुछ गिरा",
+          "आंख से पानी आ रहा है"
+        ],
+        "transliteration": [
+          "kannu noppi",
+          "kannu vachindi",
+          "drushti masakaga kanapadutundi",
+          "kalllu kanapaddam ledu",
+          "aankh mein dard",
+          "aankh sooj gayi",
+          "dhundhla dikhna",
+          "achanak dikhna band",
+          "aankh laal hai"
+        ]
+      }
+    },
+    {
+      "id": "ear_nose_throat",
+      "severity": 4,
+      "patterns": {
+        "en": [
+          "ear pain",
+          "earache",
+          "hearing loss",
+          "ear discharge",
+          "ear infection",
+          "nasal bleeding",
+          "nosebleed",
+          "nose bleed",
+          "sore throat",
+          "throat pain",
+          "difficulty swallowing",
+          "runny nose",
+          "blocked nose",
+          "tonsillitis",
+          "foreign body in throat",
+          "ENT"
+        ],
+        "te": [
+          "చెవి నొప్పి",
+          "చెవి నుండి నీరు వస్తోంది",
+          "వినికిడి తగ్గింది",
+          "ముక్కు రక్తం",
+          "గొంతు నొప్పి",
+          "మింగడం కష్టంగా ఉంది",
+          "గొంతు నొప్పిగా ఉంది",
+          "ముక్కు నుండి రక్తం"
+        ],
+        "hi": [
+          "कान में दर्द",
+          "कान से पानी आना",
+          "सुनाई कम देना",
+          "नाक से खून",
+          "गले में दर्द",
+          "निगलने में तकलीफ",
+          "गले में कुछ अटका",
+          "नाक बंद है"
+        ],
+        "transliteration": [
+          "chevi noppi",
+          "chevi nundi needu vastundi",
+          "vinikidi tagginadi",
+          "mukku raktam",
+          "gontu noppi",
+          "mingadam kashtanga undi",
+          "kaan mein dard",
+          "kaan se paani aana",
+          "naak se khoon",
+          "gale mein dard",
+          "nigalne mein takleef"
+        ]
+      }
+    },
+    {
+      "id": "syncope",
+      "severity": 3,
+      "patterns": {
+        "en": [
+          "syncope",
+          "fainted",
+          "fainting",
+          "passed out",
+          "blacked out",
+          "blacking out",
+          "loss of consciousness briefly",
+          "near faint",
+          "almost fainted",
+          "presyncope",
+          "sudden collapse"
+        ],
+        "te": [
+          "మూర్ఛ పడ్డారు",
+          "పడిపోయారు",
+          "స్పృహ తప్పింది",
+          "చీకటి పడింది",
+          "మైకం వచ్చింది",
+          "ఒక్కసారిగా కిందపడ్డారు"
+        ],
+        "hi": [
+          "बेहोश होकर गिरे",
+          "चक्कर आकर गिरे",
+          "होश खो बैठे",
+          "थोड़ी देर के लिए बेहोश हुए",
+          "अचानक गिर गए"
+        ],
+        "transliteration": [
+          "moorcha paddaru",
+          "padipoyaru",
+          "spruha tappindi",
+          "maykam vachindi",
+          "behosh hokar gire",
+          "chakkar aakar gire",
+          "hosh kho baithhe",
+          "achanak gir gaye"
+        ]
+      }
+    },
+    {
+      "id": "vomiting_dehydration",
+      "severity": 3,
+      "patterns": {
+        "en": [
+          "vomiting",
+          "nausea and vomiting",
+          "throwing up",
+          "unable to keep food down",
+          "repeated vomiting",
+          "dehydration",
+          "dry mouth very",
+          "not passing urine",
+          "diarrhoea",
+          "diarrhea",
+          "loose motions",
+          "watery stools",
+          "gastroenteritis"
+        ],
+        "te": [
+          "వాంతులు",
+          "వాంతి అవుతోంది",
+          "తిన్నది పడలేదు",
+          "మళ్ళీ మళ్ళీ వాంతి",
+          "నీళ్ళు రాలేదు",
+          "విరేచనాలు",
+          "విరేచనాలు వస్తున్నాయి",
+          "వదులు విరేచనాలు",
+          "నీళ్ళ విరేచనాలు"
+        ],
+        "hi": [
+          "उल्टी",
+          "उल्टियाँ हो रही हैं",
+          "खाना नहीं पच रहा",
+          "बार-बार उल्टी",
+          "पेट में पानी नहीं",
+          "दस्त",
+          "पतले दस्त",
+          "पानी जैसे दस्त"
+        ],
+        "transliteration": [
+          "vaantulu",
+          "vaanti avutundi",
+          "tinadhi paddaledu",
+          "nirellu raaledu",
+          "virechanalu",
+          "neetla virechanalu",
+          "ulti",
+          "ultiyan ho rahi hain",
+          "dast",
+          "patle dast",
+          "paani jaise dast"
+        ]
+      }
+    },
+    {
+      "id": "abdominal_pain",
+      "severity": 3,
+      "patterns": {
+        "en": [
+          "abdominal pain",
+          "stomach pain",
+          "belly pain",
+          "epigastric pain",
+          "flank pain",
+          "right lower quadrant pain",
+          "left lower quadrant pain",
+          "appendicitis",
+          "stomach cramps",
+          "tummy ache",
+          "abdomen pain",
+          "periumbilical pain"
+        ],
+        "te": [
+          "పొట్ట నొప్పి",
+          "కడుపు నొప్పి",
+          "కడుపులో నొప్పి",
+          "పేగు నొప్పి",
+          "పొట్టలో మంట",
+          "కడుపులో తిప్పుతోంది"
+        ],
+        "hi": [
+          "पेट में दर्द",
+          "पेट दर्द",
+          "नाभि के पास दर्द",
+          "पेट में मरोड़",
+          "आंतों में दर्द",
+          "पेट में जलन"
+        ],
+        "transliteration": [
+          "potta noppi",
+          "kadupu noppi",
+          "kadupulo noppi",
+          "pet mein dard",
+          "pet dard",
+          "naabhi ke paas dard",
+          "pet mein marod",
+          "aanton mein dard"
+        ]
+      }
+    },
+    {
+      "id": "dizziness_vertigo",
+      "severity": 3,
+      "patterns": {
+        "en": [
+          "dizziness",
+          "dizzy",
+          "lightheaded",
+          "lightheadedness",
+          "vertigo",
+          "spinning sensation",
+          "room spinning",
+          "unsteady",
+          "loss of balance",
+          "about to fall",
+          "wobbly"
+        ],
+        "te": [
+          "తల తిరుగుతోంది",
+          "మైకం",
+          "తలపోటుతో మైకం",
+          "సమతూకం పోయింది",
+          "నిలబడలేకపోతున్నారు"
+        ],
+        "hi": [
+          "चक्कर आना",
+          "सिर घूम रहा है",
+          "हल्का सिर",
+          "संतुलन बिगड़ा",
+          "खड़े होने में तकलीफ"
+        ],
+        "transliteration": [
+          "tala tirugutundi",
+          "maykam",
+          "samatolam poyindi",
+          "nilabadalekapotunnaru",
+          "chakkar aana",
+          "sir ghoom raha hai",
+          "halka sir",
+          "santulan bigda"
+        ]
+      }
+    },
+    {
+      "id": "severe_pain",
+      "severity": 3,
+      "patterns": {
+        "en": [
+          "severe pain",
+          "excruciating pain",
+          "unbearable pain",
+          "10 out of 10 pain",
+          "9 out of 10 pain",
+          "8 out of 10 pain",
+          "worst pain",
+          "agonizing",
+          "intense pain",
+          "shooting pain",
+          "stabbing pain"
+        ],
+        "te": [
+          "భరించలేని నొప్పి",
+          "తీవ్రమైన నొప్పి",
+          "చాలా నొప్పి",
+          "పది లో పది నొప్పి"
+        ],
+        "hi": [
+          "असहनीय दर्द",
+          "बहुत तेज दर्द",
+          "10 में से 10 दर्द",
+          "बुरा दर्द"
+        ],
+        "transliteration": [
+          "bharinchaleni noppi",
+          "theevramaina noppi",
+          "chala noppi",
+          "asahniye dard",
+          "bahut tez dard",
+          "bura dard"
+        ]
+      }
+    },
+    {
+      "id": "urinary_symptoms",
+      "severity": 4,
+      "patterns": {
+        "en": [
+          "burning urination",
+          "painful urination",
+          "dysuria",
+          "urinary retention",
+          "can't pass urine",
+          "unable to urinate",
+          "blood in urine",
+          "haematuria",
+          "hematuria",
+          "frequent urination",
+          "urinary tract infection",
+          "uti",
+          "kidney pain"
+        ],
+        "te": [
+          "మూత్రం పోవడం కష్టంగా ఉంది",
+          "మూత్రంలో మంట",
+          "మూత్రం రావడం లేదు",
+          "మూత్రంలో రక్తం",
+          "మూత్రం తరచుగా వస్తోంది"
+        ],
+        "hi": [
+          "पेशाब में जलन",
+          "पेशाब नहीं आ रहा",
+          "पेशाब में खून",
+          "बार-बार पेशाब",
+          "पेशाब करने में तकलीफ"
+        ],
+        "transliteration": [
+          "mootram povadaniki kashtanga undi",
+          "mootramlo manta",
+          "mootram raavadam ledu",
+          "mootramlo raktam",
+          "peshaab mein jalan",
+          "peshaab nahi aa raha",
+          "peshaab mein khoon",
+          "baar baar peshaab"
+        ]
+      }
+    },
+    {
+      "id": "minor_wound",
+      "severity": 5,
+      "patterns": {
+        "en": [
+          "minor wound",
+          "small cut",
+          "minor cut",
+          "scrape",
+          "abrasion",
+          "minor abrasion",
+          "bruise",
+          "superficial cut",
+          "dressing change",
+          "routine dressing",
+          "small bruise",
+          "graze"
+        ],
+        "te": [
+          "చిన్న గాయం",
+          "చిన్న కోత",
+          "మేజర్ కాని గాయం",
+          "పోట్లు",
+          "గీతలు"
+        ],
+        "hi": [
+          "छोटी चोट",
+          "छोटा कटना",
+          "खरोंच",
+          "घर्षण",
+          "छोटा घाव"
+        ],
+        "transliteration": [
+          "chinna gaayam",
+          "chinna kota",
+          "potlu",
+          "geetal",
+          "chhoti chot",
+          "chhota katna",
+          "kharoch",
+          "gharshan"
+        ]
+      }
+    },
+    {
+      "id": "sore_throat_uri",
+      "severity": 5,
+      "patterns": {
+        "en": [
+          "sore throat",
+          "throat pain",
+          "mild cough",
+          "runny nose",
+          "nasal congestion",
+          "common cold",
+          "mild cold",
+          "stuffy nose",
+          "sneezing",
+          "mild fever cold",
+          "upper respiratory infection"
+        ],
+        "te": [
+          "గొంతు నొప్పి",
+          "తేలికపాటి దగ్గు",
+          "జలుబు",
+          "ముక్కు నుండి నీరు",
+          "తుమ్ములు",
+          "గొంతు నొప్పిగా ఉంది"
+        ],
+        "hi": [
+          "गले में खराश",
+          "हल्की खांसी",
+          "जुकाम",
+          "नाक बह रही है",
+          "छींक आना",
+          "गले में दर्द"
+        ],
+        "transliteration": [
+          "gontu noppi",
+          "telika paati daggu",
+          "jalubu",
+          "mukku nundi needu",
+          "tummulu",
+          "gale mein kharash",
+          "halki khansi",
+          "jukam",
+          "naak bah rahi hai",
+          "chheenk aana"
+        ]
+      }
+    },
+    {
+      "id": "medication_refill",
+      "severity": 5,
+      "patterns": {
+        "en": [
+          "medication refill",
+          "prescription refill",
+          "medicine renewal",
+          "routine prescription",
+          "need refill",
+          "ran out of medicine",
+          "prescription renewal",
+          "collect medicines",
+          "tablet refill"
+        ],
+        "te": [
+          "మందులు పూర్తయ్యాయి",
+          "మందులు తీసుకోవాలి",
+          "పాత మందులు అయిపోయాయి",
+          "మందులు రాసివ్వండి"
+        ],
+        "hi": [
+          "दवाएं खत्म हो गई",
+          "दवाएं लेनी हैं",
+          "पर्चा नवीकरण",
+          "पुरानी दवाएं खत्म"
+        ],
+        "transliteration": [
+          "mandulu poortayyayi",
+          "mandulu theesukavali",
+          "paata mandulu aipoyaayi",
+          "dawaayen khatam ho gayi",
+          "dawaayen leni hain",
+          "purcha navikaran"
+        ]
+      }
+    }
+  ]
+}

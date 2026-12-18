@@ -27,8 +27,17 @@ function ambulanceIcon(eta: number | undefined, lost: boolean) {
 function FitMiniMap({ points }: { points: [number, number][] }) {
   const map = useMap();
   useEffect(() => {
-    if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [24, 24], maxZoom: 13 });
-    else map.setView(HOSPITAL, 11);
+    let frame = 0;
+    const fit = () => {
+      map.invalidateSize({ pan: false });
+      if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [24, 24], maxZoom: 13 });
+      else map.setView(HOSPITAL, 11);
+    };
+    // Leaflet can mount before a responsive panel has its final dimensions.
+    frame = window.requestAnimationFrame(fit);
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    observer.observe(map.getContainer());
+    return () => { window.cancelAnimationFrame(frame); observer.disconnect(); };
   }, [map, points]);
   return null;
 }
@@ -80,10 +89,10 @@ export const AmbulanceMiniMapCard: React.FC = () => {
   }), [trips, now, routes]);
   const points = useMemo<[number, number][]>(() => [HOSPITAL, ...mapped.map(({ trip }) => [trip.lat as number, trip.lng as number] as [number, number])], [mapped]);
 
-  return <section className="overflow-hidden rounded-lg border border-border bg-surface">
+  return <section className="relative z-0 isolate overflow-hidden rounded-lg border border-border bg-surface">
     <div className="flex items-start justify-between gap-3 p-3"><div><h2 className="text-sm font-semibold text-text">Ambulances</h2><p className="text-xs text-text-muted">{mapped.length} active</p></div><a href="/staff/ambulances" className="text-xs font-semibold text-primary underline">Open map</a></div>
     <div className="h-60 border-y border-border">
-      <MapContainer center={HOSPITAL} zoom={11} scrollWheelZoom={false} className="h-full w-full" aria-label="Incoming ambulance mini map">
+      <MapContainer center={HOSPITAL} zoom={11} scrollWheelZoom={false} className="relative z-0 isolate h-full w-full" aria-label="Incoming ambulance mini map">
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap" />
         <FitMiniMap points={points}/>
         <Marker position={HOSPITAL} icon={hospitalIcon} title="Hospital"/>

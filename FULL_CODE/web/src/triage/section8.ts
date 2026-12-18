@@ -145,16 +145,18 @@ export function evaluateRulesOnly(input: {
   const age = Number.isFinite(input.ageYears) ? Math.max(0, input.ageYears) : 0;
   const f = input.features;
   const has = (key: string) => Boolean(f[key]);
-  const abstainSignal = has('is_empty') || Number(f.complaint_len ?? 0) < 3;
-  if (abstainSignal && vitals.nUsable <= 1 && redFlags.length === 0) {
-    return { triageLevel: 'ABSTAIN', department: '', redFlags: [], vitalRules: [] };
+  const abstainSignal = has('is_unassessable_complaint') || has('is_empty') || Number(f.complaint_len ?? 0) < 3;
+  if (abstainSignal && vitals.nUsable <= 1) {
+    return { triageLevel: 'ABSTAIN', department: '', redFlags: [...redFlags], vitalRules: [] };
   }
 
   const vital = evaluateSection8(vitals, age, input.pregnant, input.respiratoryDistress);
   const emergency = 'Emergency/Casualty';
   if (vital.levelFloor === 1) return { triageLevel: 1, department: emergency, redFlags: [...redFlags], vitalRules: vital.ruleIds };
-  const textL1 = (redFlags.includes('RF_POISONING') && redFlags.includes('RF_ALTERED_SENSORIUM'))
-    || (redFlags.includes('RF_SEVERE_BLEEDING') && redFlags.includes('RF_ALTERED_SENSORIUM'))
+  const textL1 = Boolean(f.l1_unresponsive)
+    || Boolean(f.l1_active_convulsions)
+    || Boolean(f.l1_uncontrolled_major_bleeding)
+    || (redFlags.includes('RF_POISONING') && redFlags.includes('RF_ALTERED_SENSORIUM'))
     || redFlags.includes('RF_ANAPHYLAXIS')
     || (redFlags.includes('RF_HYPOGLYCAEMIA') && redFlags.includes('RF_ALTERED_SENSORIUM'))
     || (redFlags.includes('RF_DKA_SIGNS') && redFlags.includes('RF_ALTERED_SENSORIUM'));

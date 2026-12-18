@@ -552,7 +552,7 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
             : `Overridden to P${finalPriority} (${data.department}). Reason: ${resolvedDecisionReason}`
           : full.abstained
           ? `Engine abstained (${full.abstentionMessage}). Sent for immediate nurse evaluation.`
-          : `Rules-only Level ${full.level} calculated. Awaiting clinician sign-off.`,
+          : `Trained model Level ${full.level} calculated with the Section 8 safety floor. Awaiting clinician sign-off.`,
         completed: hasDecision,
       },
     ];
@@ -573,7 +573,7 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       status: hasDecision ? 'Triaged' : 'Waiting Triage',
       triageNotes: full.abstained
         ? `${full.abstentionMessage}: ${full.reasons.join('; ')}`
-        : `Rules-only recommendation: Level ${full.level}. Reasons: ${full.reasons.join('; ')}`,
+        : `Trained model recommendation: Level ${full.level} with the Section 8 safety floor. Reasons: ${full.reasons.join('; ')}`,
       triageDecisionReason: resolvedDecisionReason,
       clinicianOverrideReason: data.decision === 'override' ? resolvedDecisionReason : undefined,
       triageSnapshot: {
@@ -660,14 +660,14 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
         'Triage Recommendation',
         full.abstained
           ? `Abstained on ${data.name} (${newMrn}) — sent to nurse now (${full.reasons.join('; ')}).`
-          : `Rules-only Level ${full.level} (${data.department || 'Department: see Replay'}) generated for ${data.name} (${newMrn}).`,
+          : `Trained model Level ${full.level} (${data.department || 'Department: see Replay'}) generated for ${data.name} (${newMrn}) with the Section 8 safety floor.`,
         { patientId: newId }
       );
       notify(
         full.abstained ? 'Nurse Assessment Required' : 'Encounter Registered',
         full.abstained
           ? `${data.name} flagged: Cannot assess — send to nurse now`
-          : `${data.name} queued with rules-only Level ${full.level}`,
+          : `${data.name} queued with trained-model Level ${full.level}`,
         full.abstained ? 'warning' : 'success'
       );
     }
