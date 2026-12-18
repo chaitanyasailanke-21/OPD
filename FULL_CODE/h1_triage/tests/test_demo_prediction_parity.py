@@ -23,3 +23,16 @@ def test_demo_and_submission_paths_share_prediction_engine():
     assert demo["department"] == direct["department"]
     assert ";".join(demo["redFlags"]) == direct["red_flags"]
     assert demo["confidence"] == float(direct["confidence"])
+
+
+def test_demo_api_returns_live_section8_rule_ids_for_critical_vitals():
+    result = predict_payload({
+        "ageYears": 42,
+        "sex": "Other",
+        "complaint": "shortness of breath",
+        "vitals": {"spO2": 82},
+    })
+    assert result["level"] in ("1", "ABSTAIN")
+    if result["level"] == "ABSTAIN":
+        assert result["department"] == ""
+    assert "SPO2_CRITICAL_85" in result["vitalRules"]

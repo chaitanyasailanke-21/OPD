@@ -1,0 +1,12 @@
+{
+  "source": "Official H1 evaluate.py on the canonical portable inference path",
+  "dataset": "Synthetic H1 labelled training visits, time-forward validation only",
+  "validationPeriod": "2026-08-23 to 2026-08-29",
+  "validationVisits": 5533,
+  "trueEmergencies": 215,
+  "strictLevel12EmergencyRecall": 0.2744186046511628,
+  "officialAbstainInclusiveEmergencyRecall": 1.0,
+  "abstainRate": 0.23405024399060184,
+  "abstainInclusiveDefinition": "Official evaluator counts ABSTAIN as captured emergency; strict recall counts only predicted Level 1 or 2.",
+  "clinicalValidation": false
+}

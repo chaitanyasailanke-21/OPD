@@ -28,6 +28,8 @@ import { createArrivalTimestamp, createVisitCode } from '../../triage/visitIdent
 import { ArrivingPanel } from './ArrivingPanel';
 import { AmbulanceMiniMapCard } from '../common/AmbulanceMiniMapCard';
 import { MEDICINE_CATALOG } from '../../data/medicineCatalog';
+import { TriageValidationRecall } from './TriageValidationRecall';
+import { TriageSection8Rules } from './TriageSection8Rules';
 
 const KNOWN_CONDITION_OPTIONS = [
   'Asthma', 'COPD', 'Diabetes', 'Hypertension', 'Heart disease', 'Coronary artery disease',
@@ -335,6 +337,7 @@ export const TriagePage: React.FC = () => {
         <ArrivingPanel compact />
         <AmbulanceMiniMapCard />
       </div>
+      <TriageValidationRecall />
 
       <div className="grid grid-cols-1 gap-4">
         <div className="col-span-full space-y-4 rounded-lg border border-border bg-surface p-5 shadow-xs">
@@ -804,7 +807,7 @@ export const TriagePage: React.FC = () => {
                   Advisory Support
                 </span>
                 <span role="status" className={`text-xs font-semibold px-2.5 py-1 rounded border ${modelStatus === 'ready' ? 'border-green-300 text-green-800 dark:text-green-300' : modelStatus === 'loading' ? 'border-amber-300 text-amber-800 dark:text-amber-300' : 'border-red-300 text-red-800 dark:text-red-300'}`}>
-                  {evalResult.abstained ? 'Nurse assessment required' : modelStatus === 'ready' ? 'Canonical triage engine ready' : modelStatus === 'loading' ? 'Loading canonical triage engine…' : 'Model unavailable; safety fallback active'}
+                  {evalResult.abstained ? 'ABSTAIN · Nurse review now' : modelStatus === 'ready' ? 'Canonical triage engine ready' : modelStatus === 'loading' ? 'Loading canonical triage engine…' : 'Model unavailable; safety fallback active'}
                 </span>
               </div>
             </div>
@@ -821,7 +824,7 @@ export const TriagePage: React.FC = () => {
                 <div className="flex items-center gap-2 text-[#B91C1C] dark:text-red-200">
                   <AlertTriangle className="w-5 h-5 shrink-0" />
                   <h4 className="font-bold text-sm">
-                    {evalResult.abstentionHeadline || 'Cannot assess. Send to nurse now.'}
+                    {evalResult.abstentionHeadline || 'ABSTAIN — cannot assess. Send to nurse now.'}
                   </h4>
                 </div>
                 <ul className="space-y-1 text-xs text-red-900 dark:text-red-100 list-disc pl-4">
@@ -844,9 +847,6 @@ export const TriagePage: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-2">
                       <PriorityBadge priority={evalResult.recommendedPriority} />
                     </div>
-                    <div className="flex flex-wrap gap-2 text-xs text-text-muted">
-                      <span>Section 8 rules fired: <strong className="text-text">{evalResult.rulesFired.join(', ') || 'None'}</strong></span>
-                    </div>
                   </div>
                 </div>
 
@@ -858,6 +858,8 @@ export const TriagePage: React.FC = () => {
                 )}
               </>
             )}
+
+            <TriageSection8Rules ruleIds={evalResult.rulesFired} />
 
             {/* Department Routing */}
             <div className="flex items-center justify-between bg-surface-muted px-3 py-2.5 rounded-lg border border-border text-xs">

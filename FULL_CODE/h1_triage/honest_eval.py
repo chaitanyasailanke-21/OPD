@@ -25,7 +25,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from FULL_CODE.h1_triage.utils.vitals import clean, _age_years
+from FULL_CODE.h1_triage.utils.vitals import (
+    clean, _age_years, level1_vital, danger_zone_vitals, amber_vitals,
+)
 from FULL_CODE.h1_triage.utils.text_features import extract
 from FULL_CODE.h1_triage.utils.red_flags import evaluate_red_flags, ALL_RF_CODES
 from FULL_CODE.h1_triage.utils.red_flag_text import frame_keywords, row_text
@@ -115,6 +117,14 @@ def artifacts_for(df: pd.DataFrame) -> list[dict]:
         kw = evaluate_red_flags(feat, cv, age, sex=sex, pregnant=preg)
         rd = rules_evaluate(cv, kw, feat, age, pregnant=preg,
                             resp_distress=bool(feat.get("rf_resp_distress", 0.0)))
+        # Keep a live Section 8 vitals trace even when Section 7 sends the case
+        # directly for nurse assessment before the normal rule engine returns.
+        s8_l1 = level1_vital(cv, age, resp_distress=bool(feat.get("rf_resp_distress", 0.0)))
+        if s8_l1:
+            s8_vital_rules = [s8_l1]
+        else:
+            s8_danger = danger_zone_vitals(cv, age, pregnant=preg)
+            s8_vital_rules = s8_danger if s8_danger else amber_vitals(cv, age, pregnant=preg)
         arts.append({
             "feat_row": build_feature_row(row),
             "dept_feat_row": build_department_feature_row(row),
@@ -123,7 +133,7 @@ def artifacts_for(df: pd.DataFrame) -> list[dict]:
             "rd_level": rd.triage_level,
             "rd_dept": rd.department,
             "rd_abstain": rd.is_abstain,
-            "rd_vital_rules": list(rd.vital_rules),
+            "rd_vital_rules": list(s8_vital_rules),
             "rd_reasoning": list(rd.reasoning),
         })
     return arts
