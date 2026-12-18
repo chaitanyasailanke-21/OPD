@@ -6,12 +6,12 @@
  * - Trip detail panel: status steps, ETA, Prepare Bed, Mark Arrived
  * - Unknown-patient trips raise an alert
  */
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from "react-leaflet";
 import L from "leaflet";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { Plus, Copy, Check, Clock, ChevronRight } from "lucide-react";
-import { calcEta } from "../services/ambulanceEta";
+import { getTrafficRoute, type TrafficRoute } from "../services/trafficRouting";
 import { useHospital } from "../context/HospitalContext";
 import { supabase } from "../lib/supabase";
 import { createDriverTrip } from "../services/driverTripService";
@@ -41,7 +41,7 @@ const hospitalIcon = L.divIcon({
 
 function ambIcon(status: AmbulanceStatus, etaMinutes?: number) {
   const bg: Record<AmbulanceStatus, string> = { dispatched: "#14532D", en_route: "#14532D", nearby: "#14532D", arrived: "#14532D" };
-  const eta = status === 'arrived' ? 'Arrived' : `ETA ${etaMinutes ?? '—'} min · est.`;
+  const eta = status === 'arrived' ? 'Arrived' : etaMinutes === undefined ? 'Traffic route unavailable' : `ETA ${etaMinutes} min · traffic est.`;
   return L.divIcon({
     html: `<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="white-space:nowrap;border-radius:999px;background:#fff;color:#202720;border:1px solid #14532D;padding:2px 6px;font:600 10px system-ui;box-shadow:0 1px 4px #0003">${eta}</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 34" width="46" height="31" aria-hidden="true"><path d="M3 8a4 4 0 0 1 4-4h23a4 4 0 0 1 4 4v20H3z" fill="#fff" stroke="${bg[status]}" stroke-width="2"/><path d="M34 14h8l7 8v6H34z" fill="#e8f1eb" stroke="${bg[status]}" stroke-width="2"/><path d="M9 10h19v15H9z" fill="${bg[status]}"/><path d="M17 12h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#fff"/><path d="M37 17h4l4 5h-8z" fill="#9dc6ad"/><circle cx="13" cy="29" r="4" fill="#26332b" stroke="white" stroke-width="1.5"/><circle cx="41" cy="29" r="4" fill="#26332b" stroke="white" stroke-width="1.5"/><path d="M13 3h12" stroke="#b42318" stroke-width="2.5" stroke-linecap="round"/></svg></div>`,
     iconSize: [110, 55], iconAnchor: [55, 52], className: "",
@@ -68,6 +68,8 @@ export const AmbulancesPage: React.FC = () => {
   const { notify } = useHospital();
   const [searchParams] = useSearchParams();
   const [trips, setTrips]       = useState<AmbulanceTrip[]>([]);
+  const [routes, setRoutes] = useState<Record<string, TrafficRoute | null>>({});
+  const routeRequestedAt = useRef(new Map<string, number>());
   const [filter, setFilter]     = useState<TabFilter>("active");
   const [selectedId, setSelectedId] = useState<string | null>(searchParams.get("trip"));
   const [showCreate, setShowCreate] = useState(false);
@@ -103,10 +105,9 @@ export const AmbulancesPage: React.FC = () => {
       if (!active || error || !data) return;
       setTrips(data.flatMap(row => {
         if (row.lat == null || row.lng == null) return [];
-        const { distanceKm, etaMinutes } = calcEta(row.lat, row.lng, HOSP_LAT, HOSP_LNG);
-        const status: AmbulanceStatus = row.status === 'arrived' ? 'arrived' : row.status === 'requested' ? 'dispatched' : etaMinutes <= 3 ? 'nearby' : 'en_route';
+        const status: AmbulanceStatus = row.status === 'arrived' ? 'arrived' : row.status === 'requested' || row.status === 'accepted' ? 'dispatched' : row.status === 'nearby' ? 'nearby' : 'en_route';
         return [{ id: row.id, ambNumber: row.ambulance_no, patientRef: row.patient_ref, status,
-          lat: row.lat, lng: row.lng, updatedAt: new Date(row.updated_at).getTime(), createdAt: new Date(row.created_at).getTime(), distanceKm, etaMinutes }];
+          lat: row.lat, lng: row.lng, updatedAt: new Date(row.updated_at).getTime(), createdAt: new Date(row.created_at).getTime() }];
       }));
     };
     void reload();
@@ -114,18 +115,31 @@ export const AmbulancesPage: React.FC = () => {
     return () => { active = false; void client.removeChannel(channel); };
   }, []);
 
-  // ETA recalc
+  // Refresh road geometry and traffic-aware ETA at a bounded cadence to avoid fake straight-line estimates.
   useEffect(() => {
-    const id = setInterval(() => {
-      setTrips(current => current.map(t => {
-        if (t.status === "arrived") return t;
-        const { distanceKm, etaMinutes } = calcEta(t.lat, t.lng, HOSP_LAT, HOSP_LNG);
-        const status: AmbulanceStatus = etaMinutes <= 0 ? "arrived" : etaMinutes <= 3 ? "nearby" : "en_route";
-        return { ...t, distanceKm, etaMinutes, status };
+    let alive = true;
+    const refreshRoutes = async () => {
+      const eligible = trips.filter(trip => trip.status !== 'arrived' && Date.now() - (routeRequestedAt.current.get(trip.id) ?? 0) >= 45_000);
+      const results = await Promise.all(eligible.map(async trip => {
+        routeRequestedAt.current.set(trip.id, Date.now());
+        return [trip.id, await getTrafficRoute([trip.lat, trip.lng], [HOSP_LAT, HOSP_LNG])] as const;
       }));
-    }, 5000);
-    return () => clearInterval(id);
-  }, []);
+      if (!alive) return;
+      if (results.length === 0) return;
+      setRoutes(previous => ({ ...previous, ...Object.fromEntries(results) }));
+      setTrips(previous => previous.map(trip => {
+        const result = results.find(([id]) => id === trip.id);
+        if (!result) return trip;
+        const route = result[1];
+        if (!route) return { ...trip, etaMinutes: undefined, distanceKm: undefined };
+        return { ...trip, etaMinutes: route.etaMinutes, distanceKm: route.distanceKm };
+      }));
+    };
+    void refreshRoutes();
+    const id = window.setInterval(() => void refreshRoutes(), 60_000);
+    return () => { alive = false; window.clearInterval(id); };
+  // This key changes only when a driver sends a new coordinate, not when the displayed ETA is refreshed.
+  }, [trips.map(trip => `${trip.id}:${trip.lat.toFixed(4)}:${trip.lng.toFixed(4)}:${trip.updatedAt}`).join('|')]);
 
   const selected = trips.find(t => t.id === selectedId) ?? null;
 
@@ -169,7 +183,7 @@ export const AmbulancesPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-text">Ambulances</h1>
-          <p className="text-sm text-text-muted">Live tracking · ETA is estimated</p>
+          <p className="text-sm text-text-muted">Live locations · road route and traffic-aware ETA are estimates</p>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -231,14 +245,17 @@ export const AmbulancesPage: React.FC = () => {
             <Marker position={[HOSP_LAT, HOSP_LNG]} icon={hospitalIcon}><Popup>Hospital</Popup></Marker>
             {trips.map(t => (
               <React.Fragment key={t.id}>
-                <Marker position={[t.lat, t.lng]} icon={ambIcon(t.status, t.etaMinutes)} eventHandlers={{ click: () => setSelectedId(t.id) }}>
-                  <Popup>{t.ambNumber} · {t.patientRef}<br />{STATUS_LABEL[t.status]}</Popup>
+                <Marker position={[t.lat, t.lng]} icon={ambIcon(t.status, routes[t.id]?.etaMinutes)} eventHandlers={{ click: () => setSelectedId(t.id) }}>
+                  <Popup>{t.ambNumber} · {t.patientRef}<br />{STATUS_LABEL[t.status]}<br />{routes[t.id] ? `Traffic-aware ETA: ${routes[t.id]?.etaMinutes} min` : 'Traffic route unavailable'}</Popup>
                 </Marker>
-                {t.status !== "arrived" && <Polyline positions={[[t.lat, t.lng], [HOSP_LAT, HOSP_LNG]]} color={STATUS_COLOR[t.status]} weight={2} dashArray="6 4" opacity={0.7} />}
+                {t.status !== "arrived" && routes[t.id] && (routes[t.id]!.trafficSegments.length
+                  ? routes[t.id]!.trafficSegments.map((segment, index) => <Polyline key={`${t.id}-traffic-${index}`} positions={segment.points} color={segment.speed === 'TRAFFIC_JAM' ? '#b91c1c' : segment.speed === 'SLOW' ? '#d97706' : segment.speed === 'NORMAL' ? '#15803d' : '#475569'} weight={4} opacity={0.9} />)
+                  : <Polyline positions={routes[t.id]!.points} color="#475569" weight={4} opacity={0.85} />)}
               </React.Fragment>
             ))}
             <FitBounds trips={trips} />
           </MapContainer>
+          <p className="border-t border-border px-3 py-2 text-[11px] text-text-muted">Route colors: green normal · amber slow · red traffic jam. Traffic categories depend on provider coverage.</p>
         </div>
 
         {/* Right panel: list + detail */}
@@ -274,8 +291,8 @@ export const AmbulancesPage: React.FC = () => {
                       </div>
                       <div className="text-right shrink-0 space-y-1">
                         {stale ? <p className="text-xs text-red-500 font-medium">Position lost</p>
-                          : t.etaMinutes !== undefined ? <p className="text-xs text-text-muted"><strong className="text-text">{t.etaMinutes} min</strong> est.</p>
-                          : null}
+                          : t.etaMinutes !== undefined ? <p className="text-xs text-text-muted"><strong className="text-text">{t.etaMinutes} min</strong> traffic est.</p>
+                          : <p className="text-xs text-amber-700">Traffic route unavailable</p>}
                         {t.distanceKm !== undefined && <p className="text-xs text-text-muted">{t.distanceKm} km</p>}
                         <Clock className="w-3 h-3 text-text-muted ml-auto" aria-hidden="true" />
                       </div>
@@ -311,9 +328,9 @@ export const AmbulancesPage: React.FC = () => {
               </div>
 
               {/* ETA */}
-              {selected.etaMinutes !== undefined && selected.status !== "arrived" && (
-                <p className="text-sm text-text">ETA: <strong>{selected.etaMinutes} min</strong> <span className="text-text-muted text-xs">(estimated)</span> · {selected.distanceKm} km</p>
-              )}
+              {selected.status !== "arrived" && (routes[selected.id]
+                ? <p className="text-sm text-text">Traffic-aware ETA: <strong>{routes[selected.id]?.etaMinutes} min</strong> <span className="text-text-muted text-xs">(estimated; updated {new Date(routes[selected.id]!.updatedAt).toLocaleTimeString()})</span> · {routes[selected.id]?.distanceKm} km</p>
+                : <p className="text-sm text-amber-700">Traffic route unavailable. Configure the server-side Google Maps Routes key to show a road route and ETA.</p>)}
 
               {/* Actions */}
               <div className="flex flex-col gap-2">

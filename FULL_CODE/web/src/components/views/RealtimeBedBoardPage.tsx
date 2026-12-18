@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { BedDouble, Clock } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { BedDouble, Clock, RefreshCw } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { supabaseRpcMessage } from '../../services/supabaseRpcMessage';
@@ -150,7 +150,7 @@ export const RealtimeBedBoardPage: React.FC = () => {
     </div>
 
     <section className="flex flex-wrap items-start justify-between gap-3" aria-labelledby="bed-board-heading">
-      <div><h1 id="bed-board-heading" className="text-xl font-semibold text-text">OPD Bed Board</h1><p className="mt-1 max-w-3xl text-xs text-text-muted">Select a waiting patient to highlight recommended bed types. Click a free bed to hold for 90 seconds, or an occupied bed to view patient details.</p></div>
+      <div className="flex flex-wrap items-start justify-between gap-3"><div><h1 id="bed-board-heading" className="text-xl font-semibold text-text">OPD Bed Board</h1><p className="mt-1 max-w-3xl text-xs text-text-muted">Choose a waiting patient before holding a free bed. Ward tabs remain selectable without a patient; occupied beds open patient details.</p></div><div className="flex gap-2"><button type="button" onClick={() => void reload()} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-xs"><RefreshCw size={14}/> Refresh</button>{user?.role === 'Admin' && <Link to="/staff/bed-setup" className="inline-flex min-h-10 items-center rounded-lg bg-primary px-3 text-xs font-semibold text-white">Bed setup</Link>}</div></div>
       <div className="flex flex-wrap gap-2 rounded-lg border border-border bg-surface p-2 text-[11px]" aria-label="Bed status legend">
         <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-sm border border-green-300 bg-green-100"/>Free ({freeCount})</span>
         <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-sm border border-red-300 bg-red-100"/>Occupied ({occupiedCount})</span>
@@ -175,7 +175,7 @@ export const RealtimeBedBoardPage: React.FC = () => {
     </div>
 
     {message && <p role="status" className="rounded-lg border border-border bg-surface p-2 text-xs text-text-muted">{message}</p>}
-    {beds.length === 0 ? <p className="rounded-lg border border-border bg-surface p-6 text-sm text-text-muted">No beds configured. An Admin can add wards and beds in Bed Setup.</p> : <section aria-label="Ward selection and bed grid" className="rounded-lg border border-border bg-surface p-3">
+    {beds.length === 0 ? <div className="rounded-lg border border-border bg-surface p-6 text-sm text-text-muted"><p>No bed records are available from the hospital database.</p>{user?.role === 'Admin' && <Link to="/staff/bed-setup" className="mt-3 inline-flex min-h-10 items-center rounded-lg bg-primary px-3 text-xs font-semibold text-white">Configure physical beds</Link>}</div> : <section aria-label="Ward selection and bed grid" className="rounded-lg border border-border bg-surface p-3">
       <div role="tablist" aria-label="Hospital wards" className="flex gap-2 overflow-x-auto border-b border-border pb-2">
         {wards.map(ward => {
           const wardRows = beds.filter(bed => bed.ward === ward);

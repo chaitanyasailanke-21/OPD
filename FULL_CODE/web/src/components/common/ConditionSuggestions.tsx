@@ -1,6 +1,6 @@
 /**
  * ConditionSuggestions — V8 OPD condition suggestion typeahead.
- * Loads from public/conditions.json (DEMO REFERENCE — not diagnostic).
+ * Loads the bundled reference catalog; suggestions are not diagnoses.
  * Advisory only. A clinician confirms any condition.
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -40,7 +40,9 @@ export const ConditionSuggestions: React.FC<Props> = ({ onSelect, placeholder = 
   const filtered = normalizedQuery.length >= 2
     ? (catalog as Condition[]).filter(c => c.name.toLowerCase().includes(normalizedQuery)
       || c.category.toLowerCase().includes(normalizedQuery)
-      || c.aliases.some(alias => alias.toLowerCase().includes(normalizedQuery))).slice(0, 8)
+      || c.aliases.some(alias => alias.toLowerCase().includes(normalizedQuery))
+      || c.typicalSymptoms.some(symptom => symptom.toLowerCase().includes(normalizedQuery))
+      || c.redFlags.some(flag => flag.toLowerCase().includes(normalizedQuery))).slice(0, 8)
     : [];
 
   function pick(c: Condition) {

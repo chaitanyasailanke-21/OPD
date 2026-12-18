@@ -26,20 +26,13 @@ import { useLanguage } from '../../context/LanguageContext';
 import { createArrivalTimestamp, createVisitCode } from '../../triage/visitIdentity';
 import { ArrivingPanel } from './ArrivingPanel';
 import { AmbulanceMiniMapCard } from '../common/AmbulanceMiniMapCard';
+import { MEDICINE_CATALOG } from '../../data/medicineCatalog';
 
 const KNOWN_CONDITION_OPTIONS = [
   'Asthma', 'COPD', 'Diabetes', 'Hypertension', 'Heart disease', 'Coronary artery disease',
   'Atrial fibrillation', 'Chronic kidney disease', 'Chronic liver disease', 'Stroke history',
   'Epilepsy', 'Cancer', 'Immunocompromised', 'HIV', 'Tuberculosis', 'Pregnancy', 'Recent surgery',
   'Blood clot history', 'Thyroid disorder', 'Anaemia', 'Dengue', 'Malaria', 'Allergy',
-];
-
-const MEDICINE_OPTIONS = [
-  'Aspirin', 'Warfarin', 'Apixaban', 'Rivaroxaban', 'Clopidogrel', 'Insulin', 'Metformin',
-  'Amlodipine', 'Losartan', 'Enalapril', 'Metoprolol', 'Atorvastatin', 'Paracetamol',
-  'Ibuprofen', 'Prednisone', 'Salbutamol', 'Budesonide', 'Levothyroxine', 'Omeprazole',
-  'Amoxicillin', 'Azithromycin', 'Cefixime', 'Furosemide', 'Spironolactone', 'Phenytoin',
-  'Valproate', 'Carbamazepine', 'Iron supplement', 'Folic acid', 'Oral contraceptive',
 ];
 
 const ARRIVAL_MODES = [
@@ -434,7 +427,10 @@ export const TriagePage: React.FC = () => {
                   onChange={e => {
                     const nextGender = e.target.value as 'Female' | 'Male' | 'Other';
                     setGender(nextGender);
-                    if (nextGender === 'Male') setPregnancy('no');
+                    if (nextGender === 'Male') {
+                      setPregnancy('no');
+                      setSelectedConditions(previous => previous.filter(condition => condition.toLowerCase() !== 'pregnancy'));
+                    }
                     setSavedRecord(null);
                   }}
                   className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
@@ -445,17 +441,17 @@ export const TriagePage: React.FC = () => {
                 </select>
               </div>
 
-              <div className="sm:col-span-2">
+              {gender !== 'Male' && <div className="sm:col-span-2">
                 <span className="mb-1 block text-text font-semibold">Pregnant?</span>
                 <div className="grid grid-cols-2 gap-2">
-                  {(gender === 'Male' ? ['no'] as const : ['yes', 'no'] as const).map(value => (
+                  {(['yes', 'no'] as const).map(value => (
                     <button key={value} type="button" aria-pressed={pregnancy === value} onClick={() => setPregnancy(value)} className={`min-h-[44px] rounded-lg border text-sm font-semibold ${pregnancy === value ? 'border-primary bg-primary text-primary-contrast' : 'border-border bg-surface-muted text-text'}`}>
                       {value === 'yes' ? 'Yes' : 'No'}
                     </button>
                   ))}
                 </div>
                 {pregnancy === 'unknown' && <span className="mt-1 block text-[10px] text-text-muted">Not reported</span>}
-              </div>
+              </div>}
             </div>
 
             {/* Complaint in patient's own words */}
@@ -493,11 +489,13 @@ export const TriagePage: React.FC = () => {
                 Known Conditions
               </label>
               <ConditionSuggestions onSelect={condition => {
+                if (gender === 'Male' && condition.name.toLowerCase() === 'pregnancy') return;
                 setSelectedConditions(previous => previous.includes(condition.name) ? previous : [...previous, condition.name]);
                 setSavedRecord(null);
               }} />
+              {selectedConditions.length > 0 && <div className="my-2 flex flex-wrap gap-2" aria-label="Selected conditions">{selectedConditions.map(condition => <button key={condition} type="button" onClick={() => toggleChip(selectedConditions, setSelectedConditions, condition)} className="min-h-9 rounded-full border border-primary bg-primary px-3 text-xs font-medium text-primary-contrast" aria-label={`Remove ${condition}`}>{condition} ×</button>)}</div>}
               <div className="flex flex-wrap gap-2 mb-2">
-                {KNOWN_CONDITION_OPTIONS.map(cond => {
+                {KNOWN_CONDITION_OPTIONS.filter(cond => gender !== 'Male' || cond !== 'Pregnancy').map(cond => {
                   const active = selectedConditions.includes(cond);
                   return (
                     <button
@@ -536,9 +534,9 @@ export const TriagePage: React.FC = () => {
                   <span>Current Medicines</span>
                 </label>
               </div>
-              <input aria-label="Search common medicines" type="search" value={medicineSearch} onChange={event => setMedicineSearch(event.target.value)} placeholder="Search common medicines…" className="mb-2 min-h-10 w-full rounded-lg border border-border bg-surface-muted px-3 text-sm text-text" />
+              <input aria-label="Search medicines" type="search" value={medicineSearch} onChange={event => setMedicineSearch(event.target.value)} placeholder="Search 150+ generic medicine names…" className="mb-2 min-h-10 w-full rounded-lg border border-border bg-surface-muted px-3 text-sm text-text" />
               <div className="flex flex-wrap gap-2 mb-2">
-                {MEDICINE_OPTIONS.filter(med => !medicineSearch.trim() || med.toLocaleLowerCase().includes(medicineSearch.trim().toLocaleLowerCase())).map(med => {
+                {MEDICINE_CATALOG.filter(med => !medicineSearch.trim() || med.toLocaleLowerCase().includes(medicineSearch.trim().toLocaleLowerCase())).slice(0, 60).map(med => {
                   const active = selectedMedicines.includes(med);
                   return (
                     <button

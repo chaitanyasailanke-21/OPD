@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { triageRaw, type RawTriageIntake } from '../../triage/intake';
 import { useHospital } from '../../context/HospitalContext';
 import { createArrivalTimestamp, createVisitCode } from '../../triage/visitIdentity';
+import { ConditionSuggestions } from '../common/ConditionSuggestions';
+import { SymptomLanguageChips, symptomTextForId } from '../common/SymptomLanguageChips';
+import { MEDICINE_CATALOG } from '../../data/medicineCatalog';
 
 interface Props { onClose: () => void }
 
@@ -20,7 +23,11 @@ export const QuickTriageDialog: React.FC<Props> = ({ onClose }) => {
   const [arrivalMode, setArrivalMode] = useState<'walk_in' | 'family' | 'ambulance' | 'bike' | 'car' | 'auto' | 'cab' | 'private_vehicle' | 'taxi' | 'walking' | ''>('');
   const [complaint, setComplaint] = useState('');
   const [knownConditions, setKnownConditions] = useState('');
+  const [selectedConditions, setSelectedConditions] = useState<string[]>([]);
   const [currentMedicines, setCurrentMedicines] = useState('');
+  const [medicineSearch, setMedicineSearch] = useState('');
+  const [selectedMedicines, setSelectedMedicines] = useState<string[]>([]);
+  const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
   const [visitCode] = useState(createVisitCode);
   const [arrivalTimestamp, setArrivalTimestamp] = useState(createArrivalTimestamp);
   const [showVitals, setShowVitals] = useState(false);
@@ -36,19 +43,20 @@ export const QuickTriageDialog: React.FC<Props> = ({ onClose }) => {
   const evaluation = useMemo(() => {
     const ageYears = Math.max(0, Number(age) || 0);
     const months = ageYears < 2 ? Math.max(0, Math.min(23, Number(ageMonths) || 0)) : 0;
-    const conditions = knownConditions.split(',').map(value => value.trim()).filter(Boolean);
-    const medicines = currentMedicines.split(',').map(value => value.trim()).filter(Boolean);
+    const conditions = [...new Set([...knownConditions.split(',').map(value => value.trim()).filter(Boolean), ...selectedConditions])];
+    const medicines = [...new Set([...currentMedicines.split(',').map(value => value.trim()).filter(Boolean), ...selectedMedicines])];
+    const fullComplaint = [complaint.trim(), ...selectedSymptoms.map(symptomTextForId).filter((value): value is string => Boolean(value))].filter(Boolean).join('. ');
     return triageRaw({
       ageYears: ageYears,
       ageMonths: months,
       sex,
       pregnant: pregnancy,
-      complaint,
+      complaint: fullComplaint,
       knownConditions: conditions,
       currentMedications: medicines,
       vitals,
     });
-  }, [age, ageMonths, sex, pregnancy, vitals, complaint, knownConditions, currentMedicines]);
+  }, [age, ageMonths, sex, pregnancy, vitals, complaint, knownConditions, selectedConditions, currentMedicines, selectedMedicines, selectedSymptoms]);
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') { event.preventDefault(); onClose(); return; }
     const target = event.target as HTMLElement;
@@ -73,7 +81,10 @@ export const QuickTriageDialog: React.FC<Props> = ({ onClose }) => {
     if (age.trim() === '') { setError('Enter age in completed years. Enter 0 for an infant.'); return; }
     if (Number(age) < 2 && ageMonths.trim() === '') { setError('Enter completed months for a child under 2 years.'); return; }
     if (!arrivalMode) { setError('Select how the patient arrived.'); return; }
-    try { await submitNewTriageCase({ name: name.trim(), age: Math.max(0, Number(age) || 0), ageMonths: Number(age) < 2 && ageMonths !== '' ? Math.max(0, Math.min(23, Number(ageMonths))) : null, gender: sex, pregnant: sex === 'Male' ? 'no' : pregnancy, arrivalMode, arrivalTimestamp, visitCode, department: evaluation.department, chiefComplaint: complaint.trim(), knownConditions: knownConditions.split(',').map(value => value.trim()).filter(Boolean), currentMedicines: currentMedicines.split(',').map(value => value.trim()).filter(Boolean), triageResult: evaluation, vitals: {
+    const conditions = [...new Set([...knownConditions.split(',').map(value => value.trim()).filter(Boolean), ...selectedConditions])];
+    const medicines = [...new Set([...currentMedicines.split(',').map(value => value.trim()).filter(Boolean), ...selectedMedicines])];
+    const fullComplaint = [complaint.trim(), ...selectedSymptoms.map(symptomTextForId).filter((value): value is string => Boolean(value))].filter(Boolean).join('. ');
+    try { await submitNewTriageCase({ name: name.trim(), age: Math.max(0, Number(age) || 0), ageMonths: Number(age) < 2 && ageMonths !== '' ? Math.max(0, Math.min(23, Number(ageMonths))) : null, gender: sex, pregnant: sex === 'Male' ? 'no' : pregnancy, arrivalMode, arrivalTimestamp, visitCode, department: evaluation.department, chiefComplaint: fullComplaint, knownConditions: conditions, currentMedicines: medicines, triageResult: evaluation, vitals: {
       heartRate: Number(vitals.heartRate) || 0, bloodPressureSys: Number(vitals.bloodPressureSys) || 0, bloodPressureDia: Number(vitals.bloodPressureDia) || 0,
       spO2: Number(vitals.spO2) || 0, respiratoryRate: Number(vitals.respiratoryRate) || 0, temperatureC: Number(vitals.temperatureC) || 0, gcs: Number(vitals.gcs) || 0,
     } }); } catch (saveError) { setError(saveError instanceof Error ? saveError.message : 'Could not save this visit. Check your staff session and database connection.'); return; }
@@ -89,9 +100,10 @@ export const QuickTriageDialog: React.FC<Props> = ({ onClose }) => {
       <form onSubmit={accept} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-3"><label className="text-sm">Name<input autoComplete="off" value={name} onChange={e => setName(e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-3" /></label><label className="text-sm">Age in completed years<input type="number" min="0" max="120" step="1" value={age} onChange={e => setAge(e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-3" /></label><label className="text-sm">Sex<select value={sex} onChange={e => { const nextSex = e.target.value as typeof sex; setSex(nextSex); if (nextSex === 'Male') setPregnancy('no'); }} className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-3"><option>Other</option><option>Female</option><option>Male</option></select></label></div>
         {Number(age) < 2 && <label className="block text-sm">Age in completed months (under 2 years)<input type="number" min="0" max="23" step="1" value={ageMonths} onChange={e => setAgeMonths(e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-3" /></label>}
-        <div className="grid gap-3 sm:grid-cols-2"><label className="text-sm">Pregnant?<select value={sex === 'Male' ? 'no' : pregnancy} onChange={e => setPregnancy(e.target.value as typeof pregnancy)} className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-3"><option value="unknown">Not known / not asked</option><option value="no">No</option>{sex !== 'Male' && <option value="yes">Yes</option>}</select></label><div className="text-sm">Arrival mode<div className="mt-1 flex flex-wrap gap-1.5" role="group" aria-label="Arrival mode">{([['walk_in','Walk-in'],['family','Family'],['ambulance','Ambulance'],['bike','Bike'],['car','Car'],['auto','Auto'],['cab','Cab'],['private_vehicle','Private vehicle'],['taxi','Taxi'],['walking','Walking']] as const).map(([value,label]) => <button key={value} type="button" aria-pressed={arrivalMode === value} onClick={() => setArrivalMode(value)} className={`min-h-9 rounded border px-2 text-xs ${arrivalMode === value ? 'border-primary bg-primary text-white' : 'border-border'}`}>{label}</button>)}</div></div></div>
+        <div className="grid gap-3 sm:grid-cols-2">{sex !== 'Male' && (<label className="text-sm">Pregnant?<select value={pregnancy} onChange={e => setPregnancy(e.target.value as typeof pregnancy)} className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-3"><option value="unknown">Not known / not asked</option><option value="no">No</option><option value="yes">Yes</option></select></label>)}<div className="text-sm">Arrival mode<div className="mt-1 flex flex-wrap gap-1.5" role="group" aria-label="Arrival mode">{([['walk_in','Walk-in'],['family','Family'],['ambulance','Ambulance'],['bike','Bike'],['car','Car'],['auto','Auto'],['cab','Cab'],['private_vehicle','Private vehicle'],['taxi','Taxi'],['walking','Walking']] as const).map(([value,label]) => <button key={value} type="button" aria-pressed={arrivalMode === value} onClick={() => setArrivalMode(value)} className={`min-h-9 rounded border px-2 text-xs ${arrivalMode === value ? 'border-primary bg-primary text-white' : 'border-border'}`}>{label}</button>)}</div></div></div>
         <label className="block text-sm">Complaint<textarea value={complaint} onChange={e => setComplaint(e.target.value)} rows={2} className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2" /></label>
-        <div className="grid gap-3 sm:grid-cols-2"><label className="text-sm">Known conditions<input value={knownConditions} onChange={e => setKnownConditions(e.target.value)} placeholder="Optional, comma-separated" className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-3" /></label><label className="text-sm">Current medications<input value={currentMedicines} onChange={e => setCurrentMedicines(e.target.value)} placeholder="Optional, comma-separated" className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-3" /></label></div>
+        <SymptomLanguageChips selected={selectedSymptoms} onToggle={id => setSelectedSymptoms(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id])} />
+        <div className="grid gap-3 sm:grid-cols-2"><div className="text-sm">Known conditions<input value={knownConditions} onChange={e => setKnownConditions(e.target.value)} placeholder="Type a condition or add from search" className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-3"/><div className="mt-2"><ConditionSuggestions onSelect={condition => { if (sex === 'Male' && condition.name.toLowerCase() === 'pregnancy') return; setSelectedConditions(current => current.includes(condition.name) ? current : [...current, condition.name]); }} /></div>{selectedConditions.length > 0 && <div className="mt-2 flex flex-wrap gap-1">{selectedConditions.map(condition => <button key={condition} type="button" onClick={() => setSelectedConditions(current => current.filter(item => item !== condition))} className="rounded-full border border-primary px-2 py-1 text-xs">{condition} ×</button>)}</div>}</div><div className="text-sm">Current medications<input value={currentMedicines} onChange={e => setCurrentMedicines(e.target.value)} placeholder="Optional, comma-separated" className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-3"/><input type="search" value={medicineSearch} onChange={event => setMedicineSearch(event.target.value)} placeholder="Search generic medicine names…" aria-label="Search medicines" className="mt-2 min-h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm"/>{medicineSearch.trim().length > 1 && <div className="mt-1 max-h-36 overflow-y-auto rounded border border-border">{MEDICINE_CATALOG.filter(medicine => medicine.toLowerCase().includes(medicineSearch.trim().toLowerCase())).slice(0, 12).map(medicine => <button key={medicine} type="button" onClick={() => { setSelectedMedicines(current => current.includes(medicine) ? current : [...current, medicine]); setMedicineSearch(''); }} className="block min-h-9 w-full px-2 text-left text-xs hover:bg-surface-muted">{medicine}</button>)}</div>}{selectedMedicines.length > 0 && <div className="mt-2 flex flex-wrap gap-1">{selectedMedicines.map(medicine => <button key={medicine} type="button" onClick={() => setSelectedMedicines(current => current.filter(item => item !== medicine))} className="rounded-full border border-primary px-2 py-1 text-xs">{medicine} ×</button>)}</div>}</div></div>
         <div>
           <button type="button" aria-expanded={showVitals} onClick={() => setShowVitals(value => !value)} className="min-h-11 rounded-lg border border-border px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{showVitals ? 'Hide vitals' : 'Add vitals'} <span className="text-text-muted">(V)</span></button>
           {showVitals && <fieldset className="mt-2"><legend className="mb-1 text-sm font-medium">Optional vitals</legend><div className="grid grid-cols-2 gap-2 sm:grid-cols-5">{([['heartRate','HR'],['bloodPressureSys','SBP'],['bloodPressureDia','DBP'],['spO2','SpO₂'],['temperatureC','Temp °C']] as const).map(([key,label]) => <label key={key} className="text-xs text-text-muted">{label}<input type="number" value={vitals[key] ?? ''} onChange={e => updateVital(key, e.target.value)} className="mt-1 min-h-10 w-full rounded border border-border bg-surface px-2 text-sm text-text" /></label>)}</div></fieldset>}

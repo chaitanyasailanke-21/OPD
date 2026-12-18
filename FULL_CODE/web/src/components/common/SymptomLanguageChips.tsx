@@ -14,6 +14,7 @@ export interface SymptomEntry {
   en: string;
   te: string;  // needs native-speaker review
   hi: string;  // needs native-speaker review
+  aliases?: string[]; // Search aliases improve matching; they do not translate or diagnose.
 }
 
 export const SYMPTOM_LEXICON: SymptomEntry[] = [
@@ -44,14 +45,30 @@ export const SYMPTOM_LEXICON: SymptomEntry[] = [
   { id: 's25', en: 'Difficulty swallowing',te: 'మింగడం కష్టం',           hi: 'निगलने में कठिनाई' },
 ];
 
-// Extend the curated quick picks with searchable catalog symptoms; catalog entries are references, not diagnoses.
-const catalogSymptoms: SymptomEntry[] = Array.from(new Set((conditionCatalog as { typicalSymptoms?: string[] }[])
+// Common patient phrasing is matched to curated English chips; the typed complaint remains the clinical record.
+const SEARCH_ALIASES: Record<string, string[]> = {
+  'chest pain': ['chhati noppi', 'seene mein dard', 'seene me dard', 'chhati mein dard', 'chest dard'],
+  'difficulty breathing': ['saans nahi aa rahi', 'saans lene mein takleef', 'saans lene me takleef', 'sans phoolna', 'dam phoolna', 'shwas kashtam', 'सांस फूलना', 'सांस नहीं आ रही'],
+  'high fever': ['bukhar', 'jwaram', 'jvaram', 'taapam', 'బుకారం', 'జ్వరం', 'बुखार', 'तेज बुखार'],
+  'severe headache': ['sar dard', 'sir dard', 'talanoppi', 'తలనొప్పి', 'सिर दर्द', 'तेज सिरदर्द'],
+  vomiting: ['ulti', 'vomit', 'వాంతులు', 'उल्टी'],
+  'abdominal pain': ['pet dard', 'kadupu noppi', 'పొట్ట నొప్పి', 'पेट दर्द'],
+  dizziness: ['chakkar', 'tala tirugudu', 'తల తిరుగుట', 'चक्कर आना'],
+  fainting: ['behoshi', 'moorchha', 'మూర్ఛ', 'बेहोशी'],
+  diarrhoea: ['dast', 'loose motions', 'virechanalu', 'విరేచనాలు', 'दस्त'],
+  bleeding: ['khoon behna', 'raktham', 'raktasrav', 'रक्तस्राव', 'खून बहना'],
+  'weakness / fatigue': ['kamzori', 'balahinata', 'బలహీనత', 'कमज़ोरी'],
+  'urinary problems': ['peshab mein dikkat', 'mutra samasya', 'మూత్ర సమస్యలు', 'मूत्र संबंधी समस्या'],
+};
+
+const catalogSymptoms: SymptomEntry[] = [...new Map((conditionCatalog as { typicalSymptoms?: string[] }[])
   .flatMap(condition => condition.typicalSymptoms ?? [])
-  .map(value => value.trim()).filter(Boolean)))
-  .map(en => ({ id: `catalog-${en.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, en, te: '', hi: '' }));
+  .map(value => value.trim()).filter(Boolean)
+  .map(en => [en.toLocaleLowerCase(), { id: `catalog-${en.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, en, te: '', hi: '', aliases: SEARCH_ALIASES[en.toLocaleLowerCase()] ?? [] }])).values()];
+const allSymptoms = [...SYMPTOM_LEXICON.map(item => ({ ...item, aliases: SEARCH_ALIASES[item.en.toLocaleLowerCase()] ?? [] })), ...catalogSymptoms];
 
 export function symptomTextForId(id: string): string | undefined {
-  return [...SYMPTOM_LEXICON, ...catalogSymptoms].find(item => item.id === id)?.en;
+  return allSymptoms.find(item => item.id === id)?.en;
 }
 // Note: Telugu and Hindi translations need native-speaker review before clinical use.
 
@@ -70,9 +87,11 @@ export const SymptomLanguageChips: React.FC<Props> = ({
 }) => {
   const [query, setQuery] = useState('');
   const visible = useMemo(() => {
-    const all = [...SYMPTOM_LEXICON, ...catalogSymptoms];
     const term = query.trim().toLocaleLowerCase();
-    return (term ? all.filter(item => item.en.toLocaleLowerCase().includes(term)) : SYMPTOM_LEXICON).slice(0, 60);
+    const includes = (value: string) => value.toLocaleLowerCase().includes(term);
+    return (term
+      ? allSymptoms.filter(item => [item.en, item.te, item.hi, ...(item.aliases ?? [])].some(includes))
+      : SYMPTOM_LEXICON.map(item => ({ ...item, aliases: SEARCH_ALIASES[item.en.toLocaleLowerCase()] ?? [] })).slice(0, 60));
   }, [query]);
   return (
     <div>
