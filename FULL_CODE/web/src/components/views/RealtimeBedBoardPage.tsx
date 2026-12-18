@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { BedDouble, Clock } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
+import { supabaseRpcMessage } from '../../services/supabaseRpcMessage';
 
 interface Bed {
   id: string; ward: string; row_label: string | null; label: string; care_level: string;
@@ -113,7 +114,8 @@ export const RealtimeBedBoardPage: React.FC = () => {
     setBusy(true);
     const { data, error } = await supabase.rpc('hold_bed', { p_bed: bed.id, p_name: user?.name ?? 'Staff' });
     setBusy(false);
-    if (error || data !== true) { setMessage('This bed was taken by another staff member or is no longer available.'); return; }
+    if (error) { setMessage(supabaseRpcMessage(error, 'hold_bed', 'FULL_CODE/supabase/008_staff_workflow_rpcs.sql') ?? 'Could not hold this bed. Refresh and verify staff access.'); return; }
+    if (data !== true) { setMessage('This bed was taken by another staff member or is no longer available.'); return; }
     setHeldBed(bed.id);
     setHeldForVisit(selected.id);
     setMessage(`${bed.label} held for 90 seconds. Confirm or cancel.`);
@@ -125,7 +127,7 @@ export const RealtimeBedBoardPage: React.FC = () => {
     setBusy(true);
     const { error } = await supabase.rpc('cancel_bed', { p_bed: heldBed });
     setBusy(false);
-    if (error) { setMessage('Could not cancel this hold.'); return; }
+    if (error) { setMessage(supabaseRpcMessage(error, 'cancel_bed', 'FULL_CODE/supabase/008_staff_workflow_rpcs.sql') ?? 'Could not cancel this hold. Refresh and verify staff access.'); return; }
     await reload();
     setHeldBed(''); setHeldForVisit(''); setMessage('Bed hold cancelled.');
   };
@@ -136,7 +138,8 @@ export const RealtimeBedBoardPage: React.FC = () => {
     setBusy(true);
     const { data, error } = await supabase.rpc('confirm_bed', { p_bed: heldBed, p_visit: visitId });
     setBusy(false);
-    if (error || data !== true) { setMessage('Hold expired or bed assignment failed.'); setHeldBed(''); setHeldForVisit(''); await reload(); return; }
+    if (error) { setMessage(supabaseRpcMessage(error, 'confirm_bed', 'FULL_CODE/supabase/008_staff_workflow_rpcs.sql') ?? 'Could not confirm this bed. Refresh and verify staff access.'); setHeldBed(''); setHeldForVisit(''); await reload(); return; }
+    if (data !== true) { setMessage('Hold expired or bed assignment failed.'); setHeldBed(''); setHeldForVisit(''); await reload(); return; }
     setHeldBed(''); setHeldForVisit(''); setMessage('Bed confirmed.'); setSelectedVisit(''); await reload();
   };
 

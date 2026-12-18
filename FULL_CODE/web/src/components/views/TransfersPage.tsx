@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, Building2, RefreshCw, Search } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { normalizeVisitSuffix, sortTransferQueue } from '../../services/transfers';
+import { supabaseRpcMessage } from '../../services/supabaseRpcMessage';
 
 interface VisitLookup {
   id: string; visit_code: string; display_name: string | null; age_years: number | null;
@@ -72,7 +73,7 @@ export const TransfersPage: React.FC = () => {
       p_visit: visit.id, p_target_hospital: target.trim(), p_indication: indication.trim(), p_transport_mode: mode,
     });
     setBusy(false);
-    if (error) { setMessage(error.message.includes('active transfer') ? 'This visit already has an active transfer request.' : 'Could not create the transfer request. Check the required details and staff connection.'); return; }
+    if (error) { setMessage(error.message.includes('active transfer') ? 'This visit already has an active transfer request.' : supabaseRpcMessage(error, 'create_transfer_request', 'FULL_CODE/supabase/005_transfers_and_exit_logs.sql') ?? 'Could not create the transfer request. Check required details and staff access.'); return; }
     const row = Array.isArray(data) ? data[0] : data;
     setMessage(`Transfer request ${row?.reference_no ?? ''} created. Priority is copied from the saved triage level.`);
     setVisit(null); setSuffix(''); setTarget(''); setIndication('');
@@ -84,7 +85,8 @@ export const TransfersPage: React.FC = () => {
     setBusy(true); setMessage('');
     const { data, error } = await supabase.rpc('set_transfer_status', { p_transfer: row.id, p_status: status });
     setBusy(false);
-    if (error || data !== true) { setMessage('That transfer status could not be saved. Refresh and review its current state.'); return; }
+    if (error) { setMessage(supabaseRpcMessage(error, 'set_transfer_status', 'FULL_CODE/supabase/005_transfers_and_exit_logs.sql') ?? 'That transfer status could not be saved. Refresh and review its current state.'); return; }
+    if (data !== true) { setMessage('That transfer status is not allowed from its current state. Refresh and review the request.'); return; }
     setMessage(status === 'in_transit' ? `${row.visit_code} marked in transit; its exit was recorded in Logs.` : 'Transfer status updated.');
     await reload();
   };

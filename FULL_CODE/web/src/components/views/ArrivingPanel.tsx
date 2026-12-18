@@ -3,6 +3,7 @@ import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { supabase } from '../../lib/supabase';
 import { calcEta } from '../../services/ambulanceEta';
+import { supabaseRpcMessage } from '../../services/supabaseRpcMessage';
 
 interface ArrivalRow {
   id: string; case_code: string; created_at: string; name: string; age: number | null;
@@ -53,7 +54,7 @@ export const ArrivingPanel: React.FC<{ compact?: boolean }> = ({ compact = false
     setBusy(row.id);
     const { data, error } = await supabase.rpc('arrive_prearrival', { p_case: row.id });
     setBusy(null);
-    if (error) { setMessage('Could not convert this case to a visit. Re-measure and create a triage record manually.'); return; }
+    if (error) { setMessage(supabaseRpcMessage(error, 'arrive_prearrival', 'FULL_CODE/supabase/007_arrive_prearrival.sql') ?? 'Could not convert this case to a visit. Refresh and verify staff access.'); return; }
     setMessage(`Case ${row.case_code} registered as a visit. Re-measure vitals before triage.`);
     setRows(current => current.filter(item => item.id !== row.id));
     void data;

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, Loader2, Search, UserPlus } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
+import { supabaseRpcMessage } from '../../services/supabaseRpcMessage';
 import { DEFAULT_WAIT_CAPS, QUEUE_STAGES, queueDeadline, queueLevel, sortFairQueue, validateWaitCaps, waitCapMinutes, type QueueStage, type QueueWaitCaps } from '../../triage/queueOrder';
 
 interface Visit {
@@ -168,10 +169,14 @@ export const RealtimeQueuePage: React.FC = () => {
       setError('Could not save consultation timing.');
       return;
     }
-    const { error: rpcError } = await supabase.rpc('set_visit_stage', { p_visit: visit.id, p_stage: next, p_actor_name: user?.name ?? 'Staff' });
+    const { data: updated, error: rpcError } = await supabase.rpc('set_visit_stage', { p_visit: visit.id, p_stage: next, p_actor_name: user?.name ?? 'Staff' });
     setMoving(null);
     if (rpcError) {
-      setError('Could not update the visit stage.');
+      setError(supabaseRpcMessage(rpcError, 'set_visit_stage', 'FULL_CODE/supabase/008_staff_workflow_rpcs.sql') ?? 'Could not update the visit stage. Refresh the queue and retry.');
+      return;
+    }
+    if (updated !== true) {
+      setError('The visit stage did not change. Refresh the queue and confirm the visit is still active.');
       return;
     }
     await refresh();
@@ -184,7 +189,7 @@ export const RealtimeQueuePage: React.FC = () => {
     setArriving(null);
     if (rpcError) {
       if (rpcError.code === 'PGRST202' || rpcError.code === '42883') {
-        setError('Supabase is missing the arrive_prearrival function. Run FULL_CODE/supabase/007_arrive_prearrival.sql, then refresh this page.');
+        setError(supabaseRpcMessage(rpcError, 'arrive_prearrival', 'FULL_CODE/supabase/007_arrive_prearrival.sql') ?? 'Could not register this arrival. Refresh the queue and verify staff access.');
       } else if (rpcError.code === '42501') {
         setError('Your staff session cannot register arrivals. Sign out and back in, and verify the Nurse/Admin role and pre-arrival policies.');
       } else if (rpcError.message.includes('Arrival case unavailable')) {
