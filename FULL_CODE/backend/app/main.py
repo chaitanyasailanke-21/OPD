@@ -4,13 +4,10 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
-import csv
-import math
 import re
 import secrets
 import sys
 from datetime import datetime, timedelta, timezone
-from functools import lru_cache
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -26,6 +23,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from FULL_CODE.backend.init_db import database_path, initialize
+from FULL_CODE.backend.triage_contract import validate_triage_output
 
 DB_PATH = initialize()
 ENGINE: Engine = create_engine(f"sqlite:///{DB_PATH.as_posix()}", connect_args={"check_same_thread": False})
@@ -443,50 +441,14 @@ def rpc(body: RpcBody, request: Request, authorization: str | None = Header(defa
     raise HTTPException(404, "This local operation is not implemented.")
 
 
+from functools import lru_cache
+
+
 @lru_cache(maxsize=1)
 def _local_predictor():
     from FULL_CODE.h1_triage import predict_portable
     predict_portable.load_bundle = lru_cache(maxsize=1)(predict_portable.load_bundle)
     return predict_portable.predict_payload
-
-
-@lru_cache(maxsize=1)
-def _triage_allowlists() -> tuple[set[str], set[str]]:
-    """Use the organizer's local reference tables to reject invented output labels."""
-    data_dir = ROOT / "data"
-    with (data_dir / "departments.csv").open(encoding="utf-8", newline="") as source:
-        departments = {row["department"] for row in csv.DictReader(source) if row.get("department")}
-    with (data_dir / "red_flag_codes.csv").open(encoding="utf-8", newline="") as source:
-        red_flags = {row["code"] for row in csv.DictReader(source) if row.get("code")}
-    if len(departments) != 13 or len(red_flags) != 30:
-        raise RuntimeError("Organizer triage reference lists are incomplete.")
-    return departments, red_flags
-
-
-def _validate_triage_output(result: dict[str, Any]) -> dict[str, Any]:
-    """Fail closed if model artifacts return labels outside the official primer lists."""
-    departments, red_flags = _triage_allowlists()
-    level = str(result.get("level", ""))
-    department = result.get("department")
-    flags = result.get("redFlags")
-    if level not in {"1", "2", "3", "4", "5", "ABSTAIN"}:
-        raise RuntimeError("Invalid triage level.")
-    if not isinstance(department, str) or not isinstance(flags, list) or any(not isinstance(flag, str) for flag in flags):
-        raise RuntimeError("Invalid triage output fields.")
-    if any(flag not in red_flags for flag in flags):
-        raise RuntimeError("Unknown red-flag code.")
-    if level == "ABSTAIN":
-        if department:
-            raise RuntimeError("ABSTAIN cannot include a department.")
-    elif department not in departments:
-        raise RuntimeError("Unknown department.")
-    elif level in {"1", "2"} and department != "Emergency/Casualty":
-        raise RuntimeError("Urgent levels must use the primer emergency department.")
-    for score_key in ("confidence", "emergencyScore"):
-        score = result.get(score_key)
-        if not isinstance(score, (int, float)) or not math.isfinite(score) or not 0 <= score <= 1:
-            raise RuntimeError("Invalid model score.")
-    return result
 
 
 @app.post("/api/triage")
@@ -497,7 +459,7 @@ async def local_triage(request: Request, staff=Depends(current_staff)):
         if not isinstance(payload, dict): raise ValueError("invalid intake")
         model_path = ROOT / "FULL_CODE" / "h1_triage" / "models" / "portable"
         result = _local_predictor()(payload, model_dir=model_path)
-        return _validate_triage_output(result)
+        return validate_triage_output(result)
     except (ValueError, TypeError):
         raise HTTPException(400, "Please check the intake values.")
     except Exception as error:

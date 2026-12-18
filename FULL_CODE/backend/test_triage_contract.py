@@ -3,11 +3,11 @@ from __future__ import annotations
 
 import pytest
 
-from FULL_CODE.backend.app.main import ROOT, _triage_allowlists, _validate_triage_output
+from FULL_CODE.backend.triage_contract import ROOT, triage_allowlists, validate_triage_output
 
 
 def test_reference_tables_contain_exact_official_code_counts() -> None:
-    departments, red_flags = _triage_allowlists()
+    departments, red_flags = triage_allowlists()
     assert len(departments) == 13
     assert len(red_flags) == 30
 
@@ -17,7 +17,7 @@ def test_abstain_has_no_department_and_keeps_valid_empty_flags() -> None:
         "level": "ABSTAIN", "department": "", "redFlags": [],
         "confidence": 0.3, "emergencyScore": 0.0,
     }
-    assert _validate_triage_output(result) is result
+    assert validate_triage_output(result) is result
 
 
 def test_level_one_and_two_route_to_emergency_casualty() -> None:
@@ -26,7 +26,7 @@ def test_level_one_and_two_route_to_emergency_casualty() -> None:
             "level": level, "department": "Emergency/Casualty", "redFlags": [],
             "confidence": 0.8, "emergencyScore": 0.9,
         }
-        assert _validate_triage_output(result)["level"] == level
+        assert validate_triage_output(result)["level"] == level
 
 
 @pytest.mark.parametrize(
@@ -48,4 +48,4 @@ def test_invalid_or_noncanonical_output_fails_closed(change: dict) -> None:
     }
     result.update(change)
     with pytest.raises(RuntimeError):
-        _validate_triage_output(result)
+        validate_triage_output(result)
