@@ -62,11 +62,6 @@ export const TriagePage: React.FC = () => {
     setSelectedPatientId,
   } = useHospital();
   const { locale } = useLanguage();
-  useEffect(() => {
-    const id = window.setInterval(() => setArrivalTimestamp(createArrivalTimestamp()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
   // Step 1: Nurse Intake State
   const [name, setName] = useState('');
   const [ageInput, setAgeInput] = useState('');
@@ -77,7 +72,8 @@ export const TriagePage: React.FC = () => {
   const [intakeStep, setIntakeStep] = useState<1 | 2 | 3>(1);
   const [showTriageReview, setShowTriageReview] = useState(false);
   const [visitCode, setVisitCode] = useState(createVisitCode);
-  const [arrivalTimestamp, setArrivalTimestamp] = useState(createArrivalTimestamp);
+  // Capture arrival time once for this intake; ticking it every second restarts model inference.
+  const [arrivalTimestamp] = useState(createArrivalTimestamp);
   const [chiefComplaint, setChiefComplaint] = useState('');
   const [selectedSymptomIds, setSelectedSymptomIds] = useState<string[]>([]);
 
@@ -169,7 +165,7 @@ export const TriagePage: React.FC = () => {
       vitals: rawVitals,
     };
   }, [parsedAgeYears, parsedAgeMonths, gender, pregnancy, arrivalMode, chiefComplaint, selectedSymptomIds, knownConditions, currentMedicines, rawVitals, visitCode, arrivalTimestamp]);
-  const { result: triageResult, status: modelStatus, latencyMs: evalLatencyMs } = useAdvancedTriage(rawIntake);
+  const { result: triageResult, status: modelStatus, latencyMs: evalLatencyMs, errorMessage: modelError } = useAdvancedTriage(rawIntake);
   const evalResult = useMemo(() => {
     const cleanedVitals = {
       heartRate: triageResult.vitals.hr,
@@ -812,7 +808,7 @@ export const TriagePage: React.FC = () => {
               </div>
             </div>
             <p className="text-sm font-medium text-text-muted">Decision support only. A clinician decides.</p>
-            {modelStatus === 'unavailable' && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">Offline fallback applies only primer Section 8 vital floors; all other cases are sent to nurse review. This visit cannot be saved until the canonical model is connected.</p>}
+            {modelStatus === 'unavailable' && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">Offline fallback applies only primer Section 8 vital floors; all other cases are sent to nurse review. This visit cannot be saved until the canonical model is connected.{modelError && <span className="mt-1 block">Connection detail: {modelError}</span>}</p>}
             {evalResult.modelDecision && <p className="text-xs text-text-muted">{evalResult.modelDecision.name}: Level {evalResult.modelDecision.level}; emergency score {(evalResult.modelDecision.emergencyScore * 100).toFixed(1)}%.</p>}
 
             {/* Step 6 Abstention vs Level Hero */}

@@ -2,7 +2,8 @@ import { supabase } from '../lib/supabase';
 import type { RawTriageIntake, TriageRawResult } from './intake';
 
 interface ModelResponse {
-  level: 1 | 2 | 3 | 4 | 5 | 'ABSTAIN';
+  // The Python JSON API serializes numeric levels as strings.
+  level: 1 | 2 | 3 | 4 | 5 | '1' | '2' | '3' | '4' | '5' | 'ABSTAIN';
   department: string;
   emergencyDetected: boolean;
   emergencyScore: number;
@@ -33,14 +34,19 @@ export async function triageWithAdvancedModel(
   });
   const payload = await response.json().catch(() => null) as ModelResponse | { error?: string } | null;
   if (!response.ok || !payload || !('level' in payload)) {
-    throw new Error(payload && 'error' in payload ? payload.error : 'The trained triage model is unavailable.');
+    const detail = payload && 'error' in payload ? payload.error : 'No valid model response was returned.';
+    throw new Error(`Triage API HTTP ${response.status}: ${detail}`);
   }
 
   const abstained = payload.level === 'ABSTAIN';
+  const numericLevel = abstained ? 'ABSTAIN' : Number(payload.level);
+  if (numericLevel !== 'ABSTAIN' && ![1, 2, 3, 4, 5].includes(numericLevel)) {
+    throw new Error('The triage API returned an invalid level.');
+  }
   const reasons = [payload.reasoning, `${payload.model} produced this demo result using the canonical submission inference path.`, `Emergency probability: ${(payload.emergencyScore * 100).toFixed(1)}%.`].filter(Boolean);
   return {
     ...rules,
-    level: payload.level,
+    level: numericLevel as TriageRawResult['level'],
     department: payload.department,
     redFlags: [...new Set(payload.redFlags)].sort(),
     rulesFired: payload.vitalRules,
@@ -49,7 +55,7 @@ export async function triageWithAdvancedModel(
     abstentionMessage: abstained ? 'Cannot assess. Send to nurse now.' : undefined,
     modelDecision: abstained ? undefined : {
       name: payload.model,
-      level: payload.level as 1 | 2 | 3 | 4 | 5,
+      level: numericLevel as 1 | 2 | 3 | 4 | 5,
       emergencyScore: payload.emergencyScore,
       emergencyDetected: payload.emergencyDetected,
     },

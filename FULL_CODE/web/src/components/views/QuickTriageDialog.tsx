@@ -30,15 +30,15 @@ export const QuickTriageDialog: React.FC<Props> = ({ onClose }) => {
   const [selectedMedicines, setSelectedMedicines] = useState<string[]>([]);
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
   const [visitCode] = useState(createVisitCode);
-  const [arrivalTimestamp, setArrivalTimestamp] = useState(createArrivalTimestamp);
+  // Capture arrival time once for this intake; the elapsed timer is display-only.
+  const [arrivalTimestamp] = useState(createArrivalTimestamp);
   const [showVitals, setShowVitals] = useState(false);
   const [vitals, setVitals] = useState<NonNullable<RawTriageIntake['vitals']>>({ heartRate: '', bloodPressureSys: '', bloodPressureDia: '', spO2: '', respiratoryRate: '', temperatureC: '', gcs: '' });
   const [error, setError] = useState('');
   useEffect(() => {
     const id = window.setInterval(() => setElapsed(Math.floor((Date.now() - startedAt) / 1000)), 250);
-    const clock = window.setInterval(() => setArrivalTimestamp(createArrivalTimestamp()), 1000);
     dialog.current?.querySelector<HTMLElement>('input')?.focus();
-    return () => { window.clearInterval(id); window.clearInterval(clock); };
+    return () => { window.clearInterval(id); };
   }, [startedAt]);
 
   const rawIntake = useMemo<RawTriageIntake>(() => {
@@ -61,7 +61,7 @@ export const QuickTriageDialog: React.FC<Props> = ({ onClose }) => {
       vitals,
     };
   }, [age, ageMonths, sex, pregnancy, arrivalMode, vitals, complaint, knownConditions, selectedConditions, currentMedicines, selectedMedicines, selectedSymptoms, visitCode, arrivalTimestamp]);
-  const { result: evaluation, status: modelStatus } = useAdvancedTriage(rawIntake);
+  const { result: evaluation, status: modelStatus, errorMessage: modelError } = useAdvancedTriage(rawIntake);
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') { event.preventDefault(); onClose(); return; }
     const target = event.target as HTMLElement;
@@ -114,7 +114,7 @@ export const QuickTriageDialog: React.FC<Props> = ({ onClose }) => {
           <button type="button" aria-expanded={showVitals} onClick={() => setShowVitals(value => !value)} className="min-h-11 rounded-lg border border-border px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{showVitals ? 'Hide vitals' : 'Add vitals'} <span className="text-text-muted">(V)</span></button>
           {showVitals && <fieldset className="mt-2"><legend className="mb-1 text-sm font-medium">Optional vitals</legend><div className="grid grid-cols-2 gap-2 sm:grid-cols-5">{([['heartRate','HR'],['bloodPressureSys','SBP'],['bloodPressureDia','DBP'],['spO2','SpO₂'],['temperatureC','Temp °C']] as const).map(([key,label]) => <label key={key} className="text-xs text-text-muted">{label}<input type="number" value={vitals[key] ?? ''} onChange={e => updateVital(key, e.target.value)} className="mt-1 min-h-10 w-full rounded border border-border bg-surface px-2 text-sm text-text" /></label>)}</div></fieldset>}
         </div>
-      <div className="rounded-lg border border-border bg-surface-muted p-3"><p role="status" className="text-xs font-semibold">{evaluation.abstained ? 'ABSTAIN · Nurse review now' : modelStatus === 'ready' ? 'Canonical triage engine ready' : modelStatus === 'loading' ? 'Loading canonical triage engine…' : 'Model unavailable; safety fallback active'}</p><p className="mt-1 text-sm font-semibold">{evaluation.abstained ? 'Cannot assess. Send to nurse now.' : `Suggested Level ${evaluation.level}`}</p><p className="mt-1 text-sm">Department: <strong>{evaluation.department || 'Nurse review'}</strong></p>{modelStatus === 'unavailable' && <p className="mt-1 text-xs text-amber-800">Offline fallback applies only Section 8 vital floors; other cases go to nurse review. Saving is disabled until the canonical model connects.</p>}{evaluation.modelDecision && <p className="mt-1 text-xs text-text-muted">{evaluation.modelDecision.name}: Level {evaluation.modelDecision.level}; emergency score {(evaluation.modelDecision.emergencyScore * 100).toFixed(1)}%.</p>}<p className="mt-1 text-xs text-text-muted">Red flags: {evaluation.redFlags.length ? evaluation.redFlags.join(', ') : 'None confirmed'}</p><p className="mt-1 text-xs text-text-muted">{evaluation.reasons.slice(0, 2).join(' ') || 'A blank or unclear complaint will be sent for nurse assessment.'}</p><p className="mt-1 text-xs text-text-muted">Decision support only. A clinician decides.</p></div>
+      <div className="rounded-lg border border-border bg-surface-muted p-3"><p role="status" className="text-xs font-semibold">{evaluation.abstained ? 'ABSTAIN · Nurse review now' : modelStatus === 'ready' ? 'Canonical triage engine ready' : modelStatus === 'loading' ? 'Loading canonical triage engine…' : 'Model unavailable; safety fallback active'}</p><p className="mt-1 text-sm font-semibold">{evaluation.abstained ? 'Cannot assess. Send to nurse now.' : `Suggested Level ${evaluation.level}`}</p><p className="mt-1 text-sm">Department: <strong>{evaluation.department || 'Nurse review'}</strong></p>{modelStatus === 'unavailable' && <p className="mt-1 text-xs text-amber-800">Offline fallback applies only Section 8 vital floors; other cases go to nurse review. Saving is disabled until the canonical model connects.{modelError && <span className="mt-1 block">Connection detail: {modelError}</span>}</p>}{evaluation.modelDecision && <p className="mt-1 text-xs text-text-muted">{evaluation.modelDecision.name}: Level {evaluation.modelDecision.level}; emergency score {(evaluation.modelDecision.emergencyScore * 100).toFixed(1)}%.</p>}<p className="mt-1 text-xs text-text-muted">Red flags: {evaluation.redFlags.length ? evaluation.redFlags.join(', ') : 'None confirmed'}</p><p className="mt-1 text-xs text-text-muted">{evaluation.reasons.slice(0, 2).join(' ') || 'A blank or unclear complaint will be sent for nurse assessment.'}</p><p className="mt-1 text-xs text-text-muted">Decision support only. A clinician decides.</p></div>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         <div className="flex justify-end"><button type="submit" disabled={modelStatus !== 'ready' && !evaluation.abstained} className="min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">Accept and add to queue</button></div>
       </form>

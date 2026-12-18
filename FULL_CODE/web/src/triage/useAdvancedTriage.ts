@@ -41,7 +41,7 @@ export function useAdvancedTriage(intake: RawTriageIntake) {
   const key = JSON.stringify(intake);
   const preview = useMemo(() => triageRaw(intake), [intake]);
   const fallback = useMemo(() => section8OnlyFallback(preview), [preview]);
-  const [state, setState] = useState<{ key: string; result: TriageRawResult; status: AdvancedModelStatus; latencyMs: number }>({
+  const [state, setState] = useState<{ key: string; result: TriageRawResult; status: AdvancedModelStatus; latencyMs: number; errorMessage?: string }>({
     key,
     result: fallback,
     status: 'loading',
@@ -56,9 +56,15 @@ export function useAdvancedTriage(intake: RawTriageIntake) {
       const startedAt = performance.now();
       void triageWithAdvancedModel(intake, preview, controller.signal).then(result => {
         if (active) setState({ key, result, status: 'ready', latencyMs: Math.max(1, Math.round(performance.now() - startedAt)) });
-      }).catch(() => {
+      }).catch(error => {
         if (active && !controller.signal.aborted) {
-          setState({ key, result: fallback, status: 'unavailable', latencyMs: Math.max(1, Math.round(performance.now() - startedAt)) });
+          setState({
+            key,
+            result: fallback,
+            status: 'unavailable',
+            latencyMs: Math.max(1, Math.round(performance.now() - startedAt)),
+            errorMessage: error instanceof Error ? error.message : 'Triage API request failed.',
+          });
         }
       });
     }, 250);

@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -11,23 +12,16 @@ from urllib.request import Request, urlopen
 
 
 def _load_predict_payload():
-    """Find the shared H1 package when Vercel builds from FULL_CODE/web."""
-    source_file = Path(__file__).resolve()
-    candidates = [Path.cwd(), *source_file.parents]
-    for candidate in candidates:
-        # The web app is deployed from a nested monorepo root; the H1 package
-        # remains shared at FULL_CODE/h1_triage and is included by vercel.json.
-        if (candidate / "FULL_CODE" / "h1_triage" / "predict_portable.py").is_file():
-            if str(candidate) not in sys.path:
-                sys.path.insert(0, str(candidate))
-            break
-        if candidate.name == "FULL_CODE" and (candidate / "h1_triage" / "predict_portable.py").is_file():
-            package_parent = str(candidate.parent)
-            if package_parent not in sys.path:
-                sys.path.insert(0, package_parent)
-            break
-    from FULL_CODE.h1_triage.predict_portable import predict_payload
-    return predict_payload
+    """Load the function-local runtime snapshot instead of a sibling checkout."""
+    runtime_root = Path(__file__).resolve().parent / "_h1_runtime"
+    if not (runtime_root / "FULL_CODE" / "h1_triage" / "predict_portable.py").is_file():
+        raise FileNotFoundError("H1 runtime snapshot is missing from this function bundle.")
+    if str(runtime_root) not in sys.path:
+        sys.path.insert(0, str(runtime_root))
+    from FULL_CODE.h1_triage import predict_portable
+    # Keep the large portable bundle resident for warm serverless invocations.
+    predict_portable.load_bundle = lru_cache(maxsize=1)(predict_portable.load_bundle)
+    return predict_portable.predict_payload
 
 
 def _authorized(headers):
@@ -70,8 +64,15 @@ class handler(BaseHTTPRequestHandler):
             return self._json(200, _load_predict_payload()(payload, model_dir=model_dir))
         except (ValueError, TypeError):
             return self._json(400, {"error": "Please check the intake values."})
-        except Exception:
+        except ModuleNotFoundError as error:
+            print(f"[triage-api] runtime module missing: {error.name}", flush=True)
+            return self._json(503, {"error": "The deployed triage runtime is incomplete."})
+        except FileNotFoundError:
+            print("[triage-api] portable model artifact missing", flush=True)
+            return self._json(503, {"error": "The deployed triage model files are missing."})
+        except Exception as error:
             # Do not return patient text, keys, paths, or model internals to clients/logs.
+            print(f"[triage-api] inference failed: {type(error).__name__}", flush=True)
             return self._json(503, {"error": "The canonical triage model is unavailable."})
 
     def log_message(self, *_args):
