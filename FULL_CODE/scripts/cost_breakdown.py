@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_PREDICTIONS = ROOT / "reports" / "validation_predictions.csv"
-DEFAULT_TRUTH = ROOT / "reports" / "validation_truth.csv"
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_PREDICTIONS = ROOT / "FULL_CODE" / "docs" / "reports" / "validation_predictions.csv"
+DEFAULT_TRUTH = ROOT / "FULL_CODE" / "docs" / "reports" / "validation_truth.csv"
 INTAKE = ROOT / "data" / "intake_train.csv"
-OUTPUT = ROOT / "reports" / "COST_BREAKDOWN.md"
+OUTPUT = ROOT / "FULL_CODE" / "docs" / "reports" / "COST_BREAKDOWN.md"
 sys.path.insert(0, str(ROOT))
 from FULL_CODE.h1_triage.official_evaluate import case_cost  # organizer cost table
 
@@ -35,9 +35,9 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--predictions", type=Path, default=DEFAULT_PREDICTIONS,
-                        help="M1 validation predictions CSV (default: reports/validation_predictions.csv)")
+                        help="M1 validation predictions CSV (default: FULL_CODE/docs/reports/validation_predictions.csv)")
     parser.add_argument("--truth", type=Path, default=DEFAULT_TRUTH,
-                        help="M1 validation truth CSV (default: reports/validation_truth.csv)")
+                        help="M1 validation truth CSV (default: FULL_CODE/docs/reports/validation_truth.csv)")
     parser.add_argument("--intake", type=Path, default=INTAKE,
                         help="Synthetic intake CSV containing age, complaint, and vitals")
     parser.add_argument("--out", type=Path, default=OUTPUT)

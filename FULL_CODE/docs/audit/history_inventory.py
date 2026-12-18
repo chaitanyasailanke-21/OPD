@@ -6,7 +6,7 @@ import json
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 objects = subprocess.check_output(["git", "-C", str(ROOT), "rev-list", "--objects", "--all"], text=True, errors="replace")
 proc = subprocess.run(
     ["git", "-C", str(ROOT), "cat-file", "--batch-check=%(objecttype) %(objectname) %(objectsize) %(rest)"],

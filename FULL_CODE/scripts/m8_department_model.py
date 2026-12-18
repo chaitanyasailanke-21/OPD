@@ -19,7 +19,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, confusion_matrix
 from sklearn.pipeline import FeatureUnion
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from FULL_CODE.h1_triage import honest_eval as H
@@ -28,7 +28,7 @@ from FULL_CODE.h1_triage.official_evaluate import DEPARTMENTS, score as official
 DATA = ROOT / "data"
 REPORT = ROOT / "FULL_CODE" / "h1_triage" / "reports" / "M8_DEPARTMENT.md"
 JSON_REPORT = REPORT.with_suffix(".json")
-VALID_PREDICTIONS = ROOT / "reports" / "validation_predictions.csv"
+VALID_PREDICTIONS = ROOT / "FULL_CODE" / "docs" / "reports" / "validation_predictions.csv"
 VALIDATION_PRIOR = ROOT / "FULL_CODE" / "h1_triage" / "reports" / "validation.json"
 SEED = 271828
 TRAIN_CUTOFF = pd.Timestamp("2026-08-22 23:59:59")

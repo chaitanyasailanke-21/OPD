@@ -15,7 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
-AUDIT = ROOT / "audit"
+AUDIT = ROOT / "FULL_CODE" / "docs" / "audit"
 SUBMISSION = ROOT / "submission" / "H1_predictions.csv"
 TEST = ROOT / "data" / "intake_test.csv"
 PACK = ROOT / "H1_OPD_Triage_Assistant"
@@ -219,7 +219,7 @@ def main() -> int:
             reason = f"organizer loader failed ({type(exc).__name__})"
         failures += not check("S8", s8, reason)
 
-        val_sub, val_truth = ROOT / "reports/validation_predictions.csv", ROOT / "reports/validation_truth.csv"
+        val_sub, val_truth = ROOT / "FULL_CODE/docs/reports/validation_predictions.csv", ROOT / "FULL_CODE/docs/reports/validation_truth.csv"
         score_out = AUDIT / "official_m1_validation_score.json"
         score_txt = AUDIT / "official_m1_validation_score.txt"
         if val_sub.exists() and val_truth.exists():

@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 H1 = ROOT / "FULL_CODE" / "h1_triage"
 DATA = ROOT / "data"
-REPORTS = ROOT / "reports"
+REPORTS = ROOT / "FULL_CODE" / "docs" / "reports"
 RESULTS = REPORTS / "RESULTS_TABLE.md"
 JSON_REPORT = REPORTS / "validation.json"
 PUBLIC_JSON = ROOT / "FULL_CODE" / "web" / "public" / "validation.json"
