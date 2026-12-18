@@ -183,7 +183,15 @@ export const RealtimeQueuePage: React.FC = () => {
     const { error: rpcError } = await supabase.rpc('arrive_prearrival', { p_case: arrival.id });
     setArriving(null);
     if (rpcError) {
-      setError('Could not register this arrival. Verify the database migration and staff access.');
+      if (rpcError.code === 'PGRST202' || rpcError.code === '42883') {
+        setError('Supabase is missing the arrive_prearrival function. Run FULL_CODE/supabase/007_arrive_prearrival.sql, then refresh this page.');
+      } else if (rpcError.code === '42501') {
+        setError('Your staff session cannot register arrivals. Sign out and back in, and verify the Nurse/Admin role and pre-arrival policies.');
+      } else if (rpcError.message.includes('Arrival case unavailable')) {
+        setError('This arrival was already registered or is no longer available. Refresh the queue.');
+      } else {
+        setError('Could not register this arrival. Refresh the queue; if the issue continues, verify migration 007 and staff access.');
+      }
       return;
     }
     await refresh();
