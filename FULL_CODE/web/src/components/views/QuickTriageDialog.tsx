@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { triageRaw, type RawTriageIntake } from '../../triage/intake';
+import { type RawTriageIntake } from '../../triage/intake';
+import { useAdvancedTriage } from '../../triage/useAdvancedTriage';
 import { useHospital } from '../../context/HospitalContext';
 import { createArrivalTimestamp, createVisitCode } from '../../triage/visitIdentity';
 import { ConditionSuggestions } from '../common/ConditionSuggestions';
@@ -40,23 +41,27 @@ export const QuickTriageDialog: React.FC<Props> = ({ onClose }) => {
     return () => { window.clearInterval(id); window.clearInterval(clock); };
   }, [startedAt]);
 
-  const evaluation = useMemo(() => {
+  const rawIntake = useMemo<RawTriageIntake>(() => {
     const ageYears = Math.max(0, Number(age) || 0);
     const months = ageYears < 2 ? Math.max(0, Math.min(23, Number(ageMonths) || 0)) : 0;
     const conditions = [...new Set([...knownConditions.split(',').map(value => value.trim()).filter(Boolean), ...selectedConditions])];
     const medicines = [...new Set([...currentMedicines.split(',').map(value => value.trim()).filter(Boolean), ...selectedMedicines])];
     const fullComplaint = [complaint.trim(), ...selectedSymptoms.map(symptomTextForId).filter((value): value is string => Boolean(value))].filter(Boolean).join('. ');
-    return triageRaw({
+    return {
+      visitId: visitCode,
+      arrivalTimestamp,
       ageYears: ageYears,
       ageMonths: months,
       sex,
       pregnant: pregnancy,
+      arrivalMode,
       complaint: fullComplaint,
       knownConditions: conditions,
       currentMedications: medicines,
       vitals,
-    });
-  }, [age, ageMonths, sex, pregnancy, vitals, complaint, knownConditions, selectedConditions, currentMedicines, selectedMedicines, selectedSymptoms]);
+    };
+  }, [age, ageMonths, sex, pregnancy, arrivalMode, vitals, complaint, knownConditions, selectedConditions, currentMedicines, selectedMedicines, selectedSymptoms, visitCode, arrivalTimestamp]);
+  const { result: evaluation, status: modelStatus } = useAdvancedTriage(rawIntake);
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') { event.preventDefault(); onClose(); return; }
     const target = event.target as HTMLElement;
@@ -78,6 +83,7 @@ export const QuickTriageDialog: React.FC<Props> = ({ onClose }) => {
   };
   const accept = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (modelStatus !== 'ready' && !evaluation.abstained) { setError(modelStatus === 'loading' ? 'Wait for the trained triage model to finish.' : 'The trained triage model is unavailable. Reconnect before saving.'); return; }
     if (age.trim() === '') { setError('Enter age in completed years. Enter 0 for an infant.'); return; }
     if (Number(age) < 2 && ageMonths.trim() === '') { setError('Enter completed months for a child under 2 years.'); return; }
     if (!arrivalMode) { setError('Select how the patient arrived.'); return; }
@@ -108,9 +114,9 @@ export const QuickTriageDialog: React.FC<Props> = ({ onClose }) => {
           <button type="button" aria-expanded={showVitals} onClick={() => setShowVitals(value => !value)} className="min-h-11 rounded-lg border border-border px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{showVitals ? 'Hide vitals' : 'Add vitals'} <span className="text-text-muted">(V)</span></button>
           {showVitals && <fieldset className="mt-2"><legend className="mb-1 text-sm font-medium">Optional vitals</legend><div className="grid grid-cols-2 gap-2 sm:grid-cols-5">{([['heartRate','HR'],['bloodPressureSys','SBP'],['bloodPressureDia','DBP'],['spO2','SpO₂'],['temperatureC','Temp °C']] as const).map(([key,label]) => <label key={key} className="text-xs text-text-muted">{label}<input type="number" value={vitals[key] ?? ''} onChange={e => updateVital(key, e.target.value)} className="mt-1 min-h-10 w-full rounded border border-border bg-surface px-2 text-sm text-text" /></label>)}</div></fieldset>}
         </div>
-        <div className="rounded-lg border border-border bg-surface-muted p-3"><p className="text-sm font-semibold">{evaluation.abstained ? 'Cannot assess. Send to nurse now.' : `Suggested Level ${evaluation.level}`}</p><p className="mt-1 text-sm">Department: <strong>{evaluation.department || 'see Replay'}</strong></p><p className="mt-1 text-xs text-text-muted">Related red flags: {evaluation.redFlags.length ? evaluation.redFlags.join(', ') : 'None detected'}</p><p className="mt-1 text-xs text-text-muted">{evaluation.reasons.slice(0, 2).join(' ') || 'A blank or unclear complaint will be sent for nurse assessment.'}</p><p className="mt-1 text-xs text-text-muted">Decision support only. A clinician decides.</p></div>
+      <div className="rounded-lg border border-border bg-surface-muted p-3"><p role="status" className="text-xs font-semibold">{evaluation.abstained ? 'Nurse assessment required' : modelStatus === 'ready' ? 'Canonical triage engine ready' : modelStatus === 'loading' ? 'Loading canonical triage engine…' : 'Model unavailable; safety fallback active'}</p><p className="mt-1 text-sm font-semibold">{evaluation.abstained ? 'Cannot assess. Send to nurse now.' : `Suggested Level ${evaluation.level}`}</p><p className="mt-1 text-sm">Department: <strong>{evaluation.department || 'Nurse review'}</strong></p>{modelStatus === 'unavailable' && <p className="mt-1 text-xs text-amber-800">Offline fallback applies only Section 8 vital floors; other cases go to nurse review. Saving is disabled until the canonical model connects.</p>}{evaluation.modelDecision && <p className="mt-1 text-xs text-text-muted">{evaluation.modelDecision.name}: Level {evaluation.modelDecision.level}; emergency score {(evaluation.modelDecision.emergencyScore * 100).toFixed(1)}%.</p>}<p className="mt-1 text-xs text-text-muted">Red flags: {evaluation.redFlags.length ? evaluation.redFlags.join(', ') : 'None confirmed'}</p><p className="mt-1 text-xs text-text-muted">{evaluation.reasons.slice(0, 2).join(' ') || 'A blank or unclear complaint will be sent for nurse assessment.'}</p><p className="mt-1 text-xs text-text-muted">Decision support only. A clinician decides.</p></div>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-        <div className="flex justify-end"><button type="submit" className="min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-white">Accept and add to queue</button></div>
+        <div className="flex justify-end"><button type="submit" disabled={modelStatus !== 'ready' && !evaluation.abstained} className="min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">Accept and add to queue</button></div>
       </form>
     </div>
   </div>;

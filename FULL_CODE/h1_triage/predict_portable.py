@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from FULL_CODE.h1_triage import decision as D
@@ -18,7 +19,12 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MODEL_DIR = ROOT / "FULL_CODE" / "h1_triage" / "models" / "portable"
 
 
-def predict_frame(frame: pd.DataFrame, model_dir: str | Path = DEFAULT_MODEL_DIR) -> pd.DataFrame:
+def predict_frame(
+    frame: pd.DataFrame,
+    model_dir: str | Path = DEFAULT_MODEL_DIR,
+    *,
+    include_details: bool = False,
+) -> pd.DataFrame:
     bundle = load_bundle(model_dir)
     arts = artifacts_for(frame)
     flags = apply_red_flag_policies(frame, bundle)
@@ -55,14 +61,95 @@ def predict_frame(frame: pd.DataFrame, model_dir: str | Path = DEFAULT_MODEL_DIR
         else:
             department = ""
         confidence = 0.30 if action == 0 else float(calibrated[index, action - 1])
-        rows.append({
+        output_row = {
             "visit_id": str(source["visit_id"]),
             "triage_level": D.ABSTAIN if action == 0 else str(action),
             "department": department,
             "red_flags": ";".join(sorted(set(flags[index]))),
             "confidence": round(max(0.0, min(1.0, confidence)), 3),
-        })
-    return pd.DataFrame(rows, columns=["visit_id", "triage_level", "department", "red_flags", "confidence"])
+        }
+        if include_details:
+            output_row.update({
+                "level_confidence": round(float(np.max(calibrated[index])), 4),
+                "emergency_score": round(float(np.sum(calibrated[index, :2])), 4),
+                "emergency_detected": bool(action in (1, 2)),
+                "vital_rules": ";".join(arts[index].get("rd_vital_rules", [])),
+                "rule_reasoning": " ".join(arts[index].get("rd_reasoning", [])),
+                "model": "H1 canonical portable model",
+            })
+        rows.append(output_row)
+    columns = ["visit_id", "triage_level", "department", "red_flags", "confidence"]
+    if include_details:
+        columns.extend(["level_confidence", "emergency_score", "emergency_detected", "vital_rules", "rule_reasoning", "model"])
+    return pd.DataFrame(rows, columns=columns)
+
+
+def payload_to_frame(payload: dict) -> pd.DataFrame:
+    """Convert the nurse UI request to the official intake-row schema."""
+    def number(value):
+        try:
+            value = float(value)
+            return value if np.isfinite(value) else None
+        except (TypeError, ValueError):
+            return None
+
+    age = number(payload.get("ageYears"))
+    if age is None or not age.is_integer() or not 0 <= age <= 120:
+        raise ValueError("A valid age in completed years is required.")
+    months = number(payload.get("ageMonths")) if age < 2 else None
+    if months is not None and (not months.is_integer() or not 0 <= months <= 23):
+        raise ValueError("Age in months must be a whole number from 0 to 23.")
+    vitals = payload.get("vitals") if isinstance(payload.get("vitals"), dict) else {}
+    sex_raw = str(payload.get("sex") or "Other").strip().lower()
+    sex = "M" if sex_raw in ("m", "male") else "F" if sex_raw in ("f", "female") else "Other"
+    pregnancy_raw = str(payload.get("pregnant") or "unknown").strip().lower()
+    pregnant = "Y" if pregnancy_raw in ("true", "yes", "y") and sex != "M" else "N" if pregnancy_raw in ("false", "no", "n") or sex == "M" else "unknown"
+    mode_raw = str(payload.get("arrivalMode") or "").strip().lower().replace("_", " ")
+    arrival_mode = (
+        "ambulance-referred" if "ambulance" in mode_raw
+        else "brought by family" if mode_raw in ("family", "brought by family")
+        else "walk-in"
+    )
+    def text(value):
+        if isinstance(value, list):
+            return "; ".join(str(part) for part in value if part is not None)
+        return str(value or "")[:2000]
+
+    arrival_ts = payload.get("arrivalTimestamp") or pd.Timestamp("2026-08-03T08:00:00")
+    return pd.DataFrame([{
+        "visit_id": str(payload.get("visitId") or "DEMO-UNTRACKED"),
+        "arrival_ts": arrival_ts,
+        "age_years": int(age),
+        "age_months": int(months) if months is not None else None,
+        "sex": sex,
+        "pregnant": pregnant,
+        "arrival_mode": arrival_mode,
+        "bp_systolic": number(vitals.get("bloodPressureSys")),
+        "bp_diastolic": number(vitals.get("bloodPressureDia")),
+        "pulse_bpm": number(vitals.get("heartRate")),
+        "temp_c": number(vitals.get("temperatureC")),
+        "spo2_pct": number(vitals.get("spO2")),
+        "chief_complaint": text(payload.get("complaint")),
+        "known_conditions": text(payload.get("knownConditions")),
+        "current_medications": text(payload.get("currentMedications")),
+    }])
+
+
+def predict_payload(payload: dict, model_dir: str | Path = DEFAULT_MODEL_DIR) -> dict:
+    """Canonical model path used by the authenticated demo API."""
+    result = predict_frame(payload_to_frame(payload), model_dir, include_details=True).iloc[0]
+    return {
+        "level": str(result["triage_level"]),
+        "department": str(result["department"]),
+        "redFlags": [code for code in str(result["red_flags"]).split(";") if code],
+        "confidence": float(result["confidence"]),
+        "levelConfidence": float(result["level_confidence"]),
+        "emergencyScore": float(result["emergency_score"]),
+        "emergencyDetected": bool(result["emergency_detected"]),
+        "vitalRules": [rule for rule in str(result["vital_rules"]).split(";") if rule],
+        "reasoning": str(result["rule_reasoning"]),
+        "model": str(result["model"]),
+    }
 
 
 def main() -> None:

@@ -123,6 +123,8 @@ def artifacts_for(df: pd.DataFrame) -> list[dict]:
             "rd_level": rd.triage_level,
             "rd_dept": rd.department,
             "rd_abstain": rd.is_abstain,
+            "rd_vital_rules": list(rd.vital_rules),
+            "rd_reasoning": list(rd.reasoning),
         })
     return arts
 

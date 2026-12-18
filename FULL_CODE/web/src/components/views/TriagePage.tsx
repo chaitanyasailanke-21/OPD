@@ -15,7 +15,8 @@ import {
   Thermometer,
 } from 'lucide-react';
 import { useHospital } from '../../context/HospitalContext';
-import { triageRaw, type RawTriageIntake } from '../../triage/intake';
+import { type RawTriageIntake } from '../../triage/intake';
+import { useAdvancedTriage } from '../../triage/useAdvancedTriage';
 import { AcuityPriority, Patient, VitalSigns } from '../../types';
 import { PriorityBadge, TRIAGE_LEVEL_META } from '../ui/Badge';
 import { EmptyState } from '../ui/EmptyState';
@@ -147,29 +148,34 @@ export const TriagePage: React.FC = () => {
     [heartRateInput, bpSysInput, bpDiaInput, spO2Input, respRateInput, tempInput, gcsInput],
   );
 
-  const { evalResult, triageResult, evalLatencyMs } = useMemo(() => {
-    const start = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const rawIntake = useMemo<RawTriageIntake>(() => {
     const complaintWithChips = [chiefComplaint, ...selectedSymptomIds.flatMap(id => {
       const symptom = symptomTextForId(id);
       return symptom ? [symptom] : [];
     })].filter(Boolean).join('; ');
-    const rawResult = triageRaw({
+    return {
+      visitId: visitCode,
+      arrivalTimestamp,
       ageYears: parsedAgeYears,
       ageMonths: parsedAgeMonths,
       sex: gender,
       pregnant: pregnancy,
+      arrivalMode,
       complaint: complaintWithChips,
       knownConditions,
       currentMedications: currentMedicines,
       vitals: rawVitals,
-    });
+    };
+  }, [parsedAgeYears, parsedAgeMonths, gender, pregnancy, arrivalMode, chiefComplaint, selectedSymptomIds, knownConditions, currentMedicines, rawVitals, visitCode, arrivalTimestamp]);
+  const { result: triageResult, status: modelStatus, latencyMs: evalLatencyMs } = useAdvancedTriage(rawIntake);
+  const evalResult = useMemo(() => {
     const cleanedVitals = {
-      heartRate: rawResult.vitals.hr,
-      bloodPressureSys: rawResult.vitals.sbp,
-      bloodPressureDia: rawResult.vitals.dbp,
-      spO2: rawResult.vitals.spo2,
+      heartRate: triageResult.vitals.hr,
+      bloodPressureSys: triageResult.vitals.sbp,
+      bloodPressureDia: triageResult.vitals.dbp,
+      spO2: triageResult.vitals.spo2,
       respiratoryRate: Number(rawVitals.respiratoryRate) || undefined,
-      temperatureC: rawResult.vitals.tempC,
+      temperatureC: triageResult.vitals.tempC,
       gcs: Number(rawVitals.gcs) || undefined,
     };
     const missingVitals = [
@@ -179,37 +185,18 @@ export const TriagePage: React.FC = () => {
       ['GCS', cleanedVitals.gcs],
     ].filter(([, value]) => value === undefined).map(([label]) => label as string);
     const res = {
-      ...rawResult,
-      recommendedPriority: rawResult.level === 'ABSTAIN' ? 2 as AcuityPriority : rawResult.level,
-      suggestedDepartment: rawResult.department,
-      abstentionReasons: rawResult.reasons,
-      abstentionHeadline: rawResult.abstentionMessage,
-      plainReasons: rawResult.reasons,
+      ...triageResult,
+      recommendedPriority: triageResult.level === 'ABSTAIN' ? 2 as AcuityPriority : triageResult.level,
+      suggestedDepartment: triageResult.department,
+      abstentionReasons: triageResult.reasons,
+      abstentionHeadline: triageResult.abstentionMessage,
+      plainReasons: triageResult.reasons,
       sanitization: { sanitizedVitals: cleanedVitals, missingVitals, fahrenheitCheck: null },
-      redFlags: rawResult.redFlags,
-      rulesFired: rawResult.rulesFired,
+      redFlags: triageResult.redFlags,
+      rulesFired: triageResult.rulesFired,
     };
-    const end = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    return {
-      evalResult: res,
-      triageResult: rawResult,
-      evalLatencyMs: Math.max(1, Math.round(end - start)),
-    };
-  }, [
-    parsedAge,
-    pregnancy,
-    gender,
-    rawVitals,
-    chiefComplaint,
-    bpSysInput,
-    bpDiaInput,
-    heartRateInput,
-    tempInput,
-    spO2Input,
-    selectedSymptomIds,
-    knownConditions,
-    currentMedicines,
-  ]);
+    return res;
+  }, [triageResult, rawVitals]);
 
   const effectiveDepartment = evalResult.department;
 
@@ -239,6 +226,12 @@ export const TriagePage: React.FC = () => {
   };
 
   const handleSaveDecision = async (mode: 'confirm' | 'override') => {
+    if (modelStatus !== 'ready' && !evalResult.abstained) {
+      setDecisionError(modelStatus === 'loading'
+        ? 'Wait for the trained triage model to finish.'
+        : 'The trained triage model is unavailable. Reconnect before saving this recommendation.');
+      return;
+    }
     if (savedRecord?.abstained && mode === 'confirm') {
       setDecisionError('This unassessable visit is already queued for nurse assessment.');
       return;
@@ -270,7 +263,7 @@ export const TriagePage: React.FC = () => {
       mode === 'override' ? overridePriority : evalResult.recommendedPriority;
     const savedReason = trimmedReason || (evalResult.abstained
       ? 'Sent to nurse for assessment because the intake was unassessable.'
-      : 'Nurse accepted the rules-based triage recommendation.');
+      : 'Nurse accepted the trained-model recommendation with the Section 8 safety floor.');
 
     try {
       if (savedRecord?.patientId) {
@@ -810,9 +803,14 @@ export const TriagePage: React.FC = () => {
                 <span className="text-xs font-semibold text-primary bg-surface-muted px-2.5 py-1 rounded border border-border">
                   Advisory Support
                 </span>
+                <span role="status" className={`text-xs font-semibold px-2.5 py-1 rounded border ${modelStatus === 'ready' ? 'border-green-300 text-green-800 dark:text-green-300' : modelStatus === 'loading' ? 'border-amber-300 text-amber-800 dark:text-amber-300' : 'border-red-300 text-red-800 dark:text-red-300'}`}>
+                  {evalResult.abstained ? 'Nurse assessment required' : modelStatus === 'ready' ? 'Canonical triage engine ready' : modelStatus === 'loading' ? 'Loading canonical triage engine…' : 'Model unavailable; safety fallback active'}
+                </span>
               </div>
             </div>
             <p className="text-sm font-medium text-text-muted">Decision support only. A clinician decides.</p>
+            {modelStatus === 'unavailable' && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">Offline fallback applies only primer Section 8 vital floors; all other cases are sent to nurse review. This visit cannot be saved until the canonical model is connected.</p>}
+            {evalResult.modelDecision && <p className="text-xs text-text-muted">{evalResult.modelDecision.name}: Level {evalResult.modelDecision.level}; emergency score {(evalResult.modelDecision.emergencyScore * 100).toFixed(1)}%.</p>}
 
             {/* Step 6 Abstention vs Level Hero */}
             {evalResult.abstained ? (

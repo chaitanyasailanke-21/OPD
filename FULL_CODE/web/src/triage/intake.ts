@@ -12,6 +12,8 @@ export interface RawIntakeVitals {
 }
 
 export interface RawTriageIntake {
+  visitId?: string;
+  arrivalTimestamp?: string;
   ageYears: number | string;
   ageMonths?: number | string | null;
   sex?: 'Female' | 'Male' | 'Other' | 'F' | 'M' | 'O' | string;
@@ -159,6 +161,8 @@ export function buildFeatures(rawIntake: RawTriageIntake): BuiltTriageFeatures {
   values.is_pregnant = pregnant;
   values.is_empty = complaint.length === 0;
   values.complaint_len = complaint.length;
+  values.is_unassessable_complaint = complaint.length === 0
+    || (specials.unassessableComplaints as string[]).some(pattern => normalizeTriageText(pattern) === complaint);
   values.rf_poisoning = Boolean(values.rf_poisoning);
   values.rf_altered_sensorium = Boolean(values.rf_altered_sensorium);
   values.rf_severe_bleeding = Boolean(values.rf_severe_bleeding);
@@ -180,9 +184,10 @@ export function buildFeatures(rawIntake: RawTriageIntake): BuiltTriageFeatures {
 export function triageRaw(rawIntake: RawTriageIntake): TriageRawResult {
   const built = buildFeatures(rawIntake);
   const complaint = normalizeTriageText(rawIntake.complaint ?? '');
-  const uninformative = !complaint || /^(?:\?|unknown|not sure|unclear|n a|na)$/.test(complaint);
+  const uninformative = Boolean(built.features.is_unassessable_complaint)
+    || /^(?:not sure|unclear)$/.test(complaint);
   const usableComplaint = uninformative ? '' : complaint;
-  const features: Record<string, number | boolean> = { ...built.features, is_empty: uninformative, complaint_len: usableComplaint.length };
+  const features: Record<string, number | boolean> = { ...built.features, is_empty: !complaint, is_unassessable_complaint: uninformative, complaint_len: usableComplaint.length };
   const decision = evaluateRulesOnly({ ...built, features });
   const abstained = decision.triageLevel === 'ABSTAIN';
   const reasons = [
