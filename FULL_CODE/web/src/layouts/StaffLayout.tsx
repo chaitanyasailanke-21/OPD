@@ -20,7 +20,7 @@ import {
   LayoutDashboard, Users, Stethoscope, BedDouble, Crosshair,
   Building2, ListOrdered, FlaskConical,
   BarChart3, FileCheck2, PhoneCall,
-  ClipboardEdit, Cpu, PhoneForwarded, BrainCircuit,
+  ClipboardEdit, Cpu, PhoneForwarded,
 } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
@@ -49,7 +49,6 @@ const TAB_TO_ROUTE: Record<string, string> = {
   analytics: '/staff/analytics',
   'audit-log': '/staff/audit-log',
   settings: '/staff/settings',
-  replay: '/staff/replay',
 };
 
 const STAFF_SEARCH_PAGES = [
@@ -83,7 +82,6 @@ const Sidebar: React.FC = () => {
   const allSections: { title: string; items: NavItem[] }[] = [
     { title: 'CARE', items: [
       { id: 'triage', label: 'Triage', icon: Stethoscope, badge: pendingTriage || undefined, badgeColor: 'bg-amber-500' },
-      { id: 'replay', label: 'H1 Replay', icon: BrainCircuit },
       { id: 'queues', label: 'Queue', icon: ListOrdered, badge: activeQ },
       { id: 'bed-board', label: 'Bed Board', icon: BedDouble, subtext: `${icuAvail} ICU` },
       { id: 'ambulances', label: 'Ambulances', icon: PhoneForwarded },

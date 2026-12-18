@@ -27,17 +27,6 @@ import { createArrivalTimestamp, createVisitCode } from '../../triage/visitIdent
 import { ArrivingPanel } from './ArrivingPanel';
 import { AmbulanceMiniMapCard } from '../common/AmbulanceMiniMapCard';
 
-interface PresetCase {
-  label: string;
-  name: string;
-  age: string;
-  gender: 'Female' | 'Male' | 'Other';
-  knownConditions: string[];
-  currentMedicines: string[];
-  chiefComplaint: string;
-  vitals: NonNullable<RawTriageIntake['vitals']>;
-}
-
 const KNOWN_CONDITION_OPTIONS = [
   'Asthma', 'COPD', 'Diabetes', 'Hypertension', 'Heart disease', 'Coronary artery disease',
   'Atrial fibrillation', 'Chronic kidney disease', 'Chronic liver disease', 'Stroke history',
@@ -58,81 +47,6 @@ const ARRIVAL_MODES = [
   ['bike', 'Bike'], ['car', 'Car'], ['auto', 'Auto rickshaw'], ['cab', 'Cab'],
   ['private_vehicle', 'Private vehicle'], ['taxi', 'Taxi / rideshare'], ['walking', 'Walking'],
 ] as const;
-
-const PRESET_CASES: PresetCase[] = [
-  {
-    label: 'DEMO — GI bleed with warfarin',
-    name: 'DEMO Patient A',
-    age: '76',
-    gender: 'Male',
-    knownConditions: ['Atrial Fibrillation', 'Chronic Kidney Disease'],
-    currentMedicines: ['Warfarin'],
-    chiefComplaint: 'I passed black tarry stools twice this morning and feel very dizzy',
-    vitals: {
-      heartRate: '96',
-      bloodPressureSys: '102',
-      bloodPressureDia: '66',
-      spO2: '96',
-      respiratoryRate: '20',
-      temperatureC: '37.0',
-      gcs: '15',
-    },
-  },
-  {
-    label: 'DEMO — temperature unit check',
-    name: 'DEMO Patient B',
-    age: '42',
-    gender: 'Female',
-    knownConditions: [],
-    currentMedicines: [],
-    chiefComplaint: 'Mild sore throat and chills since yesterday evening',
-    vitals: {
-      heartRate: '0',
-      bloodPressureSys: '118',
-      bloodPressureDia: '76',
-      spO2: '0',
-      respiratoryRate: '16',
-      temperatureC: '96',
-      gcs: '15',
-    },
-  },
-  {
-    label: 'DEMO — chest pain and low oxygen',
-    name: 'DEMO Patient C',
-    age: '56',
-    gender: 'Male',
-    knownConditions: ['Hypertension'],
-    currentMedicines: ['Aspirin'],
-    chiefComplaint: 'Crushing chest pain radiating to left jaw with shortness of breath for 45 minutes',
-    vitals: {
-      heartRate: '114',
-      bloodPressureSys: '92',
-      bloodPressureDia: '60',
-      spO2: '89',
-      respiratoryRate: '24',
-      temperatureC: '36.8',
-      gcs: '15',
-    },
-  },
-  {
-    label: 'DEMO — ankle injury',
-    name: 'DEMO Patient D',
-    age: '31',
-    gender: 'Female',
-    knownConditions: [],
-    currentMedicines: [],
-    chiefComplaint: 'Minor abrasion and ankle sprain while walking downstairs',
-    vitals: {
-      heartRate: '72',
-      bloodPressureSys: '116',
-      bloodPressureDia: '74',
-      spO2: '99',
-      respiratoryRate: '14',
-      temperatureC: '36.6',
-      gcs: '15',
-    },
-  },
-];
 
 function parseListItems(chips: string[], freeText: string): string[] {
   const extra = freeText
@@ -317,33 +231,6 @@ export const TriagePage: React.FC = () => {
   };
   const symptomLanguage = locale === 'hi' ? 'hi' : locale === 'te' ? 'te' : 'en';
 
-  const loadPreset = (preset: PresetCase) => {
-    setName(preset.name);
-    setAgeInput(preset.age);
-    setGender(preset.gender);
-    // Presets are labeled DEMO, so use a clearly synthetic walk-in mode for their examples.
-    setArrivalMode('walk_in');
-    setIntakeStep(1);
-    setShowTriageReview(false);
-    setPregnancy(preset.gender === 'Female' && preset.knownConditions.some(condition => /pregnan/i.test(condition)) ? 'yes' : 'no');
-    setAgeMonthsInput('');
-    setSelectedConditions(preset.knownConditions);
-    setCustomConditionsText('');
-    setSelectedMedicines(preset.currentMedicines);
-    setCustomMedicinesText('');
-    setChiefComplaint(preset.chiefComplaint);
-    setHeartRateInput(String(preset.vitals.heartRate ?? ''));
-    setBpSysInput(String(preset.vitals.bloodPressureSys ?? ''));
-    setBpDiaInput(String(preset.vitals.bloodPressureDia ?? ''));
-    setSpO2Input(String(preset.vitals.spO2 ?? ''));
-    setRespRateInput(String(preset.vitals.respiratoryRate ?? ''));
-    setTempInput(String(preset.vitals.temperatureC ?? ''));
-    setGcsInput(String(preset.vitals.gcs ?? ''));
-    setDecisionReason('');
-    setDecisionError(null);
-    setShowOverridePanel(false);
-    setSavedRecord(null);
-  };
 
   const buildPatientVitalPayload = (): VitalSigns => {
     const s = evalResult.sanitization.sanitizedVitals;
@@ -461,25 +348,6 @@ export const TriagePage: React.FC = () => {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <ArrivingPanel compact />
         <AmbulanceMiniMapCard />
-      </div>
-
-      {/* Preset Test Scenarios */}
-      <div className="rounded-lg border border-border bg-surface p-3.5 shadow-xs">
-        <span className="text-xs font-bold uppercase tracking-wider text-text-muted block mb-2">
-          Load Clinical Scenario Presets (Demo Data)
-        </span>
-        <div className="flex flex-wrap gap-2">
-          {PRESET_CASES.map((preset, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => loadPreset(preset)}
-              className="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold bg-surface-muted hover:bg-primary/10 hover:text-primary text-text border border-border transition-colors"
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4">

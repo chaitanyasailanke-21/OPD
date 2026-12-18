@@ -20,17 +20,7 @@ import {
   UserRole, 
   VitalSigns 
 } from '../types';
-import { 
-  HOSPITAL_METRICS_BASELINE, 
-  INITIAL_ALERTS, 
-  INITIAL_AUDIT_LOG, 
-  INITIAL_BEDS, 
-  INITIAL_LAB_SAMPLES, 
-  INITIAL_PARTNER_HOSPITALS, 
-  INITIAL_PATIENTS, 
-  INITIAL_QUEUES, 
-  INITIAL_TRANSFERS 
-} from '../data/mockData';
+import { HOSPITAL_METRICS_BASELINE } from '../data/mockData';
 import type { TriageRawResult } from '../triage/intake';
 import { useAuth } from './AuthContext';
 import { requireSupabase, supabase } from '../lib/supabase';
@@ -117,7 +107,7 @@ interface HospitalContextType {
 
   // Patients Service API state
   patientSourceMeta: {
-    source: 'live_backend' | 'demo_fallback';
+    source: 'live_backend' | 'unavailable';
     timestamp: string;
     isLive: boolean;
     error?: string;
@@ -127,7 +117,7 @@ interface HospitalContextType {
 
   // Bed Management Service API state
   bedSourceMeta: {
-    source: 'live_backend' | 'demo_fallback';
+    source: 'live_backend' | 'unavailable';
     timestamp: string;
     isLive: boolean;
     error?: string;
@@ -137,7 +127,7 @@ interface HospitalContextType {
 
   // Queue & Lab Pipeline Service API state
   queueSourceMeta: {
-    source: 'live_backend' | 'demo_fallback';
+    source: 'live_backend' | 'unavailable';
     timestamp: string;
     isLive: boolean;
     error?: string;
@@ -160,10 +150,6 @@ interface HospitalContextType {
   requestConfirmation: (params: { title: string; description: string; confirmLabel?: string; onConfirm: () => void }) => void;
   closeConfirmation: () => void;
 
-  // Simulation Controls
-  surgeActive: boolean;
-  triggerSurgeScenario: () => void;
-  resetToBaseline: () => void;
 }
 
 export interface ToastNotification {
@@ -194,7 +180,6 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
-  const [surgeActive, setSurgeActive] = useState<boolean>(false);
   const [isLoadingTelemetry, setIsLoadingTelemetry] = useState<boolean>(false);
   const [lastTelemetrySync, setLastTelemetrySync] = useState<string>('Just now (Live)');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
@@ -208,13 +193,13 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
   } | null>(null);
 
   const [patientSourceMeta, setPatientSourceMeta] = useState<{
-    source: 'live_backend' | 'demo_fallback';
+    source: 'live_backend' | 'unavailable';
     timestamp: string;
     isLive: boolean;
     error?: string;
   }>({
-    source: 'demo_fallback',
-    timestamp: 'Initial (Local)',
+    source: 'unavailable',
+    timestamp: '',
     isLive: false,
   });
   const [isLoadingPatients, setIsLoadingPatients] = useState<boolean>(false);
@@ -225,7 +210,7 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       const { data, error } = await requireSupabase().from('visits').select('*').order('created_at', { ascending: false });
       if (error) throw error;
       setPatients((data ?? []).map(row => ({
-        id: row.id, mrn: row.id, name: row.display_name || 'DEMO visit', age: row.age_years ?? 0,
+        id: row.id, mrn: row.id, name: row.display_name || 'Name not recorded', age: row.age_years ?? 0,
         gender: row.sex === 'F' ? 'Female' : row.sex === 'M' ? 'Male' : 'Other',
         department: row.department || 'Emergency', arrivalTime: row.created_at, chiefComplaint: row.complaint || '',
         vitals: row.vitals || {}, acuityPriority: Number(String(row.level || '3').replace(/\D/g, '')) || 3,
@@ -237,20 +222,21 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
         source: 'live_backend', timestamp: new Date().toISOString(), isLive: true,
       });
     } catch (err: unknown) {
-      setPatientSourceMeta({ source: 'demo_fallback', timestamp: new Date().toISOString(), isLive: false, error: err instanceof Error ? err.message : 'Supabase request failed' });
+      setPatients([]);
+      setPatientSourceMeta({ source: 'unavailable', timestamp: new Date().toISOString(), isLive: false, error: err instanceof Error ? err.message : 'Supabase request failed' });
     } finally {
       setIsLoadingPatients(false);
     }
   };
 
   const [bedSourceMeta, setBedSourceMeta] = useState<{
-    source: 'live_backend' | 'demo_fallback';
+    source: 'live_backend' | 'unavailable';
     timestamp: string;
     isLive: boolean;
     error?: string;
   }>({
-    source: 'demo_fallback',
-    timestamp: 'Initial (Local)',
+    source: 'unavailable',
+    timestamp: '',
     isLive: false,
   });
   const [isLoadingBeds, setIsLoadingBeds] = useState<boolean>(false);
@@ -269,20 +255,21 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       } as Bed)));
       setBedSourceMeta({ source: 'live_backend', timestamp: new Date().toISOString(), isLive: true });
     } catch (err: unknown) {
-      setBedSourceMeta({ source: 'demo_fallback', timestamp: new Date().toISOString(), isLive: false, error: err instanceof Error ? err.message : 'Supabase request failed' });
+      setBeds([]);
+      setBedSourceMeta({ source: 'unavailable', timestamp: new Date().toISOString(), isLive: false, error: err instanceof Error ? err.message : 'Supabase request failed' });
     } finally {
       setIsLoadingBeds(false);
     }
   };
 
   const [queueSourceMeta, setQueueSourceMeta] = useState<{
-    source: 'live_backend' | 'demo_fallback';
+    source: 'live_backend' | 'unavailable';
     timestamp: string;
     isLive: boolean;
     error?: string;
   }>({
-    source: 'demo_fallback',
-    timestamp: 'Initial (Local)',
+    source: 'unavailable',
+    timestamp: '',
     isLive: false,
   });
   const [isLoadingQueues, setIsLoadingQueues] = useState<boolean>(false);
@@ -294,7 +281,7 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       if (error) throw error;
       setQueues((data ?? []).map(row => ({
         id: row.id, token: row.id.slice(0, 8), queueType: 'OPD', patientId: row.id,
-        patientName: row.display_name || 'DEMO visit', priority: Number(String(row.level || '3').replace(/\D/g, '')) || 3,
+        patientName: row.display_name || 'Name not recorded', priority: Number(String(row.level || '3').replace(/\D/g, '')) || 3,
         arrivalTime: row.created_at, stage: row.stage === 'called' || row.stage === 'with_doctor' ? 'In Consultation' : row.stage === 'completed' ? 'Completed' : 'Waiting Call',
         estimatedWaitMins: 0, assignedDoctorOrStation: row.department || 'Triage',
         status: row.stage === 'completed' ? 'Completed' : 'Active',
@@ -302,7 +289,8 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       setLabSamples([]);
       setQueueSourceMeta({ source: 'live_backend', timestamp: new Date().toISOString(), isLive: true });
     } catch (err: unknown) {
-      setQueueSourceMeta({ source: 'demo_fallback', timestamp: new Date().toISOString(), isLive: false, error: err instanceof Error ? err.message : 'Supabase request failed' });
+      setQueues([]);
+      setQueueSourceMeta({ source: 'unavailable', timestamp: new Date().toISOString(), isLive: false, error: err instanceof Error ? err.message : 'Supabase request failed' });
     } finally {
       setIsLoadingQueues(false);
     }
@@ -898,46 +886,6 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
     notify('Triage Status Updated', `Patient triage status set to "${status}"`, status === 'Clinician Confirmed' ? 'success' : 'info');
   };
 
-  const triggerSurgeScenario = () => {
-    setSurgeActive(true);
-    // Mark 2 ICU beds as occupied immediately
-    setBeds(prev => prev.map(b => {
-      if (b.id === 'b-icu-03') return { ...b, status: 'Occupied', assignedPatientName: 'SURGE: Severe ARDS Admission' };
-      if (b.id === 'b-sicu-03') return { ...b, status: 'Occupied', assignedPatientName: 'SURGE: Emergency Laparotomy' };
-      return b;
-    }));
-
-    // Add critical alert
-    const surgeAlert: HospitalAlert = {
-      id: `alt-surge-${Date.now()}`,
-      title: 'CRITICAL SURGE PROTOCOL ACTIVATED: Mass Inflow Incident',
-      message: 'Sudden influx of 8 critical casualties from highway multi-vehicle collision. Emergency diversion protocol recommended.',
-      severity: 'Critical',
-      category: 'Capacity',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      acknowledged: false,
-      resolved: false,
-      assignedRole: 'Admin',
-      targetLink: '/partner-hospitals',
-    };
-    setAlerts(prev => [surgeAlert, ...prev]);
-
-    logAction('Alert Acknowledged', 'Emergency Mass Surge Scenario activated. Diverting non-critical admissions and alerting partner network.');
-  };
-
-  const resetToBaseline = () => {
-    setSurgeActive(false);
-    setBeds(INITIAL_BEDS);
-    setPatients(INITIAL_PATIENTS);
-    setQueues(INITIAL_QUEUES);
-    setLabSamples(INITIAL_LAB_SAMPLES);
-    setTransfers(INITIAL_TRANSFERS);
-    setAlerts(INITIAL_ALERTS);
-    setPartnerHospitals(INITIAL_PARTNER_HOSPITALS);
-    setAuditLogs(INITIAL_AUDIT_LOG);
-    setSelectedPatientId(null);
-  };
-
   return (
     <HospitalContext.Provider
       value={{
@@ -993,9 +941,6 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
         confirmAction,
         requestConfirmation,
         closeConfirmation,
-        surgeActive,
-        triggerSurgeScenario,
-        resetToBaseline,
       }}
     >
       {children}

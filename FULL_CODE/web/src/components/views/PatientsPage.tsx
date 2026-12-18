@@ -11,7 +11,6 @@ import {
   PlusCircle,
   RefreshCw,
   Server,
-  Database,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useHospital } from '../../context/HospitalContext';
@@ -70,7 +69,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({ onOpenNewTriage }) =
             <span>Active Patients &amp; Encounters Roster</span>
           </h2>
           <p className="text-xs text-text-muted mt-0.5">
-            Synthetic patient tracking, L1–L5 acuity status, and clinical journey coordinates
+            Live encounter records from the hospital database
           </p>
         </div>
 
@@ -84,17 +83,16 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({ onOpenNewTriage }) =
                 <span>Live Backend</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-text font-medium" title={patientSourceMeta.error}>
+                <span className="inline-flex items-center gap-1.5 text-text font-medium" title={patientSourceMeta.error}>
                 <span className="w-2 h-2 rounded-full bg-amber-500" />
-                <Database className="w-3.5 h-3.5 text-primary" />
-                <span>In-Memory Demo Records</span>
+                  <Server className="w-3.5 h-3.5 text-primary" />
+                  <span>Live data unavailable</span>
               </span>
             )}
-            <span className="text-border">|</span>
-            <span className="text-xs text-text-muted flex items-center gap-1">
+            {patientSourceMeta.timestamp && <><span className="text-border">|</span><span className="text-xs text-text-muted flex items-center gap-1">
               <Clock className="w-3 h-3" />
               <span>{patientSourceMeta.timestamp}</span>
-            </span>
+            </span></>}
 
             <button
               type="button"
@@ -121,7 +119,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({ onOpenNewTriage }) =
       {/* Plain-language Error / Offline Notice */}
       {!patientSourceMeta.isLive && patientSourceMeta.error && (
         <PageErrorAlert
-          title="Could not reach live patient database — showing local demo records"
+          title="Could not reach the live patient database"
           message={patientSourceMeta.error}
           onRetry={() => refreshPatients()}
         />
@@ -231,8 +229,8 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({ onOpenNewTriage }) =
                   <td colSpan={8}>
                     <EmptyState
                       icon={<Users className="w-5 h-5" />}
-                      title="No patients match your filters"
-                      description="Try clearing your search text or resetting the department, acuity, and status filters."
+                      title={patientSourceMeta.isLive ? 'No patient records yet' : 'Live patient records are unavailable'}
+                      description={patientSourceMeta.isLive ? 'New encounters will appear here after staff complete triage.' : 'Reconnect to the hospital database to load current encounters. No sample records are shown.'}
                       action={
                         <button
                           type="button"

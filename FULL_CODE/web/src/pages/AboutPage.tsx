@@ -98,10 +98,9 @@ export function AboutPage() {
         <section aria-labelledby="journey-heading" className="rounded border border-[#D1D5DB] bg-white p-5 dark:border-[#2E3330] dark:bg-[#181B19]">
           <h2 id="journey-heading" style={{ fontFamily: 'Poppins, sans-serif' }} className="text-base font-semibold leading-6 text-[#111827] dark:text-[#F3F4F6]">Our Journey</h2>
           <div className="mt-3 flex items-start gap-3 border-b border-[#D1D5DB] pb-3 dark:border-[#2E3330]">
-            <span className="rounded-sm border border-[#E5E7EB] bg-[#F3F4F6] px-2 py-1 text-[10px] font-semibold text-[#14532D] dark:border-[#2E3330] dark:bg-[#242826] dark:text-[#4ADE80]">2020 · DEMO</span>
             <div>
-              <h3 className="text-sm font-semibold leading-5 text-[#111827] dark:text-[#F3F4F6]">Hospital founded</h3>
-              <p className="text-sm leading-5 text-[#4B5563] dark:text-[#9CA3AF]">Government Hospital established as a public teaching hospital.</p>
+              <h3 className="text-sm font-semibold leading-5 text-[#111827] dark:text-[#F3F4F6]">Hospital information</h3>
+              <p className="text-sm leading-5 text-[#4B5563] dark:text-[#9CA3AF]">This prototype does not publish unverified hospital history.</p>
             </div>
           </div>
         </section>

@@ -1,6 +1,6 @@
-﻿/**
- * mockData.ts — data constants for HospitalContext initial state.
- * All demo entries removed. Views start empty and populate from Supabase.
+/**
+ * Live-data defaults for HospitalContext.
+ * Collections begin empty and populate from Supabase.
  */
 import type {
   Bed, ForecastPoint, HospitalAlert, HourlyInflow, LabSample,

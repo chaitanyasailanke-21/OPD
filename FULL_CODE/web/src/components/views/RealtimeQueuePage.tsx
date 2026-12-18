@@ -233,7 +233,7 @@ export const RealtimeQueuePage: React.FC = () => {
 
     <label className="relative block max-w-md">
       <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"/>
-      <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Filter queue by DEMO ID, name, or complaint..." aria-label="Filter queue by DEMO ID, name, or complaint" className="min-h-10 w-full rounded-lg border border-border bg-surface pl-9 pr-3 text-xs text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/40"/>
+      <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Filter queue by visit ID, name, or complaint..." aria-label="Filter queue by visit ID, name, or complaint" className="min-h-10 w-full rounded-lg border border-border bg-surface pl-9 pr-3 text-xs text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/40"/>
     </label>
 
     {error && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
