@@ -30,6 +30,10 @@ export const DriverPage: React.FC = () => {
     watchId.current = navigator.geolocation.watchPosition(position => {
       latest.current = { lat: position.coords.latitude, lng: position.coords.longitude };
       setMessage('Location sharing is active.');
+      // Send the first fix immediately so staff do not wait for the five-second heartbeat.
+      void driverUpdate(token, latest.current.lat, latest.current.lng, statusRef.current)
+        .then(ok => { if (!ok) { setMessage('This driver link is expired or invalid.'); stop(); } })
+        .catch(() => setMessage('Location update failed. Check the connection.'));
     }, () => { setMessage('Location permission was denied or lost.'); stop(); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
     timerId.current = window.setInterval(() => {
       if (!latest.current || stopped.current) return;

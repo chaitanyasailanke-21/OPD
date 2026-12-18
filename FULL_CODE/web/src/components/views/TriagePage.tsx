@@ -21,7 +21,7 @@ import { PriorityBadge, TRIAGE_LEVEL_META } from '../ui/Badge';
 import { EmptyState } from '../ui/EmptyState';
 import { PageErrorAlert } from '../common/PageErrorAlert';
 import { ConditionSuggestions } from '../common/ConditionSuggestions';
-import { SymptomLanguageChips, SYMPTOM_LEXICON as LANGUAGE_SYMPTOMS } from '../common/SymptomLanguageChips';
+import { SymptomLanguageChips, symptomTextForId } from '../common/SymptomLanguageChips';
 import { useLanguage } from '../../context/LanguageContext';
 import { createArrivalTimestamp, createVisitCode } from '../../triage/visitIdentity';
 import { ArrivingPanel } from './ArrivingPanel';
@@ -39,25 +39,25 @@ interface PresetCase {
 }
 
 const KNOWN_CONDITION_OPTIONS = [
-  'Coronary Artery Disease',
-  'Atrial Fibrillation',
-  'Asthma / COPD',
-  'Diabetes',
-  'Hypertension',
-  'Chronic Kidney Disease',
-  'Immunocompromised',
-  'Pregnancy',
+  'Asthma', 'COPD', 'Diabetes', 'Hypertension', 'Heart disease', 'Coronary artery disease',
+  'Atrial fibrillation', 'Chronic kidney disease', 'Chronic liver disease', 'Stroke history',
+  'Epilepsy', 'Cancer', 'Immunocompromised', 'HIV', 'Tuberculosis', 'Pregnancy', 'Recent surgery',
+  'Blood clot history', 'Thyroid disorder', 'Anaemia', 'Dengue', 'Malaria', 'Allergy',
 ];
 
 const MEDICINE_OPTIONS = [
-  'Warfarin',
-  'Apixaban',
-  'Aspirin',
-  'Insulin',
-  'Metformin',
-  'Metoprolol',
-  'Prednisone',
+  'Aspirin', 'Warfarin', 'Apixaban', 'Rivaroxaban', 'Clopidogrel', 'Insulin', 'Metformin',
+  'Amlodipine', 'Losartan', 'Enalapril', 'Metoprolol', 'Atorvastatin', 'Paracetamol',
+  'Ibuprofen', 'Prednisone', 'Salbutamol', 'Budesonide', 'Levothyroxine', 'Omeprazole',
+  'Amoxicillin', 'Azithromycin', 'Cefixime', 'Furosemide', 'Spironolactone', 'Phenytoin',
+  'Valproate', 'Carbamazepine', 'Iron supplement', 'Folic acid', 'Oral contraceptive',
 ];
+
+const ARRIVAL_MODES = [
+  ['walk_in', 'Walk-in'], ['family', 'Brought by family'], ['ambulance', 'Ambulance'],
+  ['bike', 'Bike'], ['car', 'Car'], ['auto', 'Auto rickshaw'], ['cab', 'Cab'],
+  ['private_vehicle', 'Private vehicle'], ['taxi', 'Taxi / rideshare'], ['walking', 'Walking'],
+] as const;
 
 const PRESET_CASES: PresetCase[] = [
   {
@@ -163,7 +163,7 @@ export const TriagePage: React.FC = () => {
   const [ageMonthsInput, setAgeMonthsInput] = useState('');
   const [gender, setGender] = useState<'Female' | 'Male' | 'Other'>('Other');
   const [pregnancy, setPregnancy] = useState<'yes' | 'no' | 'unknown'>('unknown');
-  const [arrivalMode, setArrivalMode] = useState<'walk_in' | 'family' | 'ambulance' | ''>('');
+  const [arrivalMode, setArrivalMode] = useState<'walk_in' | 'family' | 'ambulance' | 'bike' | 'car' | 'auto' | 'cab' | 'private_vehicle' | 'taxi' | 'walking' | ''>('');
   const [intakeStep, setIntakeStep] = useState<1 | 2 | 3>(1);
   const [showTriageReview, setShowTriageReview] = useState(false);
   const [visitCode, setVisitCode] = useState(createVisitCode);
@@ -175,6 +175,7 @@ export const TriagePage: React.FC = () => {
   const [customConditionsText, setCustomConditionsText] = useState('');
   const [selectedMedicines, setSelectedMedicines] = useState<string[]>([]);
   const [customMedicinesText, setCustomMedicinesText] = useState('');
+  const [medicineSearch, setMedicineSearch] = useState('');
 
   // Raw vital inputs as strings so '0', empty, and '96' °C are faithfully passed to Step 2 sanitization
   const [heartRateInput, setHeartRateInput] = useState('');
@@ -242,8 +243,8 @@ export const TriagePage: React.FC = () => {
   const { evalResult, triageResult, evalLatencyMs } = useMemo(() => {
     const start = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const complaintWithChips = [chiefComplaint, ...selectedSymptomIds.flatMap(id => {
-      const entry = LANGUAGE_SYMPTOMS.find(item => item.id === id);
-      return entry ? [entry.en] : [];
+      const symptom = symptomTextForId(id);
+      return symptom ? [symptom] : [];
     })].filter(Boolean).join('; ');
     const rawResult = triageRaw({
       ageYears: parsedAgeYears,
@@ -362,13 +363,9 @@ export const TriagePage: React.FC = () => {
       setDecisionError('This unassessable visit is already queued for nurse assessment.');
       return;
     }
-    if (evalResult.abstained && mode === 'confirm') {
-      setDecisionError('Cannot confirm a triage level after ABSTAIN. Use Override only after clinician assessment.');
-      return;
-    }
     const trimmedReason = decisionReason.trim();
-    if (!trimmedReason) {
-      setDecisionError('Please enter a reason before saving (required for both accept and override).');
+    if (mode === 'override' && trimmedReason.length < 10) {
+      setDecisionError('Enter an override reason of at least 10 characters.');
       return;
     }
     if (!ageInput.trim()) {
@@ -391,16 +388,19 @@ export const TriagePage: React.FC = () => {
 
     const chosenPriority: AcuityPriority =
       mode === 'override' ? overridePriority : evalResult.recommendedPriority;
+    const savedReason = trimmedReason || (evalResult.abstained
+      ? 'Sent to nurse for assessment because the intake was unassessable.'
+      : 'Nurse accepted the rules-based triage recommendation.');
 
     try {
       if (savedRecord?.patientId) {
-        reviewTriage(savedRecord.patientId, mode, chosenPriority, trimmedReason);
+        reviewTriage(savedRecord.patientId, mode, chosenPriority, savedReason);
         setSavedRecord({
           patientId: savedRecord.patientId,
           decision: mode === 'confirm' ? 'Accepted' : 'Overridden',
           priority: chosenPriority,
           department: effectiveDepartment,
-          reason: trimmedReason,
+          reason: savedReason,
           abstained: evalResult.abstained,
         });
       } else {
@@ -422,19 +422,19 @@ export const TriagePage: React.FC = () => {
         triageResult,
         decision: submissionDecision,
         overridePriority: mode === 'override' ? overridePriority : undefined,
-        decisionReason: trimmedReason,
+        decisionReason: savedReason,
         });
         setSavedRecord({
           patientId: pid,
           decision: submissionDecision === undefined ? 'Sent to Nurse' : mode === 'confirm' ? 'Accepted' : 'Overridden',
           priority: chosenPriority,
           department: effectiveDepartment,
-          reason: trimmedReason,
+          reason: savedReason,
           abstained: evalResult.abstained,
         });
       }
-    } catch {
-      setDecisionError('Could not save the visit. Check the staff session and connection.');
+    } catch (error) {
+      setDecisionError(error instanceof Error ? error.message : 'Could not save the visit. Check your staff session and database connection.');
       return;
     }
 
@@ -564,7 +564,9 @@ export const TriagePage: React.FC = () => {
                   id="triage-sex"
                   value={gender}
                   onChange={e => {
-                    setGender(e.target.value as 'Female' | 'Male' | 'Other');
+                    const nextGender = e.target.value as 'Female' | 'Male' | 'Other';
+                    setGender(nextGender);
+                    if (nextGender === 'Male') setPregnancy('no');
                     setSavedRecord(null);
                   }}
                   className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
@@ -578,7 +580,7 @@ export const TriagePage: React.FC = () => {
               <div className="sm:col-span-2">
                 <span className="mb-1 block text-text font-semibold">Pregnant?</span>
                 <div className="grid grid-cols-2 gap-2">
-                  {(['yes', 'no'] as const).map(value => (
+                  {(gender === 'Male' ? ['no'] as const : ['yes', 'no'] as const).map(value => (
                     <button key={value} type="button" aria-pressed={pregnancy === value} onClick={() => setPregnancy(value)} className={`min-h-[44px] rounded-lg border text-sm font-semibold ${pregnancy === value ? 'border-primary bg-primary text-primary-contrast' : 'border-border bg-surface-muted text-text'}`}>
                       {value === 'yes' ? 'Yes' : 'No'}
                     </button>
@@ -666,8 +668,9 @@ export const TriagePage: React.FC = () => {
                   <span>Current Medicines</span>
                 </label>
               </div>
+              <input aria-label="Search common medicines" type="search" value={medicineSearch} onChange={event => setMedicineSearch(event.target.value)} placeholder="Search common medicines…" className="mb-2 min-h-10 w-full rounded-lg border border-border bg-surface-muted px-3 text-sm text-text" />
               <div className="flex flex-wrap gap-2 mb-2">
-                {MEDICINE_OPTIONS.map(med => {
+                {MEDICINE_OPTIONS.filter(med => !medicineSearch.trim() || med.toLocaleLowerCase().includes(medicineSearch.trim().toLocaleLowerCase())).map(med => {
                   const active = selectedMedicines.includes(med);
                   return (
                     <button
@@ -699,7 +702,9 @@ export const TriagePage: React.FC = () => {
             </div>
             <div>
               <label htmlFor="triage-arrival-mode" className="mb-1.5 block font-semibold text-text">Arrival mode</label>
-              <select id="triage-arrival-mode" required value={arrivalMode} onChange={event => setArrivalMode(event.target.value as typeof arrivalMode)} className="w-full min-h-[44px] rounded-lg border border-border bg-surface-muted px-3 py-2 text-sm text-text"><option value="">Select arrival mode</option><option value="walk_in">Walk-in</option><option value="family">Brought by family</option><option value="ambulance">Ambulance</option></select>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Arrival mode">
+                {ARRIVAL_MODES.map(([value, label]) => <button key={value} type="button" aria-pressed={arrivalMode === value} onClick={() => setArrivalMode(value)} className={`min-h-10 rounded-lg border px-3 text-sm ${arrivalMode === value ? 'border-primary bg-primary text-primary-contrast' : 'border-border bg-surface-muted text-text'}`}>{label}</button>)}
+              </div>
             </div>
             </>}
 
@@ -1062,16 +1067,16 @@ export const TriagePage: React.FC = () => {
               </div>
             )}
 
-            {/* Step 7: Nurse Accept or Override (both saved with reason) */}
+            {/* Accept records a generated audit reason; overrides require staff text. */}
             <div className="pt-3 border-t border-border space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-text">Nurse Decision (Saved with Reason)</span>
+                <span className="text-xs font-bold text-text">Nurse Decision</span>
                 <span className="text-xs text-text-muted font-medium">Staff: {activeRole}</span>
               </div>
 
               <div>
                 <label htmlFor="triage-decision-reason" className="block text-xs font-semibold text-text mb-1">
-                  Reason for Accepting or Overriding
+                  Override reason {evalResult.abstained ? '(optional for nurse referral)' : '(required only for override)'}
                 </label>
                 <input
                   id="triage-decision-reason"
@@ -1081,7 +1086,7 @@ export const TriagePage: React.FC = () => {
                     setDecisionReason(e.target.value);
                     if (decisionError) setDecisionError(null);
                   }}
-                  placeholder="Enter reason (saved for both Accept and Override)..."
+                  placeholder="Required for override (at least 10 characters)"
                   className="w-full min-h-[44px] px-3 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
                 {activeRole === 'Admin' && (
@@ -1105,7 +1110,7 @@ export const TriagePage: React.FC = () => {
                 {decisionError && (
                   <PageErrorAlert
                     className="mt-2"
-                    title="Missing required clinical input"
+                    title="Review the intake or save status"
                     message={decisionError}
                     onDismiss={() => setDecisionError(null)}
                   />

@@ -19,7 +19,7 @@ import {
 import {
   LayoutDashboard, Users, Stethoscope, BedDouble, Crosshair,
   Building2, ListOrdered, FlaskConical,
-  BarChart3, FileCheck2, Tv, PhoneCall,
+  BarChart3, FileCheck2, PhoneCall,
   ClipboardEdit, Cpu, PhoneForwarded, BrainCircuit,
 } from 'lucide-react';
 
@@ -42,7 +42,6 @@ const TAB_TO_ROUTE: Record<string, string> = {
   'bed-board': '/staff/bed-board',
   ambulances: '/staff/ambulances',
   transfers: '/staff/transfers',
-  alerts: '/staff/alerts',
   patients: '/staff/patients',
   logs: '/staff/logs',
   rules: '/staff/rules',
@@ -59,7 +58,6 @@ const STAFF_SEARCH_PAGES = [
   { label: 'Bed Board', path: '/staff/bed-board', tab: 'bed-board', keywords: 'beds ward' },
   { label: 'Ambulances', path: '/staff/ambulances', tab: 'ambulances', keywords: 'driver location tracking eta' },
   { label: 'Transfers', path: '/staff/transfers', tab: 'transfers', keywords: 'hospital transfer referral destination' },
-  { label: 'Alerts', path: '/staff/alerts', tab: 'alerts', keywords: 'overdue overload' },
   { label: 'Patients', path: '/staff/patients', tab: 'patients', keywords: 'visit records' },
   { label: 'Logs', path: '/staff/logs', tab: 'logs', keywords: 'arrival timestamp consultation token' },
   { label: 'Metrics', path: '/staff/metrics', tab: 'metrics', keywords: 'h1 validation recall' },
@@ -69,7 +67,7 @@ const STAFF_SEARCH_PAGES = [
 ];
 
 /* ─── Sidebar ─────────────────────────────────────────────────────────────── */
-const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => {
+const Sidebar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { activeRole, patients, beds, queues, labSamples, transfers, alerts, mobileSidebarOpen, setMobileSidebarOpen } = useHospital();
@@ -81,8 +79,6 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
   const activeQ = queues.filter(q => q.status === 'Active' || q.status === 'Fast-Track').length;
   const labBottlenecks = labSamples.filter(s => s.isBottleneck).length;
   const pendingTransfers = transfers.filter(t => t.status === 'Pending Review' || t.status === 'In-Transit').length;
-  const unackAlerts = alerts.filter(a => !a.acknowledged && !a.resolved).length;
-
   interface NavItem { id: string; label: string; icon: React.ComponentType<{className?:string}>; badge?: number|string; badgeColor?: string; subtext?: string; }
   const allSections: { title: string; items: NavItem[] }[] = [
     { title: 'CARE', items: [
@@ -92,7 +88,6 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
       { id: 'bed-board', label: 'Bed Board', icon: BedDouble, subtext: `${icuAvail} ICU` },
       { id: 'ambulances', label: 'Ambulances', icon: PhoneForwarded },
       { id: 'transfers', label: 'Transfers', icon: ClipboardEdit },
-      { id: 'alerts', label: 'Alerts', icon: AlertTriangle, badge: unackAlerts || undefined, badgeColor: 'bg-rose-600' },
       { id: 'patients', label: 'Patients', icon: Users, badge: patients.length },
       { id: 'logs', label: 'Logs', icon: FileText },
     ]},
@@ -167,15 +162,6 @@ const Sidebar: React.FC<{ onOpenDisplay: () => void }> = ({ onOpenDisplay }) => 
           </div>
         ))}
 
-        {/* Waiting display kiosk */}
-        <div className="pt-2 border-t border-neutral-700/80">
-          <div className="px-3 pb-1 text-xs font-bold uppercase tracking-wider text-slate-400">PUBLIC ROUTE</div>
-          <button onClick={onOpenDisplay}
-            className="w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-lg font-medium bg-neutral-700 hover:bg-neutral-700 text-green-300 border border-green-900/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400">
-            <div className="flex items-center gap-2.5"><Tv className="w-4 h-4 text-green-400" /><span>Waiting Display</span></div>
-            <span className="text-xs bg-green-500/20 text-green-300 px-1.5 py-0.5 rounded font-mono">KIOSK</span>
-          </button>
-        </div>
       </nav>
 
       {/* Footer */}
@@ -412,9 +398,9 @@ const StaffHeader: React.FC<{ onQuickTriage: () => void }> = ({ onQuickTriage })
                   }
                 </div>
                 <div className="px-3 pt-2 border-t border-border text-center">
-                  <button onClick={() => { navigate('/staff/alerts'); setShowNotifications(false); }}
+                  <button onClick={() => { navigate('/staff/queues'); setShowNotifications(false); }}
                     className="w-full min-h-[44px] py-2 text-xs text-primary font-semibold flex items-center justify-center gap-1 hover:underline">
-                    View all alerts <ExternalLink className="w-3 h-3" />
+                    Open patient queue <ExternalLink className="w-3 h-3" />
                   </button>
                 </div>
               </div>
@@ -479,7 +465,7 @@ export const StaffLayout: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background text-text antialiased">
       <div className="flex-1 flex overflow-hidden">
-        <Sidebar onOpenDisplay={() => navigate('/display')} />
+        <Sidebar />
 
         <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
           <StaffHeader onQuickTriage={() => setQuickTriageOpen(true)} />

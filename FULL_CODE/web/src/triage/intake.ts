@@ -111,8 +111,10 @@ export function buildFeatures(rawIntake: RawTriageIntake): BuiltTriageFeatures {
   const ageYears = Math.max(0, as(rawIntake.ageYears) ?? 0);
   const months = as(rawIntake.ageMonths);
   const age = months !== undefined && ageYears < 2 ? ageYears + months / 12 : ageYears;
-  const pregnant = rawIntake.pregnant === true || rawIntake.pregnant === 'yes' || rawIntake.pregnant === 'Y'
-    || /pregnan|garbhvati|expecting|maternity/.test(known);
+  const isMale = /^(?:m|male)$/i.test(String(rawIntake.sex ?? '').trim());
+  // Sex and pregnancy are separate fields clinically, but this intake excludes an impossible male/pregnant combination.
+  const pregnant = !isMale && (rawIntake.pregnant === true || rawIntake.pregnant === 'yes' || rawIntake.pregnant === 'Y'
+    || /pregnan|garbhvati|expecting|maternity/.test(known));
   const values: Record<string, number | boolean> = {};
   for (const feature of lexiconFeatures) values[feature.name] = hasPattern(combined, feature.patterns);
 

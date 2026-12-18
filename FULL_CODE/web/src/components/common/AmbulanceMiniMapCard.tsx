@@ -47,7 +47,8 @@ export const AmbulanceMiniMapCard: React.FC = () => {
     };
     void load();
     const channel = client.channel('triage-ambulance-mini-map').on('postgres_changes', { event: '*', schema: 'public', table: 'ambulance_trips' }, () => { void load(); }).subscribe();
-    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    // Refresh the displayed ETA frequently; the driver sends its latest GPS point every five seconds.
+    const timer = window.setInterval(() => setNow(Date.now()), 5_000);
     return () => { alive = false; window.clearInterval(timer); void client.removeChannel(channel); };
   }, []);
 

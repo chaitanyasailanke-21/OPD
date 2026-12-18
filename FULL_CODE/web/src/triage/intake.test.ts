@@ -39,6 +39,12 @@ describe('raw intake rules adapter', () => {
     expect(notPregnant.redFlags).not.toContain('RF_ECLAMPSIA_SIGNS');
   });
 
+  it('does not treat male patients as pregnant, even if the field is set accidentally', () => {
+    const result = triageRaw({ ageYears: 30, sex: 'Male', pregnant: 'yes', complaint: 'headache and blurred vision', vitals: { bloodPressureSys: 165, bloodPressureDia: 110 } });
+    expect(result.pregnant).toBe(false);
+    expect(result.redFlags).not.toContain('RF_ECLAMPSIA_SIGNS');
+  });
+
   it('abstains only for unassessable complaints with no more than one usable vital', () => {
     expect(triageRaw({ ageYears: 40, complaint: '', vitals: { heartRate: 80 } })).toMatchObject({ level: 'ABSTAIN', abstentionMessage: 'Cannot assess. Send to nurse now.' });
     expect(triageRaw({ ageYears: 40, complaint: 'fever', vitals: { heartRate: 80 } }).level).not.toBe('ABSTAIN');

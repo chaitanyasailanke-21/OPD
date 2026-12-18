@@ -48,7 +48,6 @@ import { PatientsPage }         from './components/views/PatientsPage';
 import { TriagePage }           from './components/views/TriagePage';
 import { RealtimeBedBoardPage } from './components/views/RealtimeBedBoardPage';
 import { RealtimeQueuePage }    from './components/views/RealtimeQueuePage';
-import { AlertsPage }           from './components/views/AlertsPage';
 import { AnalyticsPage }        from './components/views/AnalyticsPage';
 import { AuditLogPage }         from './components/views/AuditLogPage';
 import { SettingsPage }         from './components/views/SettingsPage';
@@ -57,7 +56,6 @@ import { MetricsPage }          from './components/views/MetricsPage';
 import { H1ReplayPanel }        from './components/views/H1ReplayPanel';
 import { ArrivalLogsPage }      from './components/views/ArrivalLogsPage';
 import { TransfersPage }        from './components/views/TransfersPage';
-import { WaitingDisplayPage }   from './components/views/WaitingDisplayPage';
 
 export default function App() {
   return (
@@ -83,7 +81,6 @@ export default function App() {
 
                     {/* ── Standalone (no layout) ─────────────────────── */}
                     <Route path="staff/login" element={<StaffLoginPage />} />
-                    <Route path="display"     element={<WaitingDisplayPage />} />
                     <Route path="403"         element={<ForbiddenPage />} />
                     <Route path="offline"     element={<OfflinePage />} />
                     <Route path="driver/:token" element={<DriverPage />} />
@@ -106,7 +103,6 @@ export default function App() {
                       <Route path="replay"              element={<H1ReplayPanel />} />
                       <Route path="bed-board"           element={<RealtimeBedBoardPage />} />
                       <Route path="queues"              element={<RealtimeQueuePage />} />
-                      <Route path="alerts"              element={<AlertsPage />} />
                       <Route path="ambulances"          element={<AmbulancesPage />} />
                       <Route path="analytics"           element={<AnalyticsPage />} />
                       <Route path="audit-log"           element={<AuditLogPage />} />

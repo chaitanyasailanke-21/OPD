@@ -4,9 +4,10 @@
  * Marked "needs native-speaker review" per spec.
  * Used in triage intake forms to help patients describe symptoms.
  */
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Languages } from 'lucide-react';
 import type { SupportedLanguage } from '../../types';
+import conditionCatalog from '../../data/conditions_catalog.json';
 
 export interface SymptomEntry {
   id: string;
@@ -42,6 +43,16 @@ export const SYMPTOM_LEXICON: SymptomEntry[] = [
   { id: 's24', en: 'Urinary problems',     te: 'మూత్ర సమస్యలు',         hi: 'मूत्र संबंधी समस्याएं' },
   { id: 's25', en: 'Difficulty swallowing',te: 'మింగడం కష్టం',           hi: 'निगलने में कठिनाई' },
 ];
+
+// Extend the curated quick picks with searchable catalog symptoms; catalog entries are references, not diagnoses.
+const catalogSymptoms: SymptomEntry[] = Array.from(new Set((conditionCatalog as { typicalSymptoms?: string[] }[])
+  .flatMap(condition => condition.typicalSymptoms ?? [])
+  .map(value => value.trim()).filter(Boolean)))
+  .map(en => ({ id: `catalog-${en.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, en, te: '', hi: '' }));
+
+export function symptomTextForId(id: string): string | undefined {
+  return [...SYMPTOM_LEXICON, ...catalogSymptoms].find(item => item.id === id)?.en;
+}
 // Note: Telugu and Hindi translations need native-speaker review before clinical use.
 
 interface Props {
@@ -57,6 +68,12 @@ export const SymptomLanguageChips: React.FC<Props> = ({
   language = 'en',
   readOnly = false,
 }) => {
+  const [query, setQuery] = useState('');
+  const visible = useMemo(() => {
+    const all = [...SYMPTOM_LEXICON, ...catalogSymptoms];
+    const term = query.trim().toLocaleLowerCase();
+    return (term ? all.filter(item => item.en.toLocaleLowerCase().includes(term)) : SYMPTOM_LEXICON).slice(0, 60);
+  }, [query]);
   return (
     <div>
       <p className="text-xs text-slate-500 dark:text-slate-400 mb-2 flex items-center gap-1">
@@ -64,9 +81,13 @@ export const SymptomLanguageChips: React.FC<Props> = ({
         Select symptoms
         {language !== 'en' && <span className="ml-1 text-amber-600 dark:text-amber-400">(translations need native-speaker review)</span>}
       </p>
+      <label className="mb-2 block">
+        <span className="sr-only">Search symptoms</span>
+        <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search all symptoms…" className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100" />
+      </label>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Symptom selection">
-        {SYMPTOM_LEXICON.map(s => {
-          const label = language === 'te' ? s.te : language === 'hi' ? s.hi : s.en;
+        {visible.map(s => {
+          const label = language === 'te' && s.te ? s.te : language === 'hi' && s.hi ? s.hi : s.en;
           const isSelected = selected.includes(s.id);
           return (
             <button

@@ -69,7 +69,7 @@ interface HospitalContextType {
     ageMonths?: number | null;
     gender: 'Female' | 'Male' | 'Other';
     pregnant?: 'yes' | 'no' | 'unknown';
-    arrivalMode?: 'walk_in' | 'family' | 'ambulance';
+    arrivalMode?: 'walk_in' | 'family' | 'ambulance' | 'bike' | 'car' | 'auto' | 'cab' | 'private_vehicle' | 'taxi' | 'walking';
     arrivalTimestamp?: string;
     visitCode?: string;
     department: string;
@@ -497,7 +497,7 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
     ageMonths?: number | null;
     gender: 'Female' | 'Male' | 'Other';
     pregnant?: 'yes' | 'no' | 'unknown';
-    arrivalMode?: 'walk_in' | 'family' | 'ambulance';
+    arrivalMode?: 'walk_in' | 'family' | 'ambulance' | 'bike' | 'car' | 'auto' | 'cab' | 'private_vehicle' | 'taxi' | 'walking';
     arrivalTimestamp?: string;
     visitCode?: string;
     department: string;
@@ -605,9 +605,11 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
     };
 
     const client = requireSupabase();
+    const safePregnancy = data.gender === 'Male' ? 'no' : data.pregnant ?? 'unknown';
     const { error: insertError } = await client.from('visits').insert({
-      id: newId, visit_code: newMrn, display_name: data.name.trim() || null, age_years: data.age, age_months: data.age < 2 ? data.ageMonths ?? null : null,
-      sex: data.gender === 'Female' ? 'F' : data.gender === 'Male' ? 'M' : 'Other', pregnant: data.pregnant ?? 'unknown',
+      // visit_code is an optional later migration; reasons.visit_code works on the base schema too.
+      id: newId, display_name: data.name.trim() || null, age_years: data.age, age_months: data.age < 2 ? data.ageMonths ?? null : null,
+      sex: data.gender === 'Female' ? 'F' : data.gender === 'Male' ? 'M' : 'Other', pregnant: safePregnancy,
       arrival_mode: data.arrivalMode ?? 'walk_in', created_at: arrivalTimestamp,
       vitals: data.vitals, complaint: data.chiefComplaint, known_conditions: (data.knownConditions ?? []).join(', '),
       tags: [], level: String(savedLevel), department: data.department || null,
@@ -619,14 +621,19 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       stage: 'waiting', stage_changed_by_name: actorLabel, visit_notes: '', overridden: data.decision === 'override',
       override_reason: data.decision === 'override' ? resolvedDecisionReason : null, provisional: !hasDecision,
     });
-    if (insertError) throw new Error('Could not save the visit to the staff queue.');
+    if (insertError) {
+      const code = (insertError as { code?: string }).code;
+      if (code === '42501') throw new Error('Your staff session does not have permission to save visits. Sign out and back in, then verify the Nurse/Admin role in Supabase.');
+      if (code === '42703' || code === '42P01') throw new Error('The Supabase schema is missing a required visit field. Apply the project SQL migrations, then retry.');
+      throw new Error('Supabase rejected the visit save. Check that the staff session is active and the visits schema is up to date.');
+    }
     const { error: auditError } = await client.from('audit_log').insert({
       actor_name: actorLabel, action: data.decision === 'override' ? 'triage_override' : data.decision === 'confirm' ? 'triage_accepted' : 'triage_recommendation',
       target: newId, details: { decision: data.decision ?? 'recommendation', reason: resolvedDecisionReason ?? null, level: finalPriority },
     });
     if (auditError) {
       await client.from('visits').delete().eq('id', newId);
-      throw new Error('Could not write the audit event; the visit was not saved.');
+      throw new Error('The visit was not saved because the required audit event failed. Verify the staff audit_log insert policy and retry.');
     }
     setPatients(prev => [newPatient, ...prev]);
 
@@ -748,7 +755,12 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
     logAction('Queue Stage Change', `Queue item ${queueId} moved to stage "${nextStage}"`, { referenceId: queueId });
     notify('Queue Stage Advanced', `Token moved to stage "${nextStage}"`, 'info');
 
-    if (supabase) void supabase.rpc('set_visit_stage', { p_visit: queueId, p_stage: ({ 'Waiting Call': 'waiting', 'In Consultation': 'with_doctor', 'Under Investigation': 'called', 'Awaiting Bed': 'in_bed', Completed: 'completed', Cancelled: 'left' } as const)[nextStage], p_actor_name: actorLabel });
+    const queueItem = queues.find(item => item.id === queueId);
+    const visitId = queueItem?.patientId;
+    if (supabase && visitId && /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(visitId)) {
+      void supabase.rpc('set_visit_stage', { p_visit: visitId, p_stage: ({ 'Waiting Call': 'waiting', 'In Consultation': 'with_doctor', 'Under Investigation': 'called', 'Awaiting Bed': 'in_bed', Completed: 'completed', Cancelled: 'left' } as const)[nextStage], p_actor_name: actorLabel })
+        .then(({ error }) => { if (error) { notify('Queue stage was not saved', 'Refresh and check the visit stage before retrying.', 'error'); void refreshQueues(); } });
+    }
   };
 
   const addQueueItem = (data: { queueType: QueueType; patientName: string; priority: AcuityPriority; station?: string }) => {
@@ -796,7 +808,12 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       notify('Queue Token Cancelled', `Token ${token} removed from active queue`, 'warning');
     }
 
-    if (supabase && (action === 'cancel' || action === 'complete')) void supabase.rpc('set_visit_stage', { p_visit: queueId, p_stage: action === 'complete' ? 'completed' : 'left', p_actor_name: actorLabel });
+    const visitId = target?.patientId;
+    if (supabase && visitId && /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(visitId)) {
+      const nextStage = action === 'complete' ? 'completed' : action === 'cancel' ? 'left' : action === 'in_progress' ? 'with_doctor' : null;
+      if (nextStage) void supabase.rpc('set_visit_stage', { p_visit: visitId, p_stage: nextStage, p_actor_name: actorLabel })
+        .then(({ error }) => { if (error) { notify('Queue stage was not saved', 'Refresh and check the visit stage before retrying.', 'error'); void refreshQueues(); } });
+    }
   };
 
   const advanceLabSampleStage = (sampleId: string, nextStage: LabStage) => {
