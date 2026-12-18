@@ -66,7 +66,8 @@ class handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length))
             if not isinstance(payload, dict):
                 return self._json(400, {"error": "Invalid intake."})
-            return self._json(200, _load_predict_payload()(payload))
+            model_dir = Path(__file__).resolve().parent / "portable_model"
+            return self._json(200, _load_predict_payload()(payload, model_dir=model_dir))
         except (ValueError, TypeError):
             return self._json(400, {"error": "Please check the intake values."})
         except Exception:

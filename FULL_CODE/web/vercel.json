@@ -1,7 +1,7 @@
 {
   "functions": {
     "api/triage.py": {
-      "includeFiles": "../h1_triage/{**/*.py,models/portable/**}"
+      "includeFiles": "api/portable_model/**"
     }
   },
   "rewrites": [
