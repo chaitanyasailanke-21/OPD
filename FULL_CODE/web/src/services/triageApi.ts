@@ -1,5 +1,5 @@
-import type { SymptomTagId } from './triageEngine';
-import { VALID_SYMPTOM_TAG_IDS } from './triageEngine';
+import type { SymptomTagId } from './symptomTagCatalog';
+import { VALID_SYMPTOM_TAG_IDS } from './symptomTagCatalog';
 import { supabase } from '../lib/supabase';
 
 export interface GeminiTagResponse {
@@ -9,11 +9,26 @@ export interface GeminiTagResponse {
   reason?: string;
 }
 
+/** Conservative client-side de-identification; the API repeats this check. */
+export function redactExternalComplaint(value: string): string {
+  return value
+    .slice(0, 2000)
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[REDACTED_EMAIL]')
+    .replace(/\b(?:\+?91[\s-]?)?[6-9]\d{9}\b/g, '[REDACTED_PHONE]')
+    .replace(/\b\d{12}\b/g, '[REDACTED_ID]')
+    .replace(/\b(?:my name is|name is|patient name is|mera naam hai)\s+[\p{L}][\p{L}.'-]*(?:\s+[\p{L}][\p{L}.'-]*){0,2}/giu, '[REDACTED_NAME]');
+}
+
 export async function fetchGeminiExtraSymptomTags(params: {
   complaintText: string;
   knownConditions: string[];
   currentMedicines: string[];
+  /** Explicit per-request clinician consent; omission/false blocks all network calls. */
+  consentToExternalProcessing: boolean;
 }): Promise<GeminiTagResponse> {
+  if (params.consentToExternalProcessing !== true) {
+    return { available: false, extraTags: [], model: null, reason: 'External symptom matching is off. No patient text was sent.' };
+  }
   if (!params.complaintText || params.complaintText.trim().length < 3) {
     return {
       available: false,
@@ -31,6 +46,10 @@ export async function fetchGeminiExtraSymptomTags(params: {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
 
+    const redactedComplaint = redactExternalComplaint(params.complaintText).trim();
+    if (redactedComplaint.length < 3) {
+      return { available: false, extraTags: [], model: null, reason: 'No de-identified complaint text remains to send.' };
+    }
     const response = await fetch('/api/symptom-tags', {
       method: 'POST',
       credentials: 'include',
@@ -39,7 +58,7 @@ export async function fetchGeminiExtraSymptomTags(params: {
         Accept: 'application/json',
         Authorization: `Bearer ${accessToken}`,
       },
-      body: JSON.stringify({ complaint: params.complaintText }),
+      body: JSON.stringify({ complaint: redactedComplaint, consentToExternalProcessing: true }),
       signal: controller.signal,
     });
     clearTimeout(timer);

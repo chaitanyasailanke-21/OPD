@@ -14,7 +14,17 @@
 
 `FULL_CODE/supabase/003_limit_anon_inserts.sql` is a proposed SQL delta and has not been run. It replaces permissive anonymous insert checks with field length, enumeration, age, honeypot, phone-like-number and email checks. A database trigger counts anonymous pre-arrival and contact submissions together, allowing at most five attempts per hashed client token in a rolling ten-minute window. It hashes the supplied `x-client-token` header or a gateway-provided IP header fallback and stores only the digest and timestamp. This PostgreSQL approach was chosen because it protects direct PostgREST inserts at the database boundary and does not depend on Vercel's per-instance in-memory state. It is still a prototype limiter: clients may rotate a self-supplied token, gateway header behavior must be confirmed, and shared NAT addresses may share a limit.
 
-Both public forms include a visually hidden `website` honeypot; a filled value is rejected in the UI and by database validation. **TODO:** add a server-verified CAPTCHA hook if abuse warrants it; no CAPTCHA provider or third-party dependency is included. Live behavior remains UNVERIFIED until the owner applies the SQL delta and runs `npm run live:checks`.
+`FULL_CODE/supabase/009_security_hardening.sql` is an additional proposed migration. It replaces the permissive anonymous INSERT policies for pre-arrival/contact with validated guards and adds a per-staff persistent budget for optional AI requests (10 per rolling 10 minutes). The endpoint fails closed if this migration has not been applied. The migration is **not applied**; current live RLS and rate limiting remain unverified.
+
+Both public forms include a visually hidden `website` honeypot; a filled value is rejected in the UI and by database validation. **TODO:** add a server-verified CAPTCHA hook if abuse warrants it; no CAPTCHA provider or third-party dependency is included. Live behavior remains UNVERIFIED until the owner applies the SQL deltas and runs `npm run live:checks`.
+
+## Optional third-party symptom tagging
+
+The optional Gemini symptom-tag endpoint is off unless a caller explicitly sends `consentToExternalProcessing: true`. The browser helper also requires an explicit `consentToExternalProcessing: true` argument and redacts common email, phone, 12-digit ID and self-introduced name patterns before its request. The server independently repeats redaction before sending only the redacted complaint text to Gemini; known conditions, medication lists, visit IDs, vitals and names are not included in the prompt. The endpoint validates the caller's staff JWT/role, applies the proposed database-backed per-staff request budget, filters output to the fixed symptom-tag vocabulary, and fails closed when the budget RPC is unavailable. The current UI does not call this optional helper. Name detection is pattern-based and cannot guarantee de-identification; the feature must remain off unless staff explicitly opts in and reviews the text.
+
+`FULL_CODE/web/vercel.json` adds a scoped CSP for the observed font, map tile, Supabase and API origins, HSTS, and additional browser policy headers. The policy retains `unsafe-inline` for the current inline theme bootstrap and styles. Deployment response headers have not been verified against the live host; run the deployment header check after deployment.
+
+Security changes in this phase are source-level only. No SQL was executed against Supabase, and no live production changes were made.
 
 ## Setup state and limits
 
