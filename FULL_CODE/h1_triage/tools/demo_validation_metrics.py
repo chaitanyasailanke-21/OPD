@@ -65,6 +65,8 @@ def main() -> None:
         "validationPeriod": "2026-08-23 to 2026-08-29",
         "validationVisits": int(len(merged)),
         "trueEmergencies": int(emergencies.sum()),
+        "unassessableCases": int(truth["assessable"].astype(int).eq(0).sum()),
+        "unassessableShare": float(truth["assessable"].astype(int).eq(0).mean()),
         "strictLevel12EmergencyRecall": float(strict[emergencies].mean()),
         "officialAbstainInclusiveEmergencyRecall": float(official_inclusive),
         "abstainRate": float(merged["triage_level"].astype(str).eq("ABSTAIN").mean()),

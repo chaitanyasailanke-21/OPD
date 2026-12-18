@@ -12,6 +12,7 @@ describe('triage demo safety evidence', () => {
     expect(markup).toContain('Official scorer recall');
     expect(markup).toContain('100.0%');
     expect(markup).toContain('Counts ABSTAIN as captured');
+    expect(markup).toContain('Only 99 cases (1.8%) were truly unassessable.');
     expect(markup).toContain('not clinical validation');
   });
 

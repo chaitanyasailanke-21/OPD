@@ -24,6 +24,7 @@ export function TriageValidationRecall() {
           <p className="text-xs text-text-muted">Validation scope</p>
           <p className="mt-1 text-lg font-bold text-text">{metrics.trueEmergencies} / {metrics.validationVisits}</p>
           <p className="mt-1 text-xs text-text-muted">True emergencies / all visits · ABSTAIN rate {percent(metrics.abstainRate)}</p>
+          <p className="mt-1 text-xs font-semibold text-amber-800 dark:text-amber-200">Only {metrics.unassessableCases} cases ({percent(metrics.unassessableShare)}) were truly unassessable.</p>
         </div>
       </div>
       <p className="mt-3 text-xs text-text-muted">{metrics.abstainInclusiveDefinition} These are synthetic, time-forward software-validation results, not clinical validation or hidden-test performance.</p>

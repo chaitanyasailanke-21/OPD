@@ -4,6 +4,8 @@
   "validationPeriod": "2026-08-23 to 2026-08-29",
   "validationVisits": 5533,
   "trueEmergencies": 215,
+  "unassessableCases": 99,
+  "unassessableShare": 0.01789264485884963,
   "strictLevel12EmergencyRecall": 0.2744186046511628,
   "officialAbstainInclusiveEmergencyRecall": 1.0,
   "abstainRate": 0.23405024399060184,
