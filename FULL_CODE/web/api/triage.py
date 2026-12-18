@@ -3,11 +3,31 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from http.server import BaseHTTPRequestHandler
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from FULL_CODE.h1_triage.predict_portable import predict_payload
+
+def _load_predict_payload():
+    """Find the shared H1 package when Vercel builds from FULL_CODE/web."""
+    source_file = Path(__file__).resolve()
+    candidates = [Path.cwd(), *source_file.parents]
+    for candidate in candidates:
+        # The web app is deployed from a nested monorepo root; the H1 package
+        # remains shared at FULL_CODE/h1_triage and is included by vercel.json.
+        if (candidate / "FULL_CODE" / "h1_triage" / "predict_portable.py").is_file():
+            if str(candidate) not in sys.path:
+                sys.path.insert(0, str(candidate))
+            break
+        if candidate.name == "FULL_CODE" and (candidate / "h1_triage" / "predict_portable.py").is_file():
+            package_parent = str(candidate.parent)
+            if package_parent not in sys.path:
+                sys.path.insert(0, package_parent)
+            break
+    from FULL_CODE.h1_triage.predict_portable import predict_payload
+    return predict_payload
 
 
 def _authorized(headers):
@@ -46,7 +66,7 @@ class handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length))
             if not isinstance(payload, dict):
                 return self._json(400, {"error": "Invalid intake."})
-            return self._json(200, predict_payload(payload))
+            return self._json(200, _load_predict_payload()(payload))
         except (ValueError, TypeError):
             return self._json(400, {"error": "Please check the intake values."})
         except Exception:
