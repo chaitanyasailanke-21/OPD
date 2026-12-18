@@ -28,5 +28,7 @@ describe('deployment security headers', () => {
     expect(requestTable).toContain('user_id uuid not null');
     expect(requestTable).toContain('created_at timestamptz');
     expect(requestTable).not.toMatch(/complaint|payload|message/i);
+    const anonymousLimiter = readFileSync(new URL('../../supabase/003_limit_anon_inserts.sql', import.meta.url), 'utf8');
+    expect(anonymousLimiter.indexOf("request_headers ->> 'cf-connecting-ip'")).toBeLessThan(anonymousLimiter.indexOf("request_headers ->> 'x-client-token'"));
   });
 });

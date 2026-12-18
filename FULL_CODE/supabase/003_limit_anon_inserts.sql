@@ -46,10 +46,12 @@ begin
 
   request_headers := coalesce(nullif(current_setting('request.headers', true), '')::jsonb, '{}'::jsonb);
   client_token := coalesce(
-    nullif(request_headers ->> 'x-client-token', ''),
+    -- Prefer gateway-controlled address headers; a caller can rotate its own
+    -- x-client-token, so that value is only a last-resort fallback.
     nullif(request_headers ->> 'cf-connecting-ip', ''),
     nullif(split_part(coalesce(request_headers ->> 'x-forwarded-for', ''), ',', 1), ''),
     nullif(request_headers ->> 'x-real-ip', ''),
+    nullif(request_headers ->> 'x-client-token', ''),
     'unknown-client'
   );
   v_client_hash := digest(client_token, 'sha256');
