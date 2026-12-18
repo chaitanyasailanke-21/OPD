@@ -1,0 +1,21 @@
+{
+  "abstain_share": 0.202998,
+  "level_1_2_share": 0.1117,
+  "empty_red_flags_share": 0.964382,
+  "department_histogram": {
+    "General Medicine": 3694,
+    "": 1801,
+    "Emergency/Casualty": 831,
+    "General Surgery": 451,
+    "Paediatrics": 424,
+    "Orthopaedics": 336,
+    "Obstetrics & Gynaecology": 283,
+    "Dental": 227,
+    "ENT": 205,
+    "Dermatology": 203,
+    "Pulmonology/Chest & TB": 198,
+    "Ophthalmology": 176,
+    "Psychiatry": 37,
+    "Cardiology": 6
+  }
+}

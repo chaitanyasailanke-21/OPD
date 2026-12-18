@@ -1,0 +1,54 @@
+{
+  "primary_score": 0.225413,
+  "primary_score_range": "[-0.6, 1.0], higher is better",
+  "emergency_recall": 1.0,
+  "n_true_emergencies": 215,
+  "n_missed_emergencies": 0,
+  "missed_emergency_examples": [],
+  "normalised_safety_score": 0.042354,
+  "team_cost": 7834.5,
+  "reference_cost_all_level4": 8181.0,
+  "mean_cost_per_case": 1.415959,
+  "department_accuracy": 0.0,
+  "red_flag_micro_f1": 0.0,
+  "red_flag_precision": 1.0,
+  "red_flag_recall": 0.0,
+  "exact_level_accuracy_non_abstained": 0.0,
+  "n_scored": 5533,
+  "n_missing_predictions": 0,
+  "missing_prediction_examples": [],
+  "n_abstain": 5533,
+  "n_abstain_on_unassessable": 99,
+  "n_unassessable_in_truth": 99,
+  "n_under_triage_non_emergency": 0,
+  "n_over_triage": 0,
+  "cost_breakdown": {
+    "missed_emergencies": 0.0,
+    "under_triage_non_emergency": 0.0,
+    "over_triage": 0.0,
+    "abstain": 7834.5
+  },
+  "confusion_true_by_pred": {
+    "1": {
+      "ABSTAIN": 20
+    },
+    "2": {
+      "ABSTAIN": 195
+    },
+    "3": {
+      "ABSTAIN": 1046
+    },
+    "4": {
+      "ABSTAIN": 2483
+    },
+    "5": {
+      "ABSTAIN": 1789
+    }
+  },
+  "weights": {
+    "safety": 0.6,
+    "emergency_recall": 0.2,
+    "department_accuracy": 0.1,
+    "red_flag_f1": 0.1
+  }
+}

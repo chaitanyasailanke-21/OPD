@@ -1,0 +1,14 @@
+================================================================
+  H1 OPD TRIAGE - EVALUATION
+================================================================
+  EMERGENCY RECALL (sensitivity): 0.8465   (182/215 true emergencies caught)
+  !! 33 TRUE EMERGENCIES UNDER-TRIAGED (cost 20 each), e.g. ['OPD-HK7FZKA9', 'OPD-GOAR0V3X', 'OPD-8PC0HW5K', 'OPD-DKLNSN6Y', 'OPD-ZKOZVPHJ']
+================================================================
+  PRIMARY SCORE: 0.5502   (range [-0.6, 1.0], higher is better)
+    = 0.6 x safety 0.4196 + 0.2 x emergency recall 0.8465 + 0.1 x department accuracy 0.6806 + 0.1 x red-flag F1 0.6105
+  Safety cost: team 4748.5 vs reference (all level 4) 8181.0
+    missed emergencies 660.0 | under-triage 534.0 | over-triage 2176.0 | abstain 1378.5
+  Abstained: 1055 (of which 23 were truly unassessable; 99 unassessable cases exist)
+  Exact level accuracy (non-abstained): 0.5605   red-flag P/R: 0.656/0.571
+================================================================
+  Wrote C:\Users\chait\OneDrive\Desktop\opd\audit\official_m1_validation_score.json
