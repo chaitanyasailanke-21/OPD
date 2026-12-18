@@ -162,8 +162,12 @@ def evaluate(
     text_l1 = []
     if "RF_POISONING" in red_flags and "RF_ALTERED_SENSORIUM" in red_flags:
         text_l1.append("Poisoning with altered sensorium → Level 1")
-    if "RF_SEVERE_BLEEDING" in red_flags and "RF_ALTERED_SENSORIUM" in red_flags:
-        text_l1.append("Severe bleeding with collapse → Level 1")
+    if feat.get("l1_unresponsive", 0.0):
+        text_l1.append("Unresponsive or responds only to pain → Level 1")
+    if feat.get("l1_active_convulsions", 0.0):
+        text_l1.append("Convulsing now → Level 1")
+    if feat.get("l1_uncontrolled_major_bleeding", 0.0):
+        text_l1.append("Uncontrolled major bleeding → Level 1")
     if "RF_ANAPHYLAXIS" in red_flags:
         text_l1.append("Anaphylaxis → Level 1")
     if "RF_HYPOGLYCAEMIA" in red_flags and "RF_ALTERED_SENSORIUM" in red_flags:

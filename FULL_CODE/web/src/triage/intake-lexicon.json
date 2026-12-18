@@ -115,6 +115,60 @@
       ]
     },
     {
+      "name": "l1_unresponsive",
+      "patterns": [
+        "unresponsive",
+        "unconscious",
+        "not responding",
+        "behosh",
+        "behoshi",
+        "hosh nahi",
+        "hosh kho",
+        "responds only to pain",
+        "responds only to painful stimulus",
+        "only responds to pain",
+        "only responds to painful stimulus",
+        "बेहोश",
+        "होश नहीं"
+      ]
+    },
+    {
+      "name": "l1_active_convulsions",
+      "patterns": [
+        "convulsing now",
+        "currently convulsing",
+        "still convulsing",
+        "active convulsion",
+        "active seizure",
+        "convulsions ongoing",
+        "seizure in progress",
+        "seizing now",
+        "fit ongoing",
+        "fit is ongoing",
+        "still having a fit",
+        "abhi daura chal raha",
+        "abhi daura pad raha",
+        "abhi fits aa rahe",
+        "अभी दौरा चल रहा",
+        "अभी दौरा पड़ रहा",
+        "फिट अभी चल रहा"
+      ]
+    },
+    {
+      "name": "l1_uncontrolled_major_bleeding",
+      "patterns": [
+        "massive bleeding",
+        "uncontrolled major bleeding",
+        "uncontrolled wound bleeding",
+        "uncontrolled bleeding wound",
+        "wound bleeding will not stop",
+        "bleeding wound will not stop",
+        "bleeding will not stop",
+        "khoon band nahi ho raha",
+        "bahut khoon beh raha"
+      ]
+    },
+    {
       "name": "rf_seizure",
       "patterns": [
         "fit",
@@ -123,6 +177,7 @@
         "convulsions",
         "seizure",
         "seizures",
+        "convulsing",
         "jhatke",
         "jhatkay",
         "mirgi",
@@ -871,6 +926,8 @@
         "sans nahi aa rahi",
         "saans lene me takleef",
         "sans lene me taklif",
+        "saans phool rahi hai",
+        "sans phool rahi hai",
         "dam phoolna",
         "सांस नहीं आ रही",
         "साँस नहीं आ रही",

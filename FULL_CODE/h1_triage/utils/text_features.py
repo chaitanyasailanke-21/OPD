@@ -40,6 +40,19 @@ def _any(text: str, kws: list[str]) -> bool:
     return any(_norm(k) in text for k in kws)
 
 
+def _any_unnegated(text: str, kws: list[str]) -> bool:
+    """Match current danger signs while ignoring simple nearby denials."""
+    for keyword in kws:
+        needle = _norm(keyword)
+        start = 0
+        while needle and (index := text.find(needle, start)) >= 0:
+            prefix = text[:index]
+            if not re.search(r"(?:^|\b)(?:not|no|never|denies|deny|without)(?:\s+\w+){0,2}\s*$", prefix):
+                return True
+            start = index + len(needle)
+    return False
+
+
 # ─── Keyword libraries ────────────────────────────────────────────────────────
 # Every list covers the same concept in multiple languages.
 
@@ -92,9 +105,34 @@ FEATURES: list[tuple[str, list[str]]] = [
         "बेहोश", "होश नहीं",
     ]),
 
+    # ── Step A: immediate-resuscitation text signs ───────────────────────
+    # Keep these separate from the broader Level-2 altered-sensorium and
+    # seizure flags. A resolved fit or new confusion is not automatically
+    # the same as an unresponsive patient or someone convulsing now.
+    ("l1_unresponsive", [
+        "unresponsive", "unconscious", "not responding", "behosh", "behoshi",
+        "hosh nahi", "hosh kho", "responds only to pain", "responds only to painful stimulus",
+        "only responds to pain", "only responds to painful stimulus",
+        "बेहोश", "होश नहीं",
+    ]),
+    ("l1_active_convulsions", [
+        "convulsing now", "currently convulsing", "still convulsing",
+        "active convulsion", "active seizure", "convulsions ongoing",
+        "seizure in progress", "seizing now", "fit ongoing", "fit is ongoing",
+        "still having a fit", "abhi daura chal raha", "abhi daura pad raha",
+        "abhi fits aa rahe", "अभी दौरा चल रहा", "अभी दौरा पड़ रहा", "फिट अभी चल रहा",
+    ]),
+    ("l1_uncontrolled_major_bleeding", [
+        "massive bleeding", "uncontrolled major bleeding", "uncontrolled wound bleeding",
+        "uncontrolled bleeding wound", "wound bleeding will not stop",
+        "bleeding wound will not stop", "bleeding will not stop",
+        "khoon band nahi ho raha", "bahut khoon beh raha",
+    ]),
+
     # ── RF_SEIZURE ────────────────────────────────────────────────────────
     ("rf_seizure", [
         "fit", "fits", "convulsion", "convulsions", "seizure", "seizures",
+        "convulsing",
         "jhatke", "jhatkay", "mirgi", "daura", "dauraa", "fall with shaking",
         "झटके", "मिर्गी",
         "epilepsy", "epileptic",
@@ -438,10 +476,16 @@ def extract(
         _s(current_medications),
     ]))
     t = _norm(combined)
+    complaint_text = _norm(_s(chief_complaint))
 
     feats: dict[str, float] = {}
     for name, kws in FEATURES:
-        feats[name] = 1.0 if _any(t, kws) else 0.0
+        # Red flags and immediate resuscitation signs describe current symptoms;
+        # chronic history and medicine names remain available as model/context features.
+        current_symptom = name.startswith(("l1_", "rf_"))
+        source_text = complaint_text if current_symptom else t
+        matcher = _any_unnegated if current_symptom else _any
+        feats[name] = 1.0 if matcher(source_text, kws) else 0.0
 
     # Shared aliases live in one JSON file also imported by the TypeScript engine.
     shared = SHARED_RED_FLAG_LEXICON

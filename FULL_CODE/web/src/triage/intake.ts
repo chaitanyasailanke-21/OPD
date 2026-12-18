@@ -19,6 +19,7 @@ export interface RawTriageIntake {
   complaint: string;
   knownConditions?: string | string[];
   currentMedications?: string | string[];
+  arrivalMode?: string;
   vitals?: RawIntakeVitals;
 }
 
@@ -40,6 +41,12 @@ export interface TriageRawResult extends BuiltTriageFeatures {
   reasons: string[];
   abstained: boolean;
   abstentionMessage?: string;
+  modelDecision?: {
+    name: string;
+    level: 1 | 2 | 3 | 4 | 5;
+    emergencyScore: number;
+    emergencyDetected: boolean;
+  };
 }
 
 type LexiconFeature = { name: string; patterns: string[] };
@@ -64,6 +71,18 @@ const asNumber = (value: number | string | null | undefined): number | undefined
 
 const textValue = (value?: string | string[]) => Array.isArray(value) ? value.join(' ') : value ?? '';
 const hasPattern = (text: string, patterns: string[]) => patterns.some(pattern => text.includes(normalizeTriageText(pattern)));
+const hasUnnegatedPattern = (text: string, patterns: string[]) => patterns.some(pattern => {
+  const needle = normalizeTriageText(pattern);
+  let start = 0;
+  while (needle) {
+    const index = text.indexOf(needle, start);
+    if (index < 0) return false;
+    const prefix = text.slice(0, index);
+    if (!/(?:^|\b)(?:not|no|never|denies|deny|without)(?:\s+\w+){0,2}\s*$/.test(prefix)) return true;
+    start = index + needle.length;
+  }
+  return false;
+});
 
 function computeRedFlags(features: Record<string, number | boolean>, vitals: CleanVitals, age: number, sex: string, pregnant: boolean): string[] {
   const has = (name: string) => Boolean(features[name]);
@@ -116,18 +135,24 @@ export function buildFeatures(rawIntake: RawTriageIntake): BuiltTriageFeatures {
   const pregnant = !isMale && (rawIntake.pregnant === true || rawIntake.pregnant === 'yes' || rawIntake.pregnant === 'Y'
     || /pregnan|garbhvati|expecting|maternity/.test(known));
   const values: Record<string, number | boolean> = {};
-  for (const feature of lexiconFeatures) values[feature.name] = hasPattern(combined, feature.patterns);
+  for (const feature of lexiconFeatures) {
+    const currentSymptom = feature.name.startsWith('l1_') || feature.name.startsWith('rf_');
+    const source = currentSymptom ? complaint : combined;
+    values[feature.name] = currentSymptom
+      ? hasUnnegatedPattern(source, feature.patterns)
+      : hasPattern(source, feature.patterns);
+  }
 
   values.rf_chest_pain_cardiac = Boolean(values.rf_chest_pain_cardiac)
-    || hasPattern(combined, specials.chestPain.patterns);
+    || hasUnnegatedPattern(complaint, specials.chestPain.patterns);
   values.rf_resp_distress = Boolean(values.rf_resp_distress)
-    || hasPattern(combined, specials.respiratoryDistress.patterns);
-  const eclampsiaSymptom = hasPattern(combined, specials.eclampsia.dangerSymptoms);
-  values.rf_eclampsia_signs = hasPattern(combined, specials.eclampsia.explicitPatterns) || (pregnant && eclampsiaSymptom);
-  values.rf_dengue_warning = hasPattern(combined, specials.dengue.feverPatterns)
-    && hasPattern(combined, specials.dengue.durationPatterns)
-    && hasPattern(combined, specials.dengue.warningPatterns)
-    && !hasPattern(combined, specials.dengue.alternateSourcePatterns);
+    || hasUnnegatedPattern(complaint, specials.respiratoryDistress.patterns);
+  const eclampsiaSymptom = hasUnnegatedPattern(complaint, specials.eclampsia.dangerSymptoms);
+  values.rf_eclampsia_signs = hasUnnegatedPattern(complaint, specials.eclampsia.explicitPatterns) || (pregnant && eclampsiaSymptom);
+  values.rf_dengue_warning = hasUnnegatedPattern(complaint, specials.dengue.feverPatterns)
+    && hasUnnegatedPattern(complaint, specials.dengue.durationPatterns)
+    && hasUnnegatedPattern(complaint, specials.dengue.warningPatterns)
+    && !hasPattern(complaint, specials.dengue.alternateSourcePatterns);
 
   values.dept_obs_gynaec = Boolean(values.dept_obs_gynaec);
   values.ctx_pregnancy = Boolean(values.ctx_pregnancy) || pregnant;
@@ -157,11 +182,14 @@ export function triageRaw(rawIntake: RawTriageIntake): TriageRawResult {
   const complaint = normalizeTriageText(rawIntake.complaint ?? '');
   const uninformative = !complaint || /^(?:\?|unknown|not sure|unclear|n a|na)$/.test(complaint);
   const usableComplaint = uninformative ? '' : complaint;
-  const features = { ...built.features, is_empty: uninformative, complaint_len: usableComplaint.length };
+  const features: Record<string, number | boolean> = { ...built.features, is_empty: uninformative, complaint_len: usableComplaint.length };
   const decision = evaluateRulesOnly({ ...built, features });
   const abstained = decision.triageLevel === 'ABSTAIN';
   const reasons = [
     ...decision.vitalRules.map(rule => `Primer Section 8 rule ${rule} fired.`),
+    ...(features.l1_unresponsive ? ['Primer Step A: unresponsive or responding only to pain; immediate clinician assessment is required.'] : []),
+    ...(features.l1_active_convulsions ? ['Primer Step A: active convulsions are reported; immediate clinician assessment is required.'] : []),
+    ...(features.l1_uncontrolled_major_bleeding ? ['Primer Step A: uncontrolled major bleeding is reported; immediate clinician assessment is required.'] : []),
     ...decision.redFlags.map(code => `${code} is present in the intake text or vitals.`),
     ...(abstained ? ['The complaint is unassessable and no more than one usable vital is available.'] : []),
   ];
