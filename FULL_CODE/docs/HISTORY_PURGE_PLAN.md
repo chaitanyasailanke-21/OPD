@@ -21,3 +21,14 @@ git filter-repo --path firebase-applet-config.json --path .rename-backup/firebas
 ```
 
 Then rerun the redacted history secret scan and history inventory, inspect rewritten refs, coordinate the force-push with collaborators, and rotate any exposed credentials. This plan does not authorize or perform a history rewrite.
+
+Historical environment-template paths reported by filename-only inventory (the history secret scanner skipped their contents):
+
+- `.env.example`
+- `.env.local.example`
+- `.rename-backup/backend/.env.example`
+- `FULL_CODE/web/.env.example`
+- `FULL_CODE/web/.env.local.example`
+- `backend/.env.example`
+
+Add these exact `--path` arguments to the purge command above if the review confirms they should also be removed from history. The tracked `FULL_CODE/web/.env.example` has already been untracked in the current tree.
