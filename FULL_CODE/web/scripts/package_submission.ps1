@@ -50,7 +50,7 @@ function Copy-PackageTree([string]$source, [string]$destination, [string]$relati
     if ($normalizedRelative -eq 'submission\\sample_submission.csv') { continue }
     if ($normalizedRelative -match '(^|\\)submission_candidate(\\|$)') { continue }
     if ($normalizedRelative -match 'FULL_CODE\\h1_triage\\reports\\.*\.csv$') { continue }
-    if ($normalizedRelative -eq 'FULL_CODE\\docs\\project\\MASTER PROMPT.txt') { continue }
+    if ($normalizedRelative -eq 'FULL_CODE\docs\project\MASTER PROMPT.txt') { continue }
     if ($normalizedRelative -match '(^|\\)(score[^\\]*\.json|valid_truth\.csv|valid_predictions\.csv)$') { continue }
     Copy-Item -LiteralPath $item.FullName -Destination (Join-Path $destination $item.Name)
   }
