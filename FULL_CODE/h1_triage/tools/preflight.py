@@ -22,6 +22,8 @@ PACK = ROOT / "H1_OPD_Triage_Assistant"
 EVALUATOR = PACK / "evaluate.py"
 ALLOWED_TOP = {"README.md", "submission", "FULL_CODE", ".gitignore", "LICENSE"}
 EXPECTED_COLUMNS = ["visit_id", "triage_level", "department", "red_flags", "confidence"]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 
 def git(*args: str) -> subprocess.CompletedProcess[str]:
@@ -120,6 +122,25 @@ def main() -> int:
     readme = (ROOT / "README.md").read_text(encoding="utf-8", errors="replace")
     own_readme = "Chandrapuri Hospital Triage Project" in readme and "H1 OPD Triage Assistant" not in readme[:500]
     failures += not check("L7", own_readme, "root README is project-authored" if own_readme else "README authorship/content needs review")
+
+    portable_dir = Path(os.environ.get(
+        "H1_MODEL_DIR", ROOT / "FULL_CODE" / "h1_triage" / "models" / "portable"
+    ))
+    try:
+        from FULL_CODE.h1_triage.portable_model import load_bundle
+        portable_bundle = load_bundle(portable_dir)
+        portable_ok = (portable_bundle["level_model"].estimator.booster.num_feature() > 0
+                       and portable_bundle["dept_model"].estimator.booster.num_feature() > 0
+                       and portable_bundle["rf_vectorizer"].n_features > 0
+                       and len(portable_bundle["calib"].curves) == 5)
+        portable_detail = (f"loaded non-pickle text/JSON/NPZ artifacts; level_features="
+                          f"{portable_bundle['level_model'].estimator.booster.num_feature()}; "
+                          f"department_features={portable_bundle['dept_model'].estimator.booster.num_feature()}; "
+                          f"text_features={portable_bundle['rf_vectorizer'].n_features}")
+    except Exception as exc:
+        portable_ok = False
+        portable_detail = f"portable model load failed ({type(exc).__name__}: {str(exc)[:160]})"
+    failures += not check("M1", portable_ok, portable_detail)
 
     raw = b""
     try:

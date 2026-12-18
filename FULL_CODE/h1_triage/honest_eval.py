@@ -33,9 +33,15 @@ from FULL_CODE.h1_triage.models.rules_engine import evaluate as rules_evaluate
 from FULL_CODE.h1_triage.models.ml_model import build_feature_row
 from FULL_CODE.h1_triage.utils.department_features import build_department_feature_row
 from FULL_CODE.h1_triage import decision as D
+from FULL_CODE.h1_triage.portable_model import export_bundle
 
 MODELS = ROOT / "FULL_CODE" / "h1_triage" / "models"
-BUNDLE_PATH = MODELS / "h1_bundle.pkl"
+PORTABLE_MODEL_DIR = Path(os.environ.get(
+    "H1_MODEL_DIR", ROOT / "FULL_CODE" / "h1_triage" / "models" / "portable"
+)).resolve()
+SUBMISSION_OUT = Path(os.environ.get(
+    "H1_CANDIDATE_OUT", ROOT / "submission_candidate" / "H1_predictions_candidate.csv"
+)).resolve()
 DATA_DIR = Path(os.environ.get("H1_DATA_DIR", ROOT / "data"))
 
 SPLIT_END_TRAIN = pd.Timestamp("2026-08-22 23:59:59")
@@ -453,7 +459,15 @@ def main():
         "p_assess": float((df["assessable"].astype(int) == 1).mean()),
         "max_abstain_rate": max_abstain_rate,
     }
-    D.save_bundle(bundle, str(BUNDLE_PATH))
+    versions = {}
+    from importlib.metadata import PackageNotFoundError, version
+    for package in ("numpy", "pandas", "scikit-learn", "scipy", "lightgbm"):
+        try:
+            versions[package] = version(package)
+        except PackageNotFoundError:
+            versions[package] = "not-installed"
+    export_bundle(bundle, PORTABLE_MODEL_DIR, source_versions=versions)
+    print(f"[model] portable artifacts written -> {PORTABLE_MODEL_DIR}")
 
     test = pd.read_csv(DATA_DIR / "intake_test.csv", encoding="utf-8")
     arts_test = artifacts_for(test)
@@ -480,10 +494,16 @@ def main():
     sub = pd.DataFrame(rows)
     sub["red_flags"] = sub["red_flags"].fillna("")
     sub["department"] = sub["department"].fillna("")
-    out = ROOT / "submission" / "H1_predictions.csv"
+    out = SUBMISSION_OUT
+    protected_submission = (ROOT / "submission").resolve()
+    candidate_root = (ROOT / "submission_candidate").resolve()
+    if out == protected_submission or protected_submission in out.parents:
+        raise RuntimeError("Refusing to write predictions under protected submission/.")
+    if out != candidate_root and candidate_root not in out.parents:
+        raise RuntimeError("New predictions must be written under submission_candidate/.")
     out.parent.mkdir(parents=True, exist_ok=True)
     sub.to_csv(out, index=False, encoding="utf-8")
-    print(f"[submit] wrote {len(sub)} rows -> {out}")
+    print(f"[candidate] wrote {len(sub)} rows -> {out}")
     print("[submit] dist:", sub.triage_level.value_counts().sort_index().to_dict())
 
     sys.path.insert(0, str(ROOT))
@@ -530,7 +550,7 @@ def main():
     rep += ["", "## Historical in-sample scores (not comparable to this holdout)",
             "- baseline.py on all training rows: primary 0.4645 / ER 0.5544 / dept 0.6492 / RF-F1 0.3653",
             "- earlier full-fit model on its training rows: primary 0.6537 / ER 1.0000", "",
-            "## Final submission", f"- regenerated at {out} with bundle {BUNDLE_PATH.name}",
+            "## Candidate predictions", f"- generated at {out} with portable artifacts in {PORTABLE_MODEL_DIR}",
             "- official load_submission format check: PASS", ""]
     report_dir = ROOT / "FULL_CODE" / "web" / "docs"
     report_dir.mkdir(parents=True, exist_ok=True)
@@ -541,8 +561,56 @@ def main():
     (report_dir / "H1_GROUP1_REPORT.md").write_text("\n".join(rep), encoding="utf-8")
     reports_dir = ROOT / "FULL_CODE" / "h1_triage" / "reports"
     reports_dir.mkdir(parents=True, exist_ok=True)
-    (reports_dir / "validation.json").write_text(json.dumps({"split": {"train_start": "2026-08-03", "train_end": "2026-08-22", "validation_start": "2026-08-23", "validation_end": "2026-08-29"}, "score": score, "baseline": baseline_score, "rates": {"predicted_strict_level_1_2": pred12_strict, "true_emergency": true_em}, "fairness": fair_rows, "fairness_gap_notes": fairness_gap_notes}, indent=2), encoding="utf-8")
-    print("[report] FULL_CODE/web/docs/H1_RESULTS.md and FULL_CODE/h1_triage/reports/validation.json written")
+    split_report = {"train_start": "2026-08-03", "train_end": "2026-08-22",
+                    "validation_start": "2026-08-23", "validation_end": "2026-08-29"}
+    validation_report = {"split": split_report, "score": score, "baseline": baseline_score,
+                         "rates": {"predicted_strict_level_1_2": pred12_strict,
+                                   "true_emergency": true_em},
+                         "fairness": fair_rows, "fairness_gap_notes": fairness_gap_notes}
+    (reports_dir / "validation.json").write_text(json.dumps(validation_report, indent=2), encoding="utf-8")
+
+    level_by_id = dict(zip(vsub["visit_id"], vsub["triage_level"].astype(str)))
+    n_explicit = sum(level_by_id.get(vid) in {"1", "2"} for vid in va["visit_id"])
+    n_abstain = sum(level_by_id.get(vid) == "ABSTAIN" for vid in va["visit_id"])
+    n_emergency = int(va["true_emergency"].astype(int).sum())
+    n_explicit_emergency = sum(
+        level_by_id.get(row.visit_id) in {"1", "2"}
+        for row in va.loc[va["true_emergency"].astype(int) == 1, ["visit_id"]].itertuples(index=False)
+    )
+    public_mine = {
+        **score,
+        "n_level_1_2_calls": int(n_explicit),
+        "n_abstain_calls": int(n_abstain),
+        "n_unassessable": int(score["n_unassessable_in_truth"]),
+        "strict_emergency_recall": n_explicit_emergency / n_emergency if n_emergency else 1.0,
+        "abstain_inclusive_emergency_recall": score["emergency_recall"],
+        "explicit_level_1_2_precision": n_explicit_emergency / n_explicit if n_explicit else 1.0,
+    }
+    try:
+        git_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        working_tree_dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip())
+    except (OSError, subprocess.CalledProcessError):
+        git_commit, working_tree_dirty = "unknown", True
+    public_report = {
+        "status": "SCORED",
+        "generated_date": datetime.now().date().isoformat(),
+        "git_commit": git_commit,
+        "working_tree_dirty": working_tree_dirty,
+        "command": "python -m FULL_CODE.h1_triage.honest_eval",
+        "validation_split": {"start": split_report["validation_start"],
+                             "end": split_report["validation_end"], "n": int(score["n_scored"])},
+        "cost_table": {
+            "missed_emergency_each": D.COST_MISSED_EMERGENCY,
+            "under_triage_per_level": D.COST_UNDER_PER_LEVEL,
+            "over_triage_per_level_capped_at": D.COST_OVER_CAP,
+            "abstain_assessable_non_emergency": D.C_ABSTAIN_ASSESSABLE,
+        },
+        "mine": public_mine,
+        "baseline": baseline_score,
+    }
+    public_path = ROOT / "FULL_CODE" / "web" / "public" / "validation.json"
+    public_path.write_text(json.dumps(public_report, indent=2), encoding="utf-8")
+    print(f"[report] validation metrics written to {reports_dir / 'validation.json'} and {public_path}")
 
 
 def _apply(art: dict, bundle: dict, row, action_override: int | None = None) -> dict:
