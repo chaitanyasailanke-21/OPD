@@ -5,7 +5,7 @@ import {
   Filter,
   Download,
 } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { localApi } from '../../lib/localApi';
 import { EmptyState } from '../ui/EmptyState';
 
 export const AuditLogPage: React.FC = () => {
@@ -16,10 +16,10 @@ export const AuditLogPage: React.FC = () => {
   const [actionFilter, setActionFilter] = useState<string>('All');
 
   const refresh = useCallback(async () => {
-    if (!supabase) { setLoadError('Audit data is unavailable until Supabase is configured.'); return; }
-    const { data, error } = await supabase.from('audit_log').select('id,at,actor_name,action,target,details').order('at', { ascending: false }).limit(500);
+    if (!localApi) { setLoadError('Audit data is unavailable until local database API is ready.'); return; }
+    const { data, error } = await localApi.from('audit_log').select('id,at,actor_name,action,target,details').order('at', { ascending: false }).limit(500);
     if (error) { setLoadError('Could not load the audit log. Check the Admin role and database policy.'); return; }
-    setLogs((data ?? []).map(row => ({
+    setLogs((data ?? []).map((row: Record<string, any>) => ({
       id: String(row.id), timestamp: row.at, actorName: row.actor_name || 'Staff', actorRole: 'Staff',
       actionType: row.action, details: typeof row.details === 'string' ? row.details : JSON.stringify(row.details ?? row.action),
       patientId: row.target ?? undefined,
@@ -30,9 +30,9 @@ export const AuditLogPage: React.FC = () => {
 
   useEffect(() => {
     void refresh();
-    if (!supabase) return;
-    const channel = supabase.channel('audit-log-live').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'audit_log' }, () => { void refresh(); }).subscribe();
-    return () => { void supabase?.removeChannel(channel); };
+    if (!localApi) return;
+    const channel = localApi.channel('audit-log-live').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'audit_log' }, () => { void refresh(); }).subscribe();
+    return () => { void localApi?.removeChannel(channel); };
   }, [refresh]);
 
   const filteredLogs = logs.filter(log => {

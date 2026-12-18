@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase';
+import { localApi } from '../lib/localApi';
 
 export interface TrafficRoute {
   points: [number, number][];
@@ -68,7 +68,7 @@ export async function getTrafficRoute(origin: [number, number], destination: [nu
   if (existing) return existing;
 
   const request = (async () => {
-    const { data } = await supabase?.auth.getSession() ?? { data: { session: null } };
+    const { data } = await localApi?.auth.getSession() ?? { data: { session: null } };
     const token = data.session?.access_token;
     if (!token) return null;
     const response = await fetch('/api/route-estimate', {

@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, Building2, RefreshCw, Search } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { localApi } from '../../lib/localApi';
 import { normalizeVisitSuffix, sortTransferQueue } from '../../services/transfers';
-import { supabaseRpcMessage } from '../../services/supabaseRpcMessage';
+import { localApiMessage } from '../../services/localApiMessage';
 
 interface VisitLookup {
   id: string; visit_code: string; display_name: string | null; age_years: number | null;
@@ -32,8 +32,8 @@ export const TransfersPage: React.FC = () => {
   const [view, setView] = useState<'outgoing' | 'incoming'>('outgoing');
 
   const reload = useCallback(async () => {
-    if (!supabase) { setMessage('Transfers need an active staff database connection.'); setLoading(false); return; }
-    const { data, error } = await supabase.from('transfer_requests')
+    if (!localApi) { setMessage('Transfers need an active staff database connection.'); setLoading(false); return; }
+    const { data, error } = await localApi.from('transfer_requests')
       .select('id,reference_no,visit_id,visit_code,patient_name,patient_age,triage_level,origin_hospital,target_hospital,clinical_indication,transport_mode,status,created_at,exited_at');
     if (error) { setMessage('Could not load transfer requests. Apply the transfers SQL migration and check staff access.'); setLoading(false); return; }
     setRows(sortTransferQueue((data ?? []) as TransferRow[])); setMessage(''); setLoading(false);
@@ -41,8 +41,8 @@ export const TransfersPage: React.FC = () => {
 
   useEffect(() => {
     void reload();
-    if (!supabase) return;
-    const client = supabase;
+    if (!localApi) return;
+    const client = localApi;
     const channel = client.channel('transfer-requests-live')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'transfer_requests' }, () => { void reload(); })
       .subscribe();
@@ -53,10 +53,10 @@ export const TransfersPage: React.FC = () => {
     event.preventDefault(); setMessage(''); setVisit(null);
     const cleanSuffix = normalizeVisitSuffix(suffix);
     if (!cleanSuffix) { setMessage('Enter the numeric part after OPD-.'); return; }
-    if (!supabase) { setMessage('Patient lookup needs an active staff database connection.'); return; }
+    if (!localApi) { setMessage('Patient lookup needs an active staff database connection.'); return; }
     setBusy(true);
     const code = `OPD-${cleanSuffix}`;
-    const { data, error } = await supabase.from('visits')
+    const { data, error } = await localApi.from('visits')
       .select('id,visit_code,display_name,age_years,level,department,stage')
       .eq('visit_code', code).maybeSingle();
     setBusy(false);
@@ -66,14 +66,14 @@ export const TransfersPage: React.FC = () => {
 
   const createRequest = async (event: React.FormEvent) => {
     event.preventDefault(); setMessage('');
-    if (!supabase || !visit) return;
+    if (!localApi || !visit) return;
     if (levelValue(visit.level) < 1 || levelValue(visit.level) > 5) { setMessage('This visit has no saved triage level. Complete triage before requesting transfer.'); return; }
     setBusy(true);
-    const { data, error } = await supabase.rpc('create_transfer_request', {
+    const { data, error } = await localApi.rpc('create_transfer_request', {
       p_visit: visit.id, p_target_hospital: target.trim(), p_indication: indication.trim(), p_transport_mode: mode,
     });
     setBusy(false);
-    if (error) { setMessage(error.message.includes('active transfer') ? 'This visit already has an active transfer request.' : supabaseRpcMessage(error, 'create_transfer_request', 'FULL_CODE/supabase/005_transfers_and_exit_logs.sql') ?? 'Could not create the transfer request. Check required details and staff access.'); return; }
+    if (error) { setMessage(error.message.includes('active transfer') ? 'This visit already has an active transfer request.' : localApiMessage(error) ?? 'Could not create the transfer request. Check required details and staff access.'); return; }
     const row = Array.isArray(data) ? data[0] : data;
     setMessage(`Transfer request ${row?.reference_no ?? ''} created. Priority is copied from the saved triage level.`);
     setVisit(null); setSuffix(''); setTarget(''); setIndication('');
@@ -81,11 +81,11 @@ export const TransfersPage: React.FC = () => {
   };
 
   const changeStatus = async (row: TransferRow, status: string) => {
-    if (!supabase) return;
+    if (!localApi) return;
     setBusy(true); setMessage('');
-    const { data, error } = await supabase.rpc('set_transfer_status', { p_transfer: row.id, p_status: status });
+    const { data, error } = await localApi.rpc('set_transfer_status', { p_transfer: row.id, p_status: status });
     setBusy(false);
-    if (error) { setMessage(supabaseRpcMessage(error, 'set_transfer_status', 'FULL_CODE/supabase/005_transfers_and_exit_logs.sql') ?? 'That transfer status could not be saved. Refresh and review its current state.'); return; }
+    if (error) { setMessage(localApiMessage(error) ?? 'That transfer status could not be saved. Refresh and review its current state.'); return; }
     if (data !== true) { setMessage('That transfer status is not allowed from its current state. Refresh and review the request.'); return; }
     setMessage(status === 'in_transit' ? `${row.visit_code} marked in transit; its exit was recorded in Logs.` : 'Transfer status updated.');
     await reload();

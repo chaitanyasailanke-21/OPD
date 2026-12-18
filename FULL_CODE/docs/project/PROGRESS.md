@@ -1,8 +1,16 @@
-STEP 1 | UNVERIFIED | Added `src/triage/intake.ts` and exported the Python text patterns to `intake-lexicon.json`; Triage, Quick Triage, Replay, and `hospitalLogic` now use `triageRaw`. Lint and unit tests pass. Legacy source files remain because the import search still finds `triageApi.ts`, `triageEngine.test.ts`, and engine tests; deletion condition is not met. Browser interaction and the remaining Step 1 page checks were not run.
-STEP 2 | UNVERIFIED | Restored `/arriving`, case status, driver link and `/staff/ambulances`; put consented pre-arrival locations and live ambulance trips on staff maps. Continuous public location updates require `FULL_CODE/supabase/004_prearrival_live_location.sql` to be run once in Supabase, then browser and live Supabase verification.
-STEP 3 | PASS | Aligned README, H1 reports, slide numbers, Metrics limits, and web validation.json to the M1 report values.
-STEP 4 | PASS | Ran eight synthetic DEMO cases through the current web engine and Section 8 overlay; recorded actual outputs and odd results in docs/DEMO_CASES.md without changing the engine. Lint, tests, and secret scan passed; build skipped because Vite reads .env.local.
-STEP 5 | FAIL | Vercel SPA configuration, empty public env template, lockfile, validation/replay JSON, and operating-curve assets are present and parse; fairness.json is absent, and no fairness numbers were fabricated. Vercel settings are documented in the master run; browser/deployment remains unverified.
-STEP 6 | PASS | Updated the root README with the existing train/predict/evaluate commands, results, limits, ethics and AI-tool notes; added docs/DEMO_CHECKLIST.md with a synthetic-only click path and failure drills. Build skipped because Vite reads .env.local.
-STEP 7 | UNVERIFIED | Recorded cleanup candidates and sizes without deleting anything; added scripts/make_zip.ps1 with an allowlisted fresh-clone package and list-only -DryRun mode. Syntax parsing passed, but the dry run could not create its temporary clone because Git for Windows returned NtCreateDirectoryObject permission error 0xC0000022; no zip was created.
-STEP 8 | FAIL | Final local lint, tests, and secret scan pass; build skipped because Vite reads .env.local. Overall remains incomplete: Step 1 legacy triage-engine dependency and Step 5 missing fairness.json; browser, Vercel, live Supabase, two-window behavior, and archive contents are UNVERIFIED. M8-M14 remain skipped as required by the master run.
+# Project progress
+
+## Local application
+
+The web app's data adapter targets the local FastAPI service at `127.0.0.1:8000`. Vite proxies `/api` to that service and does not read `.env` files. SQLite is stored at `%LOCALAPPDATA%\ChandrapuriHospital\hospital.db`.
+
+The browser SDK and database credentials were removed from the web package. Hosted SQL migrations and serverless handlers were removed. Historical prompt notes remain as records of earlier project decisions; they are not used by the app.
+
+## Verification
+
+- `npm run lint`: PASS.
+- `npm test -- --pool=threads --maxWorkers=1`: PASS, 23 files / 177 tests.
+- `npm run build`: PASS, including the secret scan.
+- Python syntax compilation: PASS.
+- Local API startup, login, SQLite CRUD through the browser, and phone tracking: UNVERIFIED because FastAPI and SQLAlchemy are not installed in this environment and no browser session was run.
+- Hosted records were not read, migrated, or changed.

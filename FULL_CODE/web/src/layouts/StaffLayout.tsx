@@ -171,7 +171,7 @@ const Sidebar: React.FC = () => {
 
   return (
     <>
-      <aside className="hidden lg:flex w-64 shrink-0 border-r border-neutral-700">{content}</aside>
+      <aside className="relative z-20 hidden w-64 shrink-0 border-r border-neutral-700 lg:flex">{content}</aside>
       {mobileSidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-neutral-900/60 backdrop-blur-sm" onClick={() => setMobileSidebarOpen(false)} aria-hidden="true" />
@@ -461,7 +461,7 @@ export const StaffLayout: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex bg-background text-text antialiased">
+    <div className="relative isolate flex min-h-screen bg-background text-text antialiased">
       <Sidebar />
 
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">

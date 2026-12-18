@@ -1,9 +1,8 @@
 import React, {
   createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode,
 } from 'react';
-import type { Session } from '@supabase/supabase-js';
 import type { UserRole, AuthUser } from '../types';
-import { supabase } from '../lib/supabase';
+import { localApi, type LocalSession } from '../lib/localApi';
 
 export type LogoutReason = 'manual' | 'idle';
 
@@ -40,7 +39,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-function userFromSession(session: Session | null): AuthUser | null {
+function userFromSession(session: LocalSession | null): AuthUser | null {
   if (!session) return null;
   const claim = String(session.user.app_metadata?.role ?? '').toLowerCase();
   if (claim !== 'nurse' && claim !== 'admin') return null;
@@ -52,7 +51,7 @@ function userFromSession(session: Session | null): AuthUser | null {
     email: session.user.email ?? '',
     role,
     active: true,
-    authSource: 'supabase',
+    authSource: 'local',
   };
 }
 
@@ -75,23 +74,23 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const warnRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    if (!supabase) {
+    if (!localApi) {
       setIsLoading(false);
       return;
     }
     let mounted = true;
-    void supabase.auth.getSession().then(({ data }) => {
+    void localApi.auth.getSession().then(({ data }) => {
       if (!mounted) return;
       const restored = userFromSession(data.session);
       setUser(restored);
-      if (data.session && !restored) setTimeout(() => { void supabase?.auth.signOut(); }, 0);
+      if (data.session && !restored) setTimeout(() => { void localApi?.auth.signOut(); }, 0);
       setIsLoading(false);
     });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = localApi.auth.onAuthStateChange((_event, session) => {
       if (!mounted) return;
       const restored = userFromSession(session);
       setUser(restored);
-      if (session && !restored) setTimeout(() => { void supabase?.auth.signOut(); }, 0);
+      if (session && !restored) setTimeout(() => { void localApi?.auth.signOut(); }, 0);
       setIsLoading(false);
     });
     return () => {
@@ -117,7 +116,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setIdleWarningSeconds(seconds);
         if (seconds <= 0) {
           clearIdle();
-          void supabase?.auth.signOut();
+          void localApi?.auth.signOut();
           clearCachedAppData();
           setUser(null);
           setSignedOutMessage('Signed out after 10 minutes of inactivity.');
@@ -145,14 +144,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const login = useCallback(async (staffId: string, password: string) => {
     if (lockoutUntil && Date.now() < lockoutUntil) throw new Error('LOCKED');
-    if (!supabase) throw new Error('WRONG_CREDENTIALS');
-    const client = supabase;
+    const client = localApi;
     const normalizedId = staffId.trim().toLowerCase();
-    const writeLoginAudit = async (action: 'login_success' | 'login_failure', actor?: string) => {
-      try {
-        await client.from('audit_log').insert({ actor, actor_name: normalizedId, action, target: 'staff-login', details: null });
-      } catch { /* Auth must not disclose or depend on audit write failures. */ }
-    };
     let data: Awaited<ReturnType<typeof client.auth.signInWithPassword>>['data'];
     let error: Awaited<ReturnType<typeof client.auth.signInWithPassword>>['error'];
     try {
@@ -161,20 +154,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         password,
       }));
     } catch {
-      await writeLoginAudit('login_failure');
       throw new Error('WRONG_CREDENTIALS');
     }
     if (error || !data.session) {
-      await writeLoginAudit('login_failure');
       throw new Error('WRONG_CREDENTIALS');
     }
     const signedIn = userFromSession(data.session);
     if (!signedIn) {
-      await writeLoginAudit('login_failure');
       await client.auth.signOut();
       throw new Error('WRONG_CREDENTIALS');
     }
-    await writeLoginAudit('login_success', data.session.user.id);
     setUser(signedIn);
     setFailedAttempts(0);
     setLockoutUntil(null);
@@ -203,7 +192,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const logout = useCallback((reason: LogoutReason = 'manual') => {
     clearIdle();
-    void supabase?.auth.signOut();
+    void localApi?.auth.signOut();
     clearCachedAppData();
     setUser(null);
     setSignedOutMessage(reason === 'idle' ? 'Signed out due to inactivity.' : 'You have been signed out.');

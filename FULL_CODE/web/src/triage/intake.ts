@@ -46,6 +46,8 @@ export interface TriageRawResult extends BuiltTriageFeatures {
   modelDecision?: {
     name: string;
     level: 1 | 2 | 3 | 4 | 5;
+    /** Model's probability for the selected level; it is not clinical certainty. */
+    confidence: number;
     emergencyScore: number;
     emergencyDetected: boolean;
   };

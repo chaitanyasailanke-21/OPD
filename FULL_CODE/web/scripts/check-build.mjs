@@ -9,8 +9,7 @@ const configuredSecrets = Object.entries(process.env)
   .map(([name, value]) => ({ label: name, value: value.trim() }));
 const forbiddenMarkers = [
   { label: 'service role marker', pattern: /service[_-]?role/i },
-  // The Supabase SDK contains the literal prefix in its own key parser; catch only a key-like value.
-  { label: 'Supabase secret marker', pattern: /sb_secret_[A-Za-z0-9_-]{8,}/i },
+  { label: 'generic secret marker', pattern: /\b(?:[A-Za-z0-9_-]+_)?secret_[A-Za-z0-9_-]{8,}/i },
   { label: 'Gemini marker', pattern: /GEMINI/ },
   { label: 'demo mode marker', pattern: /Demo mode/i },
   { label: 'enabled production demo mode', pattern: /VITE_DEMO_MODE\s*=\s*true/i },

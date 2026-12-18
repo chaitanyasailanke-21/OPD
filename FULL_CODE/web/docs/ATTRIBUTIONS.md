@@ -7,7 +7,7 @@
 
 ## Software
 
-The application uses React, TypeScript, Vite, Tailwind CSS, Supabase JS, Vitest, Leaflet / React Leaflet, Lucide, and the Google Gemini API. Their respective licenses and notices remain with their packages; generated bundles should retain their license notices.
+The application uses React, TypeScript, Vite, Tailwind CSS, FastAPI, SQLAlchemy, SQLite, Vitest, Leaflet / React Leaflet, and Lucide. Their respective licenses and notices remain with their packages; generated bundles should retain their license notices. The local runtime does not call Gemini.
 
 ## Inspiration repositories
 

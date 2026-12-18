@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { supabase } from '../../lib/supabase';
+import { localApi } from '../../lib/localApi';
 import { calcEta } from '../../services/ambulanceEta';
-import { supabaseRpcMessage } from '../../services/supabaseRpcMessage';
+import { localApiMessage } from '../../services/localApiMessage';
 
 interface ArrivalRow {
   id: string; case_code: string; created_at: string; name: string; age: number | null;
@@ -41,27 +41,27 @@ export const ArrivingPanel: React.FC<{ compact?: boolean }> = ({ compact = false
   const [busy, setBusy] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
   const reload = useCallback(async () => {
-    if (!supabase) { setMessage('Arrival updates are unavailable until Supabase is configured.'); return; }
-    const { data, error } = await supabase.from('pre_arrival').select('id,case_code,created_at,name,age,sex,travel_mode,emergency_types,description,self_sbp,self_dbp,self_hr,provisional_level,lat,lng,location_updated_at').eq('arrived', false).order('created_at', { ascending: true });
+    if (!localApi) { setMessage('Arrival updates are unavailable until local database API is ready.'); return; }
+    const { data, error } = await localApi.from('pre_arrival').select('id,case_code,created_at,name,age,sex,travel_mode,emergency_types,description,self_sbp,self_dbp,self_hr,provisional_level,lat,lng,location_updated_at').eq('arrived', false).order('created_at', { ascending: true });
     if (error) { setMessage('Could not load pre-arrival cases.'); return; }
     setRows((data ?? []) as ArrivalRow[]);
     setMessage('');
   }, []);
   useEffect(() => {
     void reload();
-    if (!supabase) return;
-    const client = supabase;
+    if (!localApi) return;
+    const client = localApi;
     const channel = client.channel('pre-arrival-live').on('postgres_changes', { event: '*', schema: 'public', table: 'pre_arrival' }, () => { void reload(); }).subscribe();
     const timer = window.setInterval(() => setNow(Date.now()), 5000);
     return () => { window.clearInterval(timer); void client.removeChannel(channel); };
   }, [reload]);
 
   const markArrived = async (row: ArrivalRow) => {
-    if (!supabase) return;
+    if (!localApi) return;
     setBusy(row.id);
-    const { data, error } = await supabase.rpc('arrive_prearrival', { p_case: row.id });
+    const { data, error } = await localApi.rpc('arrive_prearrival', { p_case: row.id });
     setBusy(null);
-    if (error) { setMessage(supabaseRpcMessage(error, 'arrive_prearrival', 'FULL_CODE/supabase/007_arrive_prearrival.sql') ?? 'Could not convert this case to a visit. Refresh and verify staff access.'); return; }
+    if (error) { setMessage(localApiMessage(error) ?? 'Could not convert this case to a visit. Refresh and verify staff access.'); return; }
     setMessage(`Case ${row.case_code} registered as a visit. Re-measure vitals before triage.`);
     setRows(current => current.filter(item => item.id !== row.id));
     void data;

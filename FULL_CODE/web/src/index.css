@@ -167,6 +167,10 @@ body {
 /* ─── Selection ──────────────────────────────────────────────────────────── */
 ::selection { background-color: var(--color-primary); color: var(--color-primary-contrast); }
 
+/* Leaflet panes use large internal z-index values. Keep every map inside its
+   own base-level stacking context so navigation and dialogs always sit above it. */
+.leaflet-container { position: relative; z-index: 0; isolation: isolate; }
+
 /* ─── Print Styles ─────────────────────────────────────────────────────────── */
 @media print {
   /* Hide non-printable elements */

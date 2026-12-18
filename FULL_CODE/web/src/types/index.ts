@@ -14,7 +14,7 @@ export interface AuthUser {
   active: boolean;
   linkedPatientIds?: string[];
   language?: SupportedLanguage;
-  authSource?: 'supabase';
+  authSource?: 'local';
 }
 
 export type CareLevel = 'ICU' | 'HDU' | 'General Medical' | 'Surgical' | 'Step-Down' | 'Pediatric' | 'Isolation';

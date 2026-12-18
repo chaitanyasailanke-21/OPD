@@ -8,7 +8,6 @@ import {
   Clock,
   CheckCircle2,
   Building2,
-  Flag,
   FileText,
   Pill,
   HeartPulse,
@@ -28,8 +27,8 @@ import { createArrivalTimestamp, createVisitCode } from '../../triage/visitIdent
 import { ArrivingPanel } from './ArrivingPanel';
 import { AmbulanceMiniMapCard } from '../common/AmbulanceMiniMapCard';
 import { MEDICINE_CATALOG } from '../../data/medicineCatalog';
-import { TriageValidationRecall } from './TriageValidationRecall';
 import { TriageSection8Rules } from './TriageSection8Rules';
+import { TriageEvidence } from '../common/TriageEvidence';
 
 const KNOWN_CONDITION_OPTIONS = [
   'Asthma', 'COPD', 'Diabetes', 'Hypertension', 'Heart disease', 'Coronary artery disease',
@@ -333,8 +332,6 @@ export const TriagePage: React.FC = () => {
         <ArrivingPanel compact />
         <AmbulanceMiniMapCard />
       </div>
-      <TriageValidationRecall />
-
       <div className="grid grid-cols-1 gap-4">
         <div className="col-span-full space-y-4 rounded-lg border border-border bg-surface p-5 shadow-xs">
           <div className="border-b border-border pb-2">
@@ -809,7 +806,7 @@ export const TriagePage: React.FC = () => {
             </div>
             <p className="text-sm font-medium text-text-muted">Decision support only. A clinician decides.</p>
             {modelStatus === 'unavailable' && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">Offline fallback applies only primer Section 8 vital floors; all other cases are sent to nurse review. This visit cannot be saved until the canonical model is connected.{modelError && <span className="mt-1 block">Connection detail: {modelError}</span>}</p>}
-            {evalResult.modelDecision && <p className="text-xs text-text-muted">{evalResult.modelDecision.name}: Level {evalResult.modelDecision.level}; emergency score {(evalResult.modelDecision.emergencyScore * 100).toFixed(1)}%.</p>}
+            {evalResult.modelDecision && <p className="text-xs text-text-muted">{evalResult.modelDecision.name} advisory output · emergency score {(evalResult.modelDecision.emergencyScore * 100).toFixed(1)}%.</p>}
 
             {/* Step 6 Abstention vs Level Hero */}
             {evalResult.abstained ? (
@@ -867,28 +864,7 @@ export const TriagePage: React.FC = () => {
             </div>
 
             {/* Red Flags */}
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-text">
-                <Flag className="w-3.5 h-3.5 text-rose-500" />
-                <span>Red Flags</span>
-              </div>
-              {evalResult.redFlags.length > 0 ? (
-                <ul className="space-y-1">
-                  {evalResult.redFlags.map((flag, i) => (
-                    <li
-                      key={i}
-                      className="text-xs px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-900 dark:text-rose-200 font-medium"
-                    >
-                      {flag}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-xs text-text-muted bg-surface-muted px-2.5 py-1.5 rounded-lg border border-border">
-                  No emergency red flags detected.
-                </p>
-              )}
-            </div>
+            <TriageEvidence redFlags={evalResult.redFlags} confidence={evalResult.modelDecision?.confidence} />
 
             {/* Reasons in Plain Words */}
             <div className="space-y-1.5">

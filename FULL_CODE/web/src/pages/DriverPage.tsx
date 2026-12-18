@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { driverUpdate } from '../services/driverTripService';
-import { supabaseRpcMessage } from '../services/supabaseRpcMessage';
+import { localApiMessage } from '../services/localApiMessage';
 
 function driverRpcError(error: unknown): string {
   const rpcError = error && typeof error === 'object' && 'code' in error ? error as { code?: string } : null;
-  return supabaseRpcMessage(rpcError, 'driver_update', 'FULL_CODE/supabase/008_staff_workflow_rpcs.sql')
+  return localApiMessage(rpcError)
     ?? 'Location update failed. Check the connection.';
 }
 

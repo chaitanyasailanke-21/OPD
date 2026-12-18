@@ -32,6 +32,7 @@ FULL_CODE/h1_triage/models/cv_report.txt
 
 # Virtual envs
 .venv/
+.venv*/
 venv/
 env/
 

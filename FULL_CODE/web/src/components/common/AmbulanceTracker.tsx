@@ -1,4 +1,4 @@
-﻿/**
+/**
  * AmbulanceTracker — V3 live driver location panel.
  * Shows Case ID + distance only. No patient name, MRN, age, or place names.
  * Integrates into OverviewPage and the arriving-now modal.
@@ -14,7 +14,7 @@ export interface TrackedUnit {
   updatedAt: number; // ms timestamp
 }
 
-// Live data is provided by the Supabase-backed parent.
+// Live data is provided by the SQLite-backed parent.
 
 const STATUS_COLOR: Record<TrackedUnit['status'], string> = {
   dispatched: '#1976D2',

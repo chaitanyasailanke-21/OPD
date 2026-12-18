@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, Loader2, Search, UserPlus } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { localApi } from '../../lib/localApi';
 import { useAuth } from '../../context/AuthContext';
-import { supabaseRpcMessage } from '../../services/supabaseRpcMessage';
+import { localApiMessage } from '../../services/localApiMessage';
 import { DEFAULT_WAIT_CAPS, QUEUE_STAGES, queueDeadline, queueLevel, sortFairQueue, validateWaitCaps, waitCapMinutes, type QueueStage, type QueueWaitCaps } from '../../triage/queueOrder';
 
 interface Visit {
@@ -16,6 +16,7 @@ interface Visit {
   department: string | null;
   complaint: string | null;
   stage: QueueStage;
+  doctor_slot_id: number | null;
   created_at: string;
   stage_changed_at: string;
   reasons: unknown;
@@ -93,17 +94,21 @@ export const RealtimeQueuePage: React.FC = () => {
   const [arriving, setArriving] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [caps, setCaps] = useState<QueueWaitCaps>(DEFAULT_WAIT_CAPS);
+  const [doctorCount, setDoctorCount] = useState(0);
+  const [doctorCountDraft, setDoctorCountDraft] = useState('0');
+  const [savingDoctorCount, setSavingDoctorCount] = useState(false);
 
   const refresh = useCallback(async () => {
-    if (!supabase) {
-      setError('Queue data is unavailable until Supabase is configured.');
+    if (!localApi) {
+      setError('Queue data is unavailable until local database API is ready.');
       setLoading(false);
       return;
     }
-    const [visitResult, arrivalResult, capResult] = await Promise.all([
-      supabase.from('visits').select('id,display_name,age_years,age_months,sex,level,department,complaint,stage,created_at,stage_changed_at,reasons').order('created_at', { ascending: true }),
-      supabase.from('pre_arrival').select('id,case_code,created_at,name,age,description,emergency_types,provisional_level,travel_mode').eq('arrived', false).order('created_at', { ascending: true }),
-      supabase.from('settings').select('value').eq('key', 'queue_wait_caps').maybeSingle(),
+    const [visitResult, arrivalResult, capResult, doctorResult] = await Promise.all([
+      localApi.from('visits').select('id,display_name,age_years,age_months,sex,level,department,complaint,stage,doctor_slot_id,created_at,stage_changed_at,reasons').order('created_at', { ascending: true }),
+      localApi.from('pre_arrival').select('id,case_code,created_at,name,age,description,emergency_types,provisional_level,travel_mode').eq('arrived', false).order('created_at', { ascending: true }),
+      localApi.from('settings').select('value').eq('key', 'queue_wait_caps').maybeSingle(),
+      localApi.rpc('get_doctor_roster'),
     ]);
     if (visitResult.error) {
       setError('Could not load visits. Check the staff session and database policy.');
@@ -121,6 +126,12 @@ export const RealtimeQueuePage: React.FC = () => {
       const candidate = { ...DEFAULT_WAIT_CAPS, ...(capResult.data.value as Partial<QueueWaitCaps>) };
       if (validateWaitCaps(candidate)) setCaps(candidate);
     }
+    if (!doctorResult.error && doctorResult.data && typeof doctorResult.data === 'object') {
+      const count = Number((doctorResult.data as { count?: unknown }).count ?? 0);
+      const safeCount = Number.isInteger(count) && count >= 0 && count <= 50 ? count : 0;
+      setDoctorCount(safeCount);
+      setDoctorCountDraft(String(safeCount));
+    }
     setError('');
     setLoading(false);
   }, []);
@@ -128,8 +139,8 @@ export const RealtimeQueuePage: React.FC = () => {
   useEffect(() => {
     void refresh();
     const tick = window.setInterval(() => setNow(Date.now()), 30_000);
-    if (!supabase) return () => window.clearInterval(tick);
-    const client = supabase;
+    if (!localApi) return () => window.clearInterval(tick);
+    const client = localApi;
     const channel = client.channel('visits-queue-live')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'visits' }, () => { void refresh(); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'pre_arrival' }, () => { void refresh(); })
@@ -150,9 +161,30 @@ export const RealtimeQueuePage: React.FC = () => {
     const level = queueLevel(visit.level);
     return level !== 1 && !['completed', 'left'].includes(visit.stage) && queueDeadline(visit, caps) <= now;
   }).length;
+  const occupiedDoctors = visits.filter(visit => visit.stage === 'with_doctor').length;
+  const freeDoctors = Math.max(doctorCount - occupiedDoctors, 0);
+
+  const saveDoctorCount = async () => {
+    const count = Number(doctorCountDraft);
+    if (!localApi || !Number.isInteger(count) || count < 0 || count > 50) {
+      setError('Enter a whole number from 0 to 50 for doctors on duty.');
+      return;
+    }
+    setSavingDoctorCount(true);
+    const { error: rosterError } = await localApi.rpc('set_doctor_count', { p_count: count });
+    setSavingDoctorCount(false);
+    if (rosterError) {
+      setError(rosterError.code === '409'
+        ? 'Doctor count is locked while any patient is with a doctor.'
+        : 'Could not save today’s doctor count. Check the local API and staff session.');
+      return;
+    }
+    setError('');
+    await refresh();
+  };
 
   const move = async (visit: Visit, next: QueueStage) => {
-    if (!supabase) return;
+    if (!localApi) return;
     setMoving(visit.id);
     const reasons: Record<string, unknown> = visit.reasons && typeof visit.reasons === 'object' && !Array.isArray(visit.reasons)
       ? { ...(visit.reasons as Record<string, unknown>) }
@@ -163,16 +195,16 @@ export const RealtimeQueuePage: React.FC = () => {
     } else if (visit.stage === 'with_doctor' && typeof reasons.consult_start_timestamp === 'string') {
       reasons.consultation_minutes = Math.max(0, Math.floor((Date.now() - Date.parse(reasons.consult_start_timestamp)) / 60_000));
     }
-    const { error: metadataError } = await supabase.from('visits').update({ reasons }).eq('id', visit.id);
+    const { error: metadataError } = await localApi.from('visits').update({ reasons }).eq('id', visit.id);
     if (metadataError) {
       setMoving(null);
       setError('Could not save consultation timing.');
       return;
     }
-    const { data: updated, error: rpcError } = await supabase.rpc('set_visit_stage', { p_visit: visit.id, p_stage: next, p_actor_name: user?.name ?? 'Staff' });
+    const { data: updated, error: rpcError } = await localApi.rpc('set_visit_stage', { p_visit: visit.id, p_stage: next, p_actor_name: user?.name ?? 'Staff' });
     setMoving(null);
     if (rpcError) {
-      setError(supabaseRpcMessage(rpcError, 'set_visit_stage', 'FULL_CODE/supabase/008_staff_workflow_rpcs.sql') ?? 'Could not update the visit stage. Refresh the queue and retry.');
+      setError(localApiMessage(rpcError) ?? 'Could not update the visit stage. Refresh the queue and retry.');
       return;
     }
     if (updated !== true) {
@@ -183,13 +215,13 @@ export const RealtimeQueuePage: React.FC = () => {
   };
 
   const registerArrival = async (arrival: PreArrival) => {
-    if (!supabase) return;
+    if (!localApi) return;
     setArriving(arrival.id);
-    const { error: rpcError } = await supabase.rpc('arrive_prearrival', { p_case: arrival.id });
+    const { error: rpcError } = await localApi.rpc('arrive_prearrival', { p_case: arrival.id });
     setArriving(null);
     if (rpcError) {
       if (rpcError.code === 'PGRST202' || rpcError.code === '42883') {
-        setError(supabaseRpcMessage(rpcError, 'arrive_prearrival', 'FULL_CODE/supabase/007_arrive_prearrival.sql') ?? 'Could not register this arrival. Refresh the queue and verify staff access.');
+        setError(localApiMessage(rpcError) ?? 'Could not register this arrival. Refresh the queue and verify staff access.');
       } else if (rpcError.code === '42501') {
         setError('Your staff session cannot register arrivals. Sign out and back in, and verify the Nurse/Admin role and pre-arrival policies.');
       } else if (rpcError.message.includes('Arrival case unavailable')) {
@@ -231,6 +263,20 @@ export const RealtimeQueuePage: React.FC = () => {
       </div>
     </section>
 
+    <section className="flex flex-wrap items-end justify-between gap-3 rounded-lg border border-border bg-surface p-3" aria-label="Doctors on duty">
+      <div>
+        <h2 className="text-sm font-semibold text-text">Doctors on duty today</h2>
+        <p className="mt-1 text-xs text-text-muted">{freeDoctors} free · {occupiedDoctors} seeing patients. Each doctor can have one patient at a time.</p>
+      </div>
+      <div className="flex items-end gap-2">
+        <label className="text-xs text-text-muted">Number of doctors
+          <input aria-label="Number of doctors on duty" type="number" min="0" max="50" step="1" value={doctorCountDraft} disabled={occupiedDoctors > 0 || savingDoctorCount} onChange={event => setDoctorCountDraft(event.target.value)} className="mt-1 min-h-10 w-28 rounded-lg border border-border bg-surface px-3 text-sm text-text disabled:opacity-60" />
+        </label>
+        <button type="button" onClick={() => void saveDoctorCount()} disabled={occupiedDoctors > 0 || savingDoctorCount || Number(doctorCountDraft) === doctorCount} className="min-h-10 rounded-lg bg-primary px-3 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{savingDoctorCount ? 'Saving…' : 'Set today’s count'}</button>
+      </div>
+      {occupiedDoctors > 0 && <p className="w-full text-xs text-amber-800">The count is locked until every active consultation ends.</p>}
+    </section>
+
     <label className="relative block max-w-md">
       <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"/>
       <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Filter queue by visit ID, name, or complaint..." aria-label="Filter queue by visit ID, name, or complaint" className="min-h-10 w-full rounded-lg border border-border bg-surface pl-9 pr-3 text-xs text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/40"/>
@@ -267,7 +313,7 @@ export const RealtimeQueuePage: React.FC = () => {
                   {overdue && <p className="mt-1 text-[9px] font-semibold text-red-700">◷ {elapsed}m · Overdue</p>}
                   <p className="mt-1 line-clamp-2 text-[11px] font-semibold leading-tight text-text">{visit.display_name || 'Patient'} · {ageLabel(visit)}</p>
                   <p className="line-clamp-2 text-[10px] leading-tight text-text-muted">{visit.complaint || visit.department || 'Complaint pending'}</p>
-                  {visit.stage === 'with_doctor' && <p className="mt-1 text-[9px] text-text-muted">Consulting{consult !== null ? ` · ${consult}m` : ''}</p>}
+                  {visit.stage === 'with_doctor' && <p className="mt-1 text-[9px] text-text-muted">Doctor {visit.doctor_slot_id ?? 'assigned'} · Consulting{consult !== null ? ` · ${consult}m` : ''}</p>}
                   {nextStage && <button type="button" disabled={moving === visit.id} onClick={() => void move(visit, nextStage)} className="mt-1.5 inline-flex min-h-8 w-full items-center justify-center gap-0.5 rounded-md bg-primary px-1 text-[10px] font-semibold text-white disabled:opacity-50">{moving === visit.id ? 'Saving…' : stageAction(visit.stage)}<ArrowRight size={11}/></button>}
                   {visit.stage === 'left' && <p className="mt-1 rounded bg-emerald-50 px-1 py-0.5 text-[9px] font-medium text-emerald-800">Exit logged</p>}
                 </li>;

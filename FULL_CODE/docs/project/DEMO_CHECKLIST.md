@@ -6,7 +6,7 @@ All names and example visits shown in the demo must be synthetic and marked **DE
 
 1. Start from a clean browser session, sign in with the owner-provisioned demo staff account, and confirm no real patient data is loaded.
 2. Set browser zoom to **100%** and use a desktop viewport wide enough to show the staff navigation and content together.
-3. Do not show a deployment, Supabase connection, notification, or realtime behavior as verified unless you have just checked it in that environment.
+3. Do not show a hosted connection, notification, or cross-device update as verified unless you have just checked it in that environment.
 4. Keep [`DEMO_CASES.md`](DEMO_CASES.md) open as the record of the current web engine's observed outputs and known mismatches.
 
 ## Suggested click path

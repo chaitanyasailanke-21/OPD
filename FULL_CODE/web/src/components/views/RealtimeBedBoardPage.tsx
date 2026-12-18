@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BedDouble, Clock, RefreshCw } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { localApi } from '../../lib/localApi';
 import { useAuth } from '../../context/AuthContext';
-import { supabaseRpcMessage } from '../../services/supabaseRpcMessage';
+import { localApiMessage } from '../../services/localApiMessage';
 
 interface Bed {
   id: string; ward: string; row_label: string | null; label: string; care_level: string;
@@ -57,8 +57,8 @@ export const RealtimeBedBoardPage: React.FC = () => {
   const selected = visits.find(visit => visit.id === selectedVisit);
 
   const reload = useCallback(async () => {
-    if (!supabase) { setMessage('Bed data is unavailable until Supabase is configured.'); return; }
-    const client = supabase;
+    if (!localApi) { setMessage('Bed data is unavailable until local database API is ready.'); return; }
+    const client = localApi;
     const [{ data: bedRows, error: bedError }, { data: visitRows, error: visitError }] = await Promise.all([
       client.from('beds').select('id,ward,row_label,label,care_level,equipment,enabled,status,held_by,held_by_name,held_until,visit_id').order('ward').order('row_label').order('label'),
       client.from('visits').select('id,display_name,age_years,age_months,sex,level,department,complaint,red_flags,created_at,stage').order('created_at'),
@@ -72,8 +72,8 @@ export const RealtimeBedBoardPage: React.FC = () => {
   useEffect(() => {
     void reload();
     const tick = window.setInterval(() => setNow(Date.now()), 1000);
-    if (!supabase) return () => window.clearInterval(tick);
-    const client = supabase;
+    if (!localApi) return () => window.clearInterval(tick);
+    const client = localApi;
     const channel = client.channel('beds-live')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'beds' }, () => { void reload(); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'visits' }, () => { void reload(); })
@@ -110,11 +110,11 @@ export const RealtimeBedBoardPage: React.FC = () => {
   }, [activeHold, beds, heldBed, heldBedRecord, now, user?.id]);
 
   const hold = async (bed: Bed) => {
-    if (!supabase || !selected) { setMessage('Select a waiting patient before holding a bed.'); return; }
+    if (!localApi || !selected) { setMessage('Select a waiting patient before holding a bed.'); return; }
     setBusy(true);
-    const { data, error } = await supabase.rpc('hold_bed', { p_bed: bed.id, p_name: user?.name ?? 'Staff' });
+    const { data, error } = await localApi.rpc('hold_bed', { p_bed: bed.id, p_name: user?.name ?? 'Staff' });
     setBusy(false);
-    if (error) { setMessage(supabaseRpcMessage(error, 'hold_bed', 'FULL_CODE/supabase/008_staff_workflow_rpcs.sql') ?? 'Could not hold this bed. Refresh and verify staff access.'); return; }
+    if (error) { setMessage(localApiMessage(error) ?? 'Could not hold this bed. Refresh and verify staff access.'); return; }
     if (data !== true) { setMessage('This bed was taken by another staff member or is no longer available.'); return; }
     setHeldBed(bed.id);
     setHeldForVisit(selected.id);
@@ -123,22 +123,22 @@ export const RealtimeBedBoardPage: React.FC = () => {
   };
 
   const cancel = async () => {
-    if (!supabase || !heldBed) return;
+    if (!localApi || !heldBed) return;
     setBusy(true);
-    const { error } = await supabase.rpc('cancel_bed', { p_bed: heldBed });
+    const { error } = await localApi.rpc('cancel_bed', { p_bed: heldBed });
     setBusy(false);
-    if (error) { setMessage(supabaseRpcMessage(error, 'cancel_bed', 'FULL_CODE/supabase/008_staff_workflow_rpcs.sql') ?? 'Could not cancel this hold. Refresh and verify staff access.'); return; }
+    if (error) { setMessage(localApiMessage(error) ?? 'Could not cancel this hold. Refresh and verify staff access.'); return; }
     await reload();
     setHeldBed(''); setHeldForVisit(''); setMessage('Bed hold cancelled.');
   };
 
   const confirm = async () => {
     const visitId = heldForVisit || selectedVisit;
-    if (!supabase || !heldBed || !visitId) { setMessage('Select the patient for this bed hold before confirming.'); return; }
+    if (!localApi || !heldBed || !visitId) { setMessage('Select the patient for this bed hold before confirming.'); return; }
     setBusy(true);
-    const { data, error } = await supabase.rpc('confirm_bed', { p_bed: heldBed, p_visit: visitId });
+    const { data, error } = await localApi.rpc('confirm_bed', { p_bed: heldBed, p_visit: visitId });
     setBusy(false);
-    if (error) { setMessage(supabaseRpcMessage(error, 'confirm_bed', 'FULL_CODE/supabase/008_staff_workflow_rpcs.sql') ?? 'Could not confirm this bed. Refresh and verify staff access.'); setHeldBed(''); setHeldForVisit(''); await reload(); return; }
+    if (error) { setMessage(localApiMessage(error) ?? 'Could not confirm this bed. Refresh and verify staff access.'); setHeldBed(''); setHeldForVisit(''); await reload(); return; }
     if (data !== true) { setMessage('Hold expired or bed assignment failed.'); setHeldBed(''); setHeldForVisit(''); await reload(); return; }
     setHeldBed(''); setHeldForVisit(''); setMessage('Bed confirmed.'); setSelectedVisit(''); await reload();
   };

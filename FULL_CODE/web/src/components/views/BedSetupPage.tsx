@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
+import { localApi } from '../../lib/localApi';
 
 interface BedRow { id: string; ward: string; row_label: string | null; label: string; care_level: string; equipment: string[]; enabled: boolean; status: string; }
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -16,37 +16,37 @@ export const BedSetupPage: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const refresh = useCallback(async () => {
-    if (!supabase) { setMessage('Bed setup requires Supabase configuration.'); return; }
-    const { data, error } = await supabase.from('beds').select('id,ward,row_label,label,care_level,equipment,enabled,status').order('ward').order('label');
+    if (!localApi) { setMessage('Bed setup requires local database API.'); return; }
+    const { data, error } = await localApi.from('beds').select('id,ward,row_label,label,care_level,equipment,enabled,status').order('ward').order('label');
     if (error) { setMessage('Could not load bed setup. Admin access is required.'); return; }
     setBeds((data ?? []) as BedRow[]); setMessage('');
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
   const preview = useMemo(() => Array.from({ length: Math.max(1, Math.min(26, rowCount)) }, (_, rowIndex) => LETTERS[rowIndex]).flatMap(row => Array.from({ length: Math.max(1, Math.min(40, perRow)) }, (_, index) => `${prefix || 'BED'}-${row}${String(index + 1).padStart(2, '0')}`)), [prefix, rowCount, perRow]);
   const addBeds = async (event: React.FormEvent) => {
-    event.preventDefault(); if (!supabase || !ward.trim()) return;
+    event.preventDefault(); if (!localApi || !ward.trim()) return;
     setBusy(true); setMessage('');
     const rows = Array.from({ length: Math.max(1, Math.min(26, rowCount)) }, (_, rowIndex) => LETTERS[rowIndex]);
     const records = rows.flatMap(row => Array.from({ length: Math.max(1, Math.min(40, perRow)) }, (_, index) => ({
       ward: ward.trim().slice(0, 80), row_label: row, label: `${prefix.trim() || 'BED'}-${row}${String(index + 1).padStart(2, '0')}`,
       care_level: care, equipment: equipmentText.split(',').map(value => value.trim()).filter(Boolean), enabled: true, status: 'free',
     })));
-    const { error } = await supabase.from('beds').insert(records);
+    const { error } = await localApi.from('beds').insert(records);
     if (error) setMessage('Could not add beds. Check for duplicate labels or your Admin role.');
-    else { await supabase.from('audit_log').insert({ action: 'bed_block_created', target: ward.trim(), actor_name: 'Admin', details: { count: records.length, care_level: care } }); setMessage(`${records.length} beds added to ${ward.trim()}.`); await refresh(); }
+    else { await localApi.from('audit_log').insert({ action: 'bed_block_created', target: ward.trim(), actor_name: 'Admin', details: { count: records.length, care_level: care } }); setMessage(`${records.length} beds added to ${ward.trim()}.`); await refresh(); }
     setBusy(false);
   };
   const toggle = async (bed: BedRow) => {
-    if (!supabase) return;
+    if (!localApi) return;
     const enabled = !bed.enabled;
-    const { error } = await supabase.from('beds').update({ enabled, ...(enabled && bed.status === 'cleaning' ? { status: 'free' } : {}) }).eq('id', bed.id);
+    const { error } = await localApi.from('beds').update({ enabled, ...(enabled && bed.status === 'cleaning' ? { status: 'free' } : {}) }).eq('id', bed.id);
     if (error) { setMessage('Could not update this bed.'); return; }
-    await supabase.from('audit_log').insert({ action: 'bed_enabled_changed', target: bed.id, actor_name: 'Admin', details: { enabled: !bed.enabled } });
+    await localApi.from('audit_log').insert({ action: 'bed_enabled_changed', target: bed.id, actor_name: 'Admin', details: { enabled: !bed.enabled } });
     await refresh();
   };
 
   const registerRequestedWards = async () => {
-    if (!supabase) return;
+    if (!localApi) return;
     setBusy(true); setMessage('');
     const wards = [
       { ward: 'Emergency Ward', prefix: 'EW', care_level: 'emergency' },
@@ -58,10 +58,10 @@ export const BedSetupPage: React.FC = () => {
       ward: name, row_label: String.fromCharCode(65 + Math.floor(index / 5)), label: `${code}-${String(index + 1).padStart(2, '0')}`,
       care_level, equipment: [], enabled: false, status: 'cleaning',
     })));
-    const { error } = await supabase.from('beds').upsert(slots, { onConflict: 'ward,label', ignoreDuplicates: true });
+    const { error } = await localApi.from('beds').upsert(slots, { onConflict: 'ward,label', ignoreDuplicates: true });
     if (error) setMessage('Could not register the requested bed slots. Check the database schema and Admin access.');
     else {
-      await supabase.from('audit_log').insert({ action: 'bed_slots_prepared_pending_verification', target: 'Emergency Ward, Ward A, Ward B, Ward C', actor_name: 'Admin', details: { requested_slots: 100, missing_rows_only: true } });
+      await localApi.from('audit_log').insert({ action: 'bed_slots_prepared_pending_verification', target: 'Emergency Ward, Ward A, Ward B, Ward C', actor_name: 'Admin', details: { requested_slots: 100, missing_rows_only: true } });
       setMessage('Missing labels were added as disabled slots. Existing rows were preserved; verify each against the physical ward and disable any unverified free row before use.');
       await refresh();
     }

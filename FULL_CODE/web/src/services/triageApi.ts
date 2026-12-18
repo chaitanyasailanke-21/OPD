@@ -1,6 +1,6 @@
 import type { SymptomTagId } from './symptomTagCatalog';
 import { VALID_SYMPTOM_TAG_IDS } from './symptomTagCatalog';
-import { supabase } from '../lib/supabase';
+import { localApi } from '../lib/localApi';
 
 export interface GeminiTagResponse {
   available: boolean;
@@ -39,8 +39,8 @@ export async function fetchGeminiExtraSymptomTags(params: {
   }
 
   try {
-    if (!supabase) throw new Error('Supabase is not configured.');
-    const { data: sessionData } = await supabase.auth.getSession();
+    if (!localApi) throw new Error('Local database API is unavailable.');
+    const { data: sessionData } = await localApi.auth.getSession();
     const accessToken = sessionData.session?.access_token;
     if (!accessToken) throw new Error('Staff session required.');
     const controller = new AbortController();

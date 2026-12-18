@@ -4,19 +4,16 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build && node --env-file-if-exists=.env.local scripts/check-build.mjs",
+    "dev": "vite --port=3000 --host=127.0.0.1",
+    "build": "vite build && node scripts/check-build.mjs",
     "prebuild": "npm run scan:secrets",
     "scan:secrets": "node scripts/secret_scan.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "seed:staff": "node --env-file=.env.local --import tsx scripts/seed_staff.ts",
-    "live:checks": "node --env-file=.env.local --import tsx scripts/live_checks.ts",
     "test": "vitest run"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/leaflet": "^1.9.23",
     "@vitejs/plugin-react": "^6.1.1",

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MapContainer, Marker, Polyline, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { supabase } from '../../lib/supabase';
+import { localApi } from '../../lib/localApi';
 import { getTrafficRoute, type TrafficRoute } from '../../services/trafficRouting';
 
 const HOSPITAL: [number, number] = [
@@ -49,8 +49,8 @@ export const AmbulanceMiniMapCard: React.FC = () => {
   const routeRequestedAt = useRef(new Map<string, number>());
 
   useEffect(() => {
-    if (!supabase) return;
-    const client = supabase;
+    if (!localApi) return;
+    const client = localApi;
     let alive = true;
     const load = async () => {
       const { data } = await client.from('ambulance_trips').select('id,ambulance_no,lat,lng,status,updated_at').neq('status', 'arrived');

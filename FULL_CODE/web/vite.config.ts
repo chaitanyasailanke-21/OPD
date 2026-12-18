@@ -5,6 +5,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // Prevent Vite from reading .env files; local mode uses no project secrets.
+    envDir: false as const,
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
@@ -13,9 +15,9 @@ export default defineConfig(() => {
     },
     server: {
     headers: { 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' },
-      host: '0.0.0.0',
+      host: '127.0.0.1',
       port: 3000,
-      allowedHosts: true as const,
+      proxy: { '/api': 'http://127.0.0.1:8000' },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

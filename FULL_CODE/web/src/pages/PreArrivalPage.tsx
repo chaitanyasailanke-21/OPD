@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { requireSupabase } from '../lib/supabase';
-import { supabaseRpcMessage } from '../services/supabaseRpcMessage';
+import { requireLocalApi } from '../lib/localApi';
+import { localApiMessage } from '../services/localApiMessage';
 import { calcEta } from '../services/ambulanceEta';
 
 const EMERGENCY_TYPES = ['Chest pain', 'Breathing difficulty', 'Injury', 'Pregnancy-related', 'Fever', 'Other'];
@@ -50,7 +50,7 @@ export const PreArrivalPage: React.FC = () => {
     if (honeypot.trim()) { setError('Could not send the arrival details. Please try again or call 108 or 112 first.'); return; }
     setSaving(true);
     try {
-      const client = requireSupabase();
+      const client = requireLocalApi();
       // A high-entropy bearer token authorizes location updates without exposing patient-table reads.
       const trackingToken = locationConsented && location ? makeToken() : null;
       const trackingHash = trackingToken ? await sha256(trackingToken) : null;
@@ -73,7 +73,7 @@ export const PreArrivalPage: React.FC = () => {
       navigate(`/arriving/status/${encodeURIComponent(code)}`);
     } catch (submitError) {
       const hint = submitError && typeof submitError === 'object' && 'code' in submitError
-        ? supabaseRpcMessage(submitError as { code?: string }, 'create_pre_arrival', 'FULL_CODE/supabase/004_prearrival_live_location.sql')
+        ? localApiMessage(submitError as { code?: string })
         : null;
       setError(hint ?? 'Could not send the arrival details. Please try again or call 108 or 112 first.');
     } finally { setSaving(false); }
@@ -113,10 +113,10 @@ export const PreArrivalStatusPage: React.FC = () => {
     let active = true;
     void (async () => {
       try {
-        const { data, error: rpcError } = await requireSupabase().rpc('get_case_status', { p_code: code });
+        const { data, error: rpcError } = await requireLocalApi().rpc('get_case_status', { p_code: code });
         if (!active) return;
         const row = Array.isArray(data) ? data[0] : data;
-        if (rpcError || !row) { setStatus('error'); setMessage(supabaseRpcMessage(rpcError, 'get_case_status', 'FULL_CODE/supabase/008_staff_workflow_rpcs.sql') ?? 'This case code is not available.'); return; }
+        if (rpcError || !row) { setStatus('error'); setMessage(localApiMessage(rpcError) ?? 'This case code is not available.'); return; }
         setStatus('ready');
         setMessage(`Status: ${String(row.stage ?? 'received')}${row.provisional_level ? ` · Provisional level ${String(row.provisional_level)}` : ''}`);
       } catch { if (active) { setStatus('error'); setMessage('Status is temporarily unavailable.'); } }
@@ -138,7 +138,7 @@ export const PreArrivalStatusPage: React.FC = () => {
       const now = Date.now();
       if (now - lastSent < 5000) return;
       lastSent = now;
-      void Promise.resolve(requireSupabase().rpc('update_prearrival_location', { p_code: code, p_token: token, p_lat: position.coords.latitude, p_lng: position.coords.longitude }))
+      void Promise.resolve(requireLocalApi().rpc('update_prearrival_location', { p_code: code, p_token: token, p_lat: position.coords.latitude, p_lng: position.coords.longitude }))
         .then(({ data, error }) => { if (error || data !== true) setLocationMessage('Live location update stopped; staff can use the last position received.'); else setLocationMessage('Your location is being shared with staff.'); })
         .catch(() => setLocationMessage('Location update failed. Check your connection.'));
     }, () => setLocationMessage('Location permission was denied or lost.'), { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });

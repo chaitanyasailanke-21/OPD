@@ -1,0 +1,4 @@
+-r ../web/requirements.txt
+fastapi>=0.115,<1
+uvicorn[standard]>=0.34,<1
+SQLAlchemy>=2.0,<3

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { RefreshCw, Search } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { localApi } from '../../lib/localApi';
 
 interface ArrivalVisit {
   id: string;
@@ -34,13 +34,13 @@ export const ArrivalLogsPage: React.FC = () => {
   const [exitMessage, setExitMessage] = useState('');
 
   const load = async () => {
-    if (!supabase) { setMessage('Arrival logs require an active staff connection.'); setLoading(false); return; }
-    const { data, error } = await supabase.from('visits')
+    if (!localApi) { setMessage('Arrival logs require an active staff connection.'); setLoading(false); return; }
+    const { data, error } = await localApi.from('visits')
       .select('id,display_name,created_at,stage,stage_changed_at,reasons')
       .order('created_at', { ascending: false }).limit(500);
     if (error) { setMessage('Could not load arrival logs. Check the staff session and database policy.'); setLoading(false); return; }
     setRows((data ?? []) as ArrivalVisit[]);
-    const { data: exits, error: exitError } = await supabase.from('visit_exit_logs')
+    const { data: exits, error: exitError } = await localApi.from('visit_exit_logs')
       .select('id,visit_code,patient_name,patient_age,patient_sex,chief_complaint,red_flags,triage_level,department,arrival_at,exit_at,disposition,destination_hospital')
       .order('exit_at', { ascending: false }).limit(500);
     if (exitError) setExitMessage('Exit history needs the transfers and exit-log SQL migration.');
@@ -50,8 +50,8 @@ export const ArrivalLogsPage: React.FC = () => {
 
   useEffect(() => {
     void load();
-    if (!supabase) return;
-    const client = supabase;
+    if (!localApi) return;
+    const client = localApi;
     const channel = client.channel('arrival-logs-live')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'visits' }, () => { void load(); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'visit_exit_logs' }, () => { void load(); })

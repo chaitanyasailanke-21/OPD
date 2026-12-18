@@ -2,28 +2,28 @@ import React from 'react';
 import { BedDouble, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
+import { localApi } from '../../lib/localApi';
 import { DEFAULT_WAIT_CAPS, validateWaitCaps, type QueueWaitCaps } from '../../triage/queueOrder';
 
-/** Admin settings entry point. Configuration is kept server-side in Supabase. */
+/** Admin settings entry point. Configuration is stored in the local SQLite database. */
 export const SettingsPage: React.FC = () => {
   const [caps, setCaps] = useState<QueueWaitCaps>(DEFAULT_WAIT_CAPS);
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
   useEffect(() => {
-    if (!supabase) return;
-    void supabase.from('settings').select('value').eq('key', 'queue_wait_caps').maybeSingle().then(({ data }) => {
+    if (!localApi) return;
+    void localApi.from('settings').select('value').eq('key', 'queue_wait_caps').maybeSingle().then(({ data }) => {
       const value = data?.value as Partial<QueueWaitCaps> | undefined;
       if (value && validateWaitCaps({ ...DEFAULT_WAIT_CAPS, ...value })) setCaps({ ...DEFAULT_WAIT_CAPS, ...value });
     });
   }, []);
   const update = (key: keyof QueueWaitCaps, value: string) => setCaps(current => ({ ...current, [key]: Math.max(1, Math.min(60, Number(value) || 1)) }));
   const saveCaps = async () => {
-    if (!supabase || !validateWaitCaps(caps)) { setMessage('Wait caps must be whole numbers from 1 to 60 minutes.'); return; }
+    if (!localApi || !validateWaitCaps(caps)) { setMessage('Wait caps must be whole numbers from 1 to 60 minutes.'); return; }
     setSaving(true);
-    const { error } = await supabase.from('settings').upsert({ key: 'queue_wait_caps', value: caps });
+    const { error } = await localApi.from('settings').upsert({ key: 'queue_wait_caps', value: caps });
     if (error) setMessage('Could not save wait caps. Confirm Admin access and database setup.');
-    else { await supabase.from('audit_log').insert({ action: 'queue_wait_caps_updated', target: 'queue_wait_caps', details: caps }); setMessage('Queue wait caps saved.'); }
+    else { await localApi.from('audit_log').insert({ action: 'queue_wait_caps_updated', target: 'queue_wait_caps', details: caps }); setMessage('Queue wait caps saved.'); }
     setSaving(false);
   };
   return <main className="mx-auto max-w-4xl space-y-5">
@@ -33,7 +33,7 @@ export const SettingsPage: React.FC = () => {
         <h1 className="text-xl font-semibold text-text">Admin settings</h1>
       </div>
       <p className="mt-2 text-sm text-text-muted">
-        Staff access is managed through Supabase Auth. This app does not create accounts or expose patient data controls here.
+        Staff access is managed through local staff authentication. This app does not create accounts or expose patient data controls here.
       </p>
     </header>
 

@@ -1,6 +1,5 @@
-﻿/**
- * Staff ID is mapped to a Supabase internal email; the password is sent only to Supabase Auth.
- * 5 failed attempts → 15-minute client lockout, in addition to Supabase rate limits.
+/**
+ * Staff IDs authenticate against the local API; five failures trigger a 15-minute lockout.
  */
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";

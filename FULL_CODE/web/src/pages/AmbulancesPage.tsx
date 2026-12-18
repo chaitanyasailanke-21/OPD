@@ -13,7 +13,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { Plus, Copy, Check, Clock, ChevronRight } from "lucide-react";
 import { getTrafficRoute, type TrafficRoute } from "../services/trafficRouting";
 import { useHospital } from "../context/HospitalContext";
-import { supabase } from "../lib/supabase";
+import { localApi } from "../lib/localApi";
 import { createDriverTrip } from "../services/driverTripService";
 import { ArrivingPanel } from "../components/views/ArrivingPanel";
 
@@ -97,13 +97,13 @@ export const AmbulancesPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!supabase) return;
-    const client = supabase;
+    if (!localApi) return;
+    const client = localApi;
     let active = true;
     const reload = async () => {
       const { data, error } = await client.from('ambulance_trips').select('id,ambulance_no,patient_ref,status,lat,lng,updated_at,created_at');
       if (!active || error || !data) return;
-      setTrips(data.flatMap(row => {
+      setTrips(data.flatMap((row: Record<string, any>) => {
         if (row.lat == null || row.lng == null) return [];
         const status: AmbulanceStatus = row.status === 'arrived' ? 'arrived' : row.status === 'requested' || row.status === 'accepted' ? 'dispatched' : row.status === 'nearby' ? 'nearby' : 'en_route';
         return [{ id: row.id, ambNumber: row.ambulance_no, patientRef: row.patient_ref, status,
@@ -160,7 +160,7 @@ export const AmbulancesPage: React.FC = () => {
       setAmbNumber("");
       setPatientRef("");
     } catch {
-      setCreateError("Could not create the trip. Check your staff session and Supabase setup.");
+      setCreateError("Could not create the trip. Check your staff session and local database.");
     } finally { setCreating(false); }
   }
 
@@ -172,9 +172,9 @@ export const AmbulancesPage: React.FC = () => {
   }
 
   async function markArrived(tripId: string) {
-    if (!supabase) return;
-    const { error } = await supabase.from('ambulance_trips').update({ status: 'arrived', updated_at: new Date().toISOString() }).eq('id', tripId);
-    if (error) setCreateError('Could not update the trip. Check your staff session and Supabase setup.');
+    if (!localApi) return;
+    const { error } = await localApi.from('ambulance_trips').update({ status: 'arrived', updated_at: new Date().toISOString() }).eq('id', tripId);
+    if (error) setCreateError('Could not update the trip. Check your staff session and local database.');
   }
 
   return (

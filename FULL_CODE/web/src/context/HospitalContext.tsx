@@ -1,4 +1,4 @@
-﻿import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { 
   AcuityPriority, 
   AuditLogEntry, 
@@ -23,7 +23,7 @@ import {
 import { HOSPITAL_METRICS_BASELINE } from '../data/mockData';
 import type { TriageRawResult } from '../triage/intake';
 import { useAuth } from './AuthContext';
-import { requireSupabase, supabase } from '../lib/supabase';
+import { requireLocalApi, localApi } from '../lib/localApi';
 
 interface HospitalContextType {
   activeRole: UserRole;
@@ -71,7 +71,7 @@ interface HospitalContextType {
     decision?: 'confirm' | 'override';
     overridePriority?: AcuityPriority;
     decisionReason?: string;
-  }) => Promise<string>; // returns created Supabase visit id
+  }) => Promise<string>; // returns created local visit id
   createTransferRequest: (data: {
     patientId: string;
     patientName: string;
@@ -207,9 +207,9 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
   const refreshPatients = async () => {
     setIsLoadingPatients(true);
     try {
-      const { data, error } = await requireSupabase().from('visits').select('*').order('created_at', { ascending: false });
+      const { data, error } = await requireLocalApi().from('visits').select('*').order('created_at', { ascending: false });
       if (error) throw error;
-      setPatients((data ?? []).map(row => ({
+      setPatients((data ?? []).map((row: Record<string, any>) => ({
         id: row.id, mrn: row.id, name: row.display_name || 'Name not recorded', age: row.age_years ?? 0,
         gender: row.sex === 'F' ? 'Female' : row.sex === 'M' ? 'Male' : 'Other',
         department: row.department || 'Emergency', arrivalTime: row.created_at, chiefComplaint: row.complaint || '',
@@ -223,7 +223,7 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       });
     } catch (err: unknown) {
       setPatients([]);
-      setPatientSourceMeta({ source: 'unavailable', timestamp: new Date().toISOString(), isLive: false, error: err instanceof Error ? err.message : 'Supabase request failed' });
+      setPatientSourceMeta({ source: 'unavailable', timestamp: new Date().toISOString(), isLive: false, error: err instanceof Error ? err.message : 'Local database request failed' });
     } finally {
       setIsLoadingPatients(false);
     }
@@ -244,9 +244,9 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
   const refreshBeds = async () => {
     setIsLoadingBeds(true);
     try {
-      const { data, error } = await requireSupabase().from('beds').select('*').order('ward').order('label');
+      const { data, error } = await requireLocalApi().from('beds').select('*').order('ward').order('label');
       if (error) throw error;
-      setBeds((data ?? []).map(row => ({
+      setBeds((data ?? []).map((row: Record<string, any>) => ({
         id: row.id, code: row.label, ward: row.ward, careLevel: row.care_level || 'General Medical',
         specialty: 'General', equipment: row.equipment || [],
         status: ({ free: 'Available', held: 'Reserved', occupied: 'Occupied', cleaning: 'Cleaning' } as const)[row.status as 'free' | 'held' | 'occupied' | 'cleaning'] || 'Unknown/Stale',
@@ -256,7 +256,7 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       setBedSourceMeta({ source: 'live_backend', timestamp: new Date().toISOString(), isLive: true });
     } catch (err: unknown) {
       setBeds([]);
-      setBedSourceMeta({ source: 'unavailable', timestamp: new Date().toISOString(), isLive: false, error: err instanceof Error ? err.message : 'Supabase request failed' });
+      setBedSourceMeta({ source: 'unavailable', timestamp: new Date().toISOString(), isLive: false, error: err instanceof Error ? err.message : 'Local database request failed' });
     } finally {
       setIsLoadingBeds(false);
     }
@@ -277,9 +277,9 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
   const refreshQueues = async () => {
     setIsLoadingQueues(true);
     try {
-      const { data, error } = await requireSupabase().from('visits').select('*').order('created_at', { ascending: true });
+      const { data, error } = await requireLocalApi().from('visits').select('*').order('created_at', { ascending: true });
       if (error) throw error;
-      setQueues((data ?? []).map(row => ({
+      setQueues((data ?? []).map((row: Record<string, any>) => ({
         id: row.id, token: row.id.slice(0, 8), queueType: 'OPD', patientId: row.id,
         patientName: row.display_name || 'Name not recorded', priority: Number(String(row.level || '3').replace(/\D/g, '')) || 3,
         arrivalTime: row.created_at, stage: row.stage === 'called' || row.stage === 'with_doctor' ? 'In Consultation' : row.stage === 'completed' ? 'Completed' : 'Waiting Call',
@@ -290,7 +290,7 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       setQueueSourceMeta({ source: 'live_backend', timestamp: new Date().toISOString(), isLive: true });
     } catch (err: unknown) {
       setQueues([]);
-      setQueueSourceMeta({ source: 'unavailable', timestamp: new Date().toISOString(), isLive: false, error: err instanceof Error ? err.message : 'Supabase request failed' });
+      setQueueSourceMeta({ source: 'unavailable', timestamp: new Date().toISOString(), isLive: false, error: err instanceof Error ? err.message : 'Local database request failed' });
     } finally {
       setIsLoadingQueues(false);
     }
@@ -383,7 +383,7 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
     logAction('Bed Status Change', `Bed status updated to "${status}" for bed ID ${bedId}`, { referenceId: bedId });
     notify('Bed Status Updated', `Bed ${bedId} updated to "${status}"`, 'info');
 
-    if (supabase) void supabase.from('beds').update({ status: ({ Available: 'free', Occupied: 'occupied', Cleaning: 'cleaning', Reserved: 'held' } as const)[status as 'Available' | 'Occupied' | 'Cleaning' | 'Reserved'] || 'free' }).eq('id', bedId);
+    if (localApi) void localApi.from('beds').update({ status: ({ Available: 'free', Occupied: 'occupied', Cleaning: 'cleaning', Reserved: 'held' } as const)[status as 'Available' | 'Occupied' | 'Cleaning' | 'Reserved'] || 'free' }).eq('id', bedId);
   };
 
   const reserveBed = (bedId: string, patientName: string) => {
@@ -401,7 +401,7 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
     logAction('Bed Status Change', `Reserved bed ID ${bedId} for patient ${patientName}`, { referenceId: bedId });
     notify('Bed Successfully Reserved', `Reserved bed ${bedId} for ${patientName}`, 'success');
 
-    if (supabase) void supabase.rpc('hold_bed', { p_bed: bedId, p_name: patientName });
+    if (localApi) void localApi.rpc('hold_bed', { p_bed: bedId, p_name: patientName });
   };
 
   const reviewTriage = (
@@ -451,12 +451,12 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       return p;
     }));
 
-    if (supabase) {
+    if (localApi) {
       const nextLevel = decision === 'override' && overridePriority ? String(overridePriority) : String(resultingPriority);
-      void supabase.from('visits').update({
+      void localApi.from('visits').update({
         level: nextLevel, overridden: decision === 'override', override_reason: decision === 'override' ? savedReason : null,
       }).eq('id', patientId);
-      void supabase.from('audit_log').insert({
+      void localApi.from('audit_log').insert({
         actor_name: actorLabel, action: decision === 'override' ? 'triage_override' : 'triage_accepted', target: patientId,
         details: { level: nextLevel, reason: savedReason },
       });
@@ -592,7 +592,7 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       journey: journeyEvents,
     };
 
-    const client = requireSupabase();
+    const client = requireLocalApi();
     const safePregnancy = data.gender === 'Male' ? 'no' : data.pregnant ?? 'unknown';
     const { error: insertError } = await client.from('visits').insert({
       // visit_code is an optional later migration; reasons.visit_code works on the base schema too.
@@ -611,9 +611,9 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
     });
     if (insertError) {
       const code = (insertError as { code?: string }).code;
-      if (code === '42501') throw new Error('Your staff session does not have permission to save visits. Sign out and back in, then verify the Nurse/Admin role in Supabase.');
-      if (code === '42703' || code === '42P01') throw new Error('The Supabase schema is missing a required visit field. Apply the project SQL migrations, then retry.');
-      throw new Error('Supabase rejected the visit save. Check that the staff session is active and the visits schema is up to date.');
+      if (code === '403') throw new Error('Your local staff role cannot save this visit.');
+      if (code === '400') throw new Error('The local database rejected one or more visit fields.');
+      throw new Error('Could not save the visit to the local database. Check that the local service is running.');
     }
     const { error: auditError } = await client.from('audit_log').insert({
       actor_name: actorLabel, action: data.decision === 'override' ? 'triage_override' : data.decision === 'confirm' ? 'triage_accepted' : 'triage_recommendation',
@@ -745,8 +745,8 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
 
     const queueItem = queues.find(item => item.id === queueId);
     const visitId = queueItem?.patientId;
-    if (supabase && visitId && /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(visitId)) {
-      void supabase.rpc('set_visit_stage', { p_visit: visitId, p_stage: ({ 'Waiting Call': 'waiting', 'In Consultation': 'with_doctor', 'Under Investigation': 'called', 'Awaiting Bed': 'in_bed', Completed: 'completed', Cancelled: 'left' } as const)[nextStage], p_actor_name: actorLabel })
+    if (localApi && visitId && /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(visitId)) {
+      void localApi.rpc('set_visit_stage', { p_visit: visitId, p_stage: ({ 'Waiting Call': 'waiting', 'In Consultation': 'with_doctor', 'Under Investigation': 'called', 'Awaiting Bed': 'in_bed', Completed: 'completed', Cancelled: 'left' } as const)[nextStage], p_actor_name: actorLabel })
         .then(({ error }) => { if (error) { notify('Queue stage was not saved', 'Refresh and check the visit stage before retrying.', 'error'); void refreshQueues(); } });
     }
   };
@@ -797,9 +797,9 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
     }
 
     const visitId = target?.patientId;
-    if (supabase && visitId && /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(visitId)) {
+    if (localApi && visitId && /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(visitId)) {
       const nextStage = action === 'complete' ? 'completed' : action === 'cancel' ? 'left' : action === 'in_progress' ? 'with_doctor' : null;
-      if (nextStage) void supabase.rpc('set_visit_stage', { p_visit: visitId, p_stage: nextStage, p_actor_name: actorLabel })
+      if (nextStage) void localApi.rpc('set_visit_stage', { p_visit: visitId, p_stage: nextStage, p_actor_name: actorLabel })
         .then(({ error }) => { if (error) { notify('Queue stage was not saved', 'Refresh and check the visit stage before retrying.', 'error'); void refreshQueues(); } });
     }
   };

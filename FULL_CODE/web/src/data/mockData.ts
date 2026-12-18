@@ -1,6 +1,6 @@
 /**
  * Live-data defaults for HospitalContext.
- * Collections begin empty and populate from Supabase.
+ * Collections begin empty and load from the local SQLite service.
  */
 import type {
   Bed, ForecastPoint, HospitalAlert, HourlyInflow, LabSample,

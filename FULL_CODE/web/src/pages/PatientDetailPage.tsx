@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
+import { localApi } from '../lib/localApi';
 
 interface VisitRow { id: string; display_name: string | null; age_years: number | null; age_months: number | null; sex: string | null; level: string | null; department: string | null; complaint: string; vitals: Record<string, unknown>; red_flags: string[]; reasons: unknown; rule_ids: string[]; stage: string; stage_changed_at: string; stage_changed_by_name: string | null; bed_id: string | null; visit_notes: string; created_at: string; }
 interface AuditRow { id: number; at: string; actor_name: string | null; action: string; details: unknown; }
@@ -15,8 +15,8 @@ export const PatientDetailPage: React.FC = () => {
   useEffect(() => {
     let active = true;
     void (async () => {
-      if (!supabase) { setMessage('Patient records are unavailable until Supabase is configured.'); return; }
-      const client = supabase;
+      if (!localApi) { setMessage('Patient records are unavailable until local database API is ready.'); return; }
+      const client = localApi;
       const { data, error } = await client.from('visits').select('id,display_name,age_years,age_months,sex,level,department,complaint,vitals,red_flags,reasons,rule_ids,stage,stage_changed_at,stage_changed_by_name,bed_id,visit_notes,created_at').eq('id', id).maybeSingle();
       if (!active) return;
       if (error || !data) { setMessage('Visit not found or staff access is unavailable.'); return; }
@@ -31,9 +31,9 @@ export const PatientDetailPage: React.FC = () => {
     return () => { active = false; };
   }, [id]);
   const saveNotes = async () => {
-    if (!supabase || !visit) return;
+    if (!localApi || !visit) return;
     setSaving(true);
-    const client = supabase;
+    const client = localApi;
     const { error } = await client.from('visits').update({ visit_notes: notes.slice(0, 4000) }).eq('id', visit.id);
     if (error) setMessage('Could not save notes.'); else { setMessage('Notes saved.'); setVisit({ ...visit, visit_notes: notes.slice(0, 4000) }); }
     setSaving(false);
