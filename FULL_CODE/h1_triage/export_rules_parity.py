@@ -52,10 +52,15 @@ def main() -> None:
                 "redFlags": decision.red_flags,
             },
         })
-    dest = ROOT / "src" / "test-data" / "parity.json"
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"Exported {len(result)} rows: {dest.relative_to(ROOT)}")
+    payload = json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n"
+    destinations = [
+        ROOT / "FULL_CODE" / "legacy-src" / "test-data" / "parity.json",
+        ROOT / "FULL_CODE" / "web" / "src" / "test-data" / "parity.json",
+    ]
+    for dest in destinations:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(payload, encoding="utf-8")
+        print(f"Exported {len(result)} rows: {dest.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
