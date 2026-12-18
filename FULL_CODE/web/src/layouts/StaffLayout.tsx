@@ -461,17 +461,15 @@ export const StaffLayout: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-text antialiased">
-      <div className="flex-1 flex overflow-hidden">
-        <Sidebar />
+    <div className="min-h-screen flex bg-background text-text antialiased">
+      <Sidebar />
 
-        <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-          <StaffHeader onQuickTriage={() => setQuickTriageOpen(true)} />
-          <main className="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto">
-            <Outlet />
-          </main>
-          <ClinicalFooter />
-        </div>
+      <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+        <StaffHeader onQuickTriage={() => setQuickTriageOpen(true)} />
+        <main className="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto">
+          <Outlet />
+        </main>
+        <ClinicalFooter />
       </div>
 
       {/* Global overlays */}

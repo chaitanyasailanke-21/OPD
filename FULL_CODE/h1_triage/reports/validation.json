@@ -6,86 +6,86 @@
     "validation_end": "2026-08-29"
   },
   "score": {
-    "primary_score": 0.570597,
+    "primary_score": 0.581008,
     "primary_score_range": "[-0.6, 1.0], higher is better",
-    "emergency_recall": 0.911628,
+    "emergency_recall": 0.84186,
     "n_true_emergencies": 215,
-    "n_missed_emergencies": 19,
+    "n_missed_emergencies": 34,
     "missed_emergency_examples": [
       "OPD-HK7FZKA9",
       "OPD-GOAR0V3X",
       "OPD-8PC0HW5K",
+      "OPD-UES59HUM",
       "OPD-DKLNSN6Y",
-      "OPD-VKQ5CFHK",
+      "OPD-NIWMTWHO",
+      "OPD-ZKOZVPHJ",
+      "OPD-D0FY0WO7",
       "OPD-TQUJ65QN",
-      "OPD-GZ8T2MV0",
-      "OPD-OUGTY5L0",
-      "OPD-WZN0POA8",
-      "OPD-WCLN97ML"
+      "OPD-THIZ1TLM"
     ],
-    "normalised_safety_score": 0.428371,
-    "team_cost": 4676.5,
+    "normalised_safety_score": 0.471642,
+    "team_cost": 4322.5,
     "reference_cost_all_level4": 8181.0,
-    "mean_cost_per_case": 0.845202,
-    "department_accuracy": 0.681345,
-    "red_flag_micro_f1": 0.631148,
-    "red_flag_precision": 0.65812,
-    "red_flag_recall": 0.606299,
-    "exact_level_accuracy_non_abstained": 0.554108,
+    "mean_cost_per_case": 0.781222,
+    "department_accuracy": 0.682731,
+    "red_flag_micro_f1": 0.613779,
+    "red_flag_precision": 0.653333,
+    "red_flag_recall": 0.57874,
+    "exact_level_accuracy_non_abstained": 0.547189,
     "n_scored": 5533,
     "n_missing_predictions": 0,
     "missing_prediction_examples": [],
-    "n_abstain": 1236,
-    "n_abstain_on_unassessable": 26,
+    "n_abstain": 553,
+    "n_abstain_on_unassessable": 99,
     "n_unassessable_in_truth": 99,
-    "n_under_triage_non_emergency": 279,
-    "n_over_triage": 1615,
+    "n_under_triage_non_emergency": 299,
+    "n_over_triage": 1914,
     "cost_breakdown": {
-      "missed_emergencies": 380.0,
-      "under_triage_non_emergency": 566.0,
-      "over_triage": 2115.0,
-      "abstain": 1615.5
+      "missed_emergencies": 680.0,
+      "under_triage_non_emergency": 612.0,
+      "over_triage": 2402.0,
+      "abstain": 628.5
     },
     "confusion_true_by_pred": {
       "1": {
-        "1": 1,
-        "2": 3,
-        "3": 1,
+        "1": 8,
+        "2": 8,
+        "3": 0,
         "4": 0,
         "5": 0,
-        "ABSTAIN": 15
+        "ABSTAIN": 4
       },
       "2": {
-        "1": 0,
-        "2": 58,
-        "3": 5,
-        "4": 12,
+        "1": 2,
+        "2": 124,
+        "3": 8,
+        "4": 25,
         "5": 1,
-        "ABSTAIN": 119
+        "ABSTAIN": 35
       },
       "3": {
         "1": 1,
-        "2": 231,
-        "3": 406,
-        "4": 230,
-        "5": 4,
-        "ABSTAIN": 174
+        "2": 314,
+        "3": 412,
+        "4": 258,
+        "5": 7,
+        "ABSTAIN": 54
       },
       "4": {
-        "1": 4,
-        "2": 236,
-        "3": 173,
-        "4": 1515,
-        "5": 45,
-        "ABSTAIN": 510
+        "1": 1,
+        "2": 318,
+        "3": 147,
+        "4": 1776,
+        "5": 34,
+        "ABSTAIN": 207
       },
       "5": {
-        "1": 3,
-        "2": 85,
-        "3": 76,
-        "4": 806,
-        "5": 401,
-        "ABSTAIN": 418
+        "1": 0,
+        "2": 42,
+        "3": 85,
+        "4": 1004,
+        "5": 405,
+        "ABSTAIN": 253
       }
     },
     "weights": {
@@ -186,7 +186,7 @@
     }
   },
   "rates": {
-    "predicted_strict_level_1_2": 0.11241641062714622,
+    "predicted_strict_level_1_2": 0.1478402313392373,
     "true_emergency": 0.03885776251581421
   },
   "fairness": [
@@ -195,42 +195,42 @@
       "n": 223,
       "n_emergencies": 17,
       "emergency_recall": 1.0,
-      "over_triage_rate": 0.6068
+      "over_triage_rate": 0.6117
     },
     {
       "group": "age=2-14",
       "n": 696,
       "n_emergencies": 27,
-      "emergency_recall": 0.963,
-      "over_triage_rate": 0.1644
+      "emergency_recall": 0.8519,
+      "over_triage_rate": 0.1898
     },
     {
       "group": "age=15-59",
       "n": 3743,
       "n_emergencies": 119,
-      "emergency_recall": 0.8908,
-      "over_triage_rate": 0.0585
+      "emergency_recall": 0.8151,
+      "over_triage_rate": 0.082
     },
     {
       "group": "age=60+",
       "n": 871,
       "n_emergencies": 52,
-      "emergency_recall": 0.9038,
-      "over_triage_rate": 0.138
+      "emergency_recall": 0.8462,
+      "over_triage_rate": 0.1538
     },
     {
       "group": "sex=M",
       "n": 2572,
       "n_emergencies": 107,
-      "emergency_recall": 0.9252,
-      "over_triage_rate": 0.1018
+      "emergency_recall": 0.8318,
+      "over_triage_rate": 0.1225
     },
     {
       "group": "sex=F",
       "n": 2952,
       "n_emergencies": 108,
-      "emergency_recall": 0.8981,
-      "over_triage_rate": 0.1086
+      "emergency_recall": 0.8519,
+      "over_triage_rate": 0.1315
     },
     {
       "group": "sex=Other",
@@ -243,25 +243,26 @@
       "group": "complaint_style=English",
       "n": 2980,
       "n_emergencies": 93,
-      "emergency_recall": 0.9247,
-      "over_triage_rate": 0.1063
+      "emergency_recall": 0.871,
+      "over_triage_rate": 0.1167
     },
     {
       "group": "complaint_style=Hinglish",
       "n": 2290,
       "n_emergencies": 107,
-      "emergency_recall": 0.9065,
-      "over_triage_rate": 0.1067
+      "emergency_recall": 0.8411,
+      "over_triage_rate": 0.1411
     },
     {
       "group": "complaint_style=Devanagari",
       "n": 263,
       "n_emergencies": 15,
-      "emergency_recall": 0.8667,
-      "over_triage_rate": 0.0806
+      "emergency_recall": 0.6667,
+      "over_triage_rate": 0.125
     }
   ],
   "fairness_gap_notes": [
+    "age=2-14 recall is more than 0.05 below best group",
     "age=15-59 recall is more than 0.05 below best group",
     "age=60+ recall is more than 0.05 below best group",
     "sex=M recall is more than 0.05 below best group",
