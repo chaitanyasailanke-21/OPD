@@ -33,6 +33,8 @@ function Copy-PackageTree([string]$source, [string]$destination, [string]$relati
         'data', '__pycache__', '.pytest_cache', '.mypy_cache', '.ruff_cache', '.ipynb_checkpoints'
       )) { continue }
       if ($item.Name -match '^\.venv($|[-_])' -or $item.Name -in @('venv', 'env')) { continue }
+      if ($normalizedRelative -match '^FULL_CODE\\docs\\(audit|reports)(\\|$)') { continue }
+      if ($normalizedRelative -match '^FULL_CODE\\docs\\project\\audits(\\|$)') { continue }
       # Keep Python model code, but omit generated model bundles and the old Vercel runtime copy.
       if ($normalizedRelative -match '(^|\\)(portable_model|model_artifacts|_h1_runtime)(\\|$)') { continue }
       if ($item.Name -eq 'models' -and $normalizedRelative -ne 'FULL_CODE\\h1_triage\\models') { continue }
@@ -48,6 +50,7 @@ function Copy-PackageTree([string]$source, [string]$destination, [string]$relati
     if ($normalizedRelative -eq 'submission\\sample_submission.csv') { continue }
     if ($normalizedRelative -match '(^|\\)submission_candidate(\\|$)') { continue }
     if ($normalizedRelative -match 'FULL_CODE\\h1_triage\\reports\\.*\.csv$') { continue }
+    if ($normalizedRelative -eq 'FULL_CODE\\docs\\project\\MASTER PROMPT.txt') { continue }
     if ($normalizedRelative -match '(^|\\)(score[^\\]*\.json|valid_truth\.csv|valid_predictions\.csv)$') { continue }
     Copy-Item -LiteralPath $item.FullName -Destination (Join-Path $destination $item.Name)
   }
