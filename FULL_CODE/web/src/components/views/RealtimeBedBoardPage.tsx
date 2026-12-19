@@ -145,7 +145,7 @@ export const RealtimeBedBoardPage: React.FC = () => {
 
   return <main className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface-muted px-3 py-2 text-xs">
-      <span className="font-medium text-text">Decision support only. A clinician decides.</span>
+      <span className="font-medium text-text">A clinician decides.</span>
       <span className="inline-flex items-center gap-1 text-text-muted"><Clock size={13}/>Bed holds expire after 90 seconds</span>
     </div>
 
@@ -212,6 +212,6 @@ export const RealtimeBedBoardPage: React.FC = () => {
         </div>
       </div>}
     </section>}
-    <p className="text-[10px] text-text-muted">Select a waiting patient, then choose a free bed. Occupied beds open the patient record. Decision support only. A clinician decides.</p>
+    <p className="text-[10px] text-text-muted">Select a waiting patient, then choose a free bed. Occupied beds open the patient record. A clinician decides.</p>
   </main>;
 };

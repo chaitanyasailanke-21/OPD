@@ -84,7 +84,7 @@ def evaluate_red_flags(
         fired.append("RF_SEVERE_BLEEDING")
 
     # 7. RF_PREGNANCY_BLEEDING
-    if has("rf_pregnancy_bleeding") and (preg or has("ctx_pregnancy")):
+    if not sex_m and has("rf_pregnancy_bleeding") and (preg or has("ctx_pregnancy")):
         fired.append("RF_PREGNANCY_BLEEDING")
 
     # 8. RF_ECLAMPSIA_SIGNS
@@ -95,7 +95,7 @@ def evaluate_red_flags(
     # independently prove the primer's pregnancy-specific eclampsia criterion.
 
     # 9. RF_REDUCED_FETAL_MOVEMENT
-    if has("rf_reduced_fetal_movement") and (preg or has("ctx_pregnancy")):
+    if not sex_m and has("rf_reduced_fetal_movement") and (preg or has("ctx_pregnancy")):
         fired.append("RF_REDUCED_FETAL_MOVEMENT")
 
     # 10. RF_POISONING

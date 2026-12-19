@@ -38,7 +38,7 @@ export function LegalLayout({ title, version, lastUpdated, sections = [], childr
           <article className="legal-content flex-1 space-y-8">{children}</article>
         </div>
         <footer className="mt-12 pt-6 border-t border-[#CBD5E1]">
-          <p className="text-sm text-[#5B6B7F]">Decision support only. A clinician decides.</p>
+          <p className="text-sm text-[#5B6B7F]">A clinician decides.</p>
         </footer>
       </div>
       <style>{`@media print{.no-print{display:none!important}.legal-content{max-width:100%}}`}</style>

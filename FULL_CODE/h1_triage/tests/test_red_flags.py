@@ -26,6 +26,24 @@ def test_hinglish_breathing_emergency_is_flagged():
     assert english_decision.triage_level == 2
 
 
+def test_common_english_and_devanagari_breathing_phrases_are_flagged():
+    for complaint in (
+        "shortness of breath", "laboured breathing", "cannot catch breath",
+        "सांस लेने में दिक्कत",
+    ):
+        _, flags, decision = _decision(complaint)
+        assert "RF_RESP_DISTRESS" in flags, (complaint, flags)
+        assert decision.triage_level <= 2
+
+
+def test_active_seizure_phrasing_is_level_one_but_resolved_fit_stays_level_two():
+    for complaint in ("having a seizure now", "seizure happening now", "fits happening now"):
+        features, flags, decision = _decision(complaint)
+        assert "RF_SEIZURE" in flags
+        assert features["l1_active_convulsions"] == 1.0
+        assert decision.triage_level == 1
+
+
 def test_pregnancy_danger_signs_flag_even_below_the_bp_cutoff_example():
     _, flags, decision = _decision(
         "pregnant with headache, blurred vision and BP 150/100",
@@ -34,6 +52,24 @@ def test_pregnancy_danger_signs_flag_even_below_the_bp_cutoff_example():
 
     assert "RF_ECLAMPSIA_SIGNS" in flags
     assert decision.triage_level == 2
+
+
+def test_eclampsia_detection_uses_pregnancy_context_in_the_complaint():
+    features = extract(
+        chief_complaint="pregnant with severe headache and blurry vision",
+        age_years=28, sex="F", pregnant="N",
+    )
+    flags = evaluate_red_flags(features, clean(), age=28, sex="F")
+    decision = evaluate(clean(), flags, features, age=28)
+    assert "RF_ECLAMPSIA_SIGNS" in flags
+    assert decision.triage_level == 2
+
+
+def test_vaginal_bleeding_is_pregnancy_gated_and_male_excluded():
+    for sex, pregnant, should_flag in (("F", "Y", True), ("F", "N", False), ("M", "Y", False)):
+        features = extract(chief_complaint="vaginal bleeding", age_years=28, sex=sex, pregnant=pregnant)
+        flags = evaluate_red_flags(features, clean(), age=28, sex=sex, pregnant=pregnant)
+        assert ("RF_PREGNANCY_BLEEDING" in flags) is should_flag
 
 
 def test_dengue_warning_signs_follow_primer_duration_and_alternate_source_checks():

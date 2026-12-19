@@ -1,44 +1,77 @@
-# Chandrapuri Hospital Triage
+# OPD Triage Assistant
 
-This project contains an H1 triage submission and a hospital staff demo. The model suggests urgency, department and red flags from an intake. A nurse or clinician makes every care decision.
+**Zenith 2K26 · Use case H1**
 
-**Team:** ZE26H31\
-**Use case:** H1 — OPD Triage Assistant\
-**Required archive name:** `ZE26H31_H1.zip`
+This project combines an H1 triage submission with a local hospital staff app. The app helps staff record an intake, view a triage suggestion, manage the visit queue and beds, and keep local visit and exit logs.
 
-## Challenge entry
+> The project uses synthetic hackathon data. It is a prototype, not clinically validated. A qualified clinician makes every care decision. Do not use it for real patients.
 
-The organizer asks for one zip named `<teamID>_H1.zip`. It must include three required parts: this `README.md`, `submission/H1_predictions.csv`, and the complete `FULL_CODE/` folder. Keep `.gitignore` at the root too. The CSV is already committed; do not substitute a validation file for it.
+## What it does
 
-The time split is fixed by the data pack: labelled training visits are 2026-08-03 to 2026-08-29; hidden test visits are 2026-08-30 to 2026-09-09. Do not use hidden test labels or tune on test rows. The scorer weights safety 60%, emergency recall 20%, department accuracy 10%, and red-flag F1 10%. It penalizes a missed emergency much more than over-triage.
+- Collects patient age, sex, pregnancy status, symptoms, history, medicines and vital signs.
+- Shows a suggested triage level, department, red flags and reasons when the local H1 model is available.
+- Applies visible vital-sign safety rules and sends unassessable or unavailable cases for nurse review.
+- Lets staff manage queues, doctor availability, beds, ambulance trip records, transfers, patients and logs.
+- Includes a validated 8,872-row `submission/H1_predictions.csv` and the portable model used to generate it.
 
-The CSV must have these columns: `visit_id`, `triage_level`, `department`, `red_flags`, `confidence`. It needs one unique row per test visit. Levels are 1–5 or `ABSTAIN`; department is one of the 13 official names and may be blank only for ABSTAIN. Red flags are official `RF_` codes separated by semicolons. Confidence is between 0 and 1.
+The app's triage model is advisory. It cannot diagnose or independently admit, discharge, transfer or delay care.
 
-Check the output format with the official loader from the repository root:
+## How the project is organized
 
-```powershell
-python -c "from FULL_CODE.h1_triage.official_evaluate import load_submission; print(load_submission('submission/H1_predictions.csv').shape)"
+```text
+FULL_CODE/web/       React and TypeScript staff app
+FULL_CODE/backend/   Local FastAPI service and SQLite database setup
+FULL_CODE/h1_triage/ Python H1 training, inference and evaluation code
+submission/          H1 predictions submission directory
 ```
 
-Do not score against hidden test labels. Use only the organizer’s allowed development/validation procedure. Current model provenance and conflicting historical validation reports are documented in `FULL_CODE/h1_triage/MODEL_PROVENANCE.md`; do not quote a score until those reports have been reconciled.
+The browser talks to FastAPI on this computer. FastAPI stores operational records in SQLite at:
 
-## Rebuild the local triage model
+```text
+%LOCALAPPDATA%\ChandrapuriHospital\hospital.db
+```
 
-The model bundle is intentionally not part of the source package. The local API returns an explicit “model unavailable” response until the portable model exists. Copy the organizer-provided H1 data pack into the local, git-ignored `data/` directory, including `intake_train.csv`, `train_labels.csv`, `intake_test.csv`, `departments.csv`, and `red_flag_codes.csv`, then build the portable model:
+The local workflow does not use Supabase or send complaint text to an external AI service. The app can show map tiles when internet access is available, but local road routing and live traffic estimates are not configured.
+
+## Run the staff app on Windows
+
+Supported and observed local toolchain: Python 3.13.17 and Node.js 24.18.0 with npm 12.2.2. Install those versions (or newer compatible patch releases), then extract the organizer-provided `H1_OPD_Triage_Assistant.zip`. The archive contains synthetic data and the organizer evaluator; keep it out of Git. From the project root, for example:
+
+```powershell
+Expand-Archive "$env:USERPROFILE\Downloads\H1_OPD_Triage_Assistant.zip" -DestinationPath .\challenge-pack -Force
+$packRoot = (Resolve-Path .\challenge-pack\H1_OPD_Triage_Assistant).Path
+$dataDir = Join-Path $packRoot 'data'
+```
+
+The extracted data folder must contain `intake_train.csv`, `train_labels.csv`, `intake_test.csv`, `departments.csv`, and `red_flag_codes.csv`. If the archive extracts to a differently named top-level directory, set `$dataDir` to that directory's `data` folder.
+
+Install the pinned model dependencies into the Python environment used by the local API, train the portable model, and create the candidate CSV. The train command also writes a chronological validation prediction/report in the project root; do this in a clean working copy if you need to preserve earlier report artifacts.
 
 ```powershell
 python -m venv .venv-h1
 .\.venv-h1\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -r FULL_CODE/h1_triage/requirements.txt
-python -m FULL_CODE.h1_triage.train_portable --data-dir data
+python -m pip install -r FULL_CODE\backend\requirements.txt
+python -m FULL_CODE.h1_triage.train_portable --data-dir $dataDir
 ```
 
-This writes portable model artifacts under `FULL_CODE/h1_triage/models/portable/` and candidate predictions under `submission_candidate/`. It does not replace the committed submission. Training is CPU intensive; do it before the demo. Never use hidden test labels.
+The portable model files are under `FULL_CODE/h1_triage/models/portable/`. Training uses only labeled training visits; the test intake is prediction-only. It writes a candidate and, when explicitly requested, updates `submission/H1_predictions.csv`.
 
-## Run the staff demo on Windows
+For a clean candidate format check, run from the project root:
 
-Use Python 3.13 and Node.js 22 or newer. From a fresh clone, first run `npm ci` once; then the local launcher installs the Python API dependencies into the per-user app-data environment, initializes SQLite, starts FastAPI, and serves Vite:
+```powershell
+python -c "from FULL_CODE.h1_triage.official_evaluate import load_submission; print(load_submission('submission_candidate/H1_predictions_candidate.csv').shape)"
+```
+
+To validate the chronological prediction produced by training, use the official `evaluate.py` from the extracted organizer pack and the generated `valid_predictions.csv` / `valid_truth.csv` files:
+
+```powershell
+python (Join-Path $packRoot 'evaluate.py') --submission valid_predictions.csv --truth valid_truth.csv --out validation_candidate_report.json
+```
+
+Adjust the evaluator path to the actual extraction location. This is a labeled historical validation, not hidden-test performance and not clinical validation.
+
+With the model present and the same Python environment active, start both local services from the project root:
 
 ```powershell
 cd FULL_CODE/web
@@ -47,68 +80,98 @@ cd ../..
 ./FULL_CODE/run-local.ps1
 ```
 
-The browser app, FastAPI service, model inference, and SQLite database run on this computer. The SQLite file is stored at `%LOCALAPPDATA%\ChandrapuriHospital\hospital.db`. The model must be built first using the previous section. The local web server binds to loopback; it is not reachable from outside this computer. The app currently has no required `.env` variables. Keep organizer data under the repository’s git-ignored `data/` folder; do not include it in the ZIP.
+Open <http://127.0.0.1:3000>. The local API uses <http://127.0.0.1:8000>. The launcher initializes the SQLite database and starts both services. Press **Ctrl+C** to stop the frontend; the launcher stops its API process when it exits.
 
-To create or reset local staff accounts, use a second PowerShell window at the project root:
+On the staff access page, choose **Continue as Nurse** or **Continue as Admin**. This passwordless role choice is for a synthetic local demo only. The app binds to this computer and is not configured as a shared hospital deployment.
+
+### Triage model availability
+
+The API loads portable artifacts from `FULL_CODE/h1_triage/models/portable/`. They are included in the generated team ZIP but are ignored by Git; a clean source clone must restore or retrain them before demoing the model. If they are absent or cannot load, the app clearly reports that the model is unavailable; that fallback is not a model prediction.
+
+## Rebuild the model and predictions
+
+Keep the organizer-provided synthetic data in the git-ignored `data/` folder. Training uses the labeled training files; the hidden test intake is for prediction only. Never use hidden test labels or put the data pack in Git.
+
+Create a Python environment and install the pinned H1 requirements:
 
 ```powershell
-& "$env:LOCALAPPDATA\ChandrapuriHospital\python\Scripts\python.exe" -m FULL_CODE.backend.seed_staff
+python -m venv .venv-h1
+.\.venv-h1\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r FULL_CODE/h1_triage/requirements.txt
 ```
 
-For detailed model training/reproduction instructions and limitations, see `FULL_CODE/h1_triage/README.md`. The prediction generator writes to a candidate path; check its command options before running so the committed submission stays unchanged.
-
-## Build the required ZIP from a fresh clone
-
-Commit and push the reviewed submission to `main` first. Then run the packager from the repository root; it clones `main`, stages only `README.md`, `.gitignore`, `FULL_CODE/`, and the required prediction file, and creates the correctly named archive:
+Train the portable model, score the fixed validation window once, and create test predictions:
 
 ```powershell
-.\FULL_CODE\web\scripts\package_submission.ps1 `
-  -RepositoryUrl "https://github.com/chaitanyasailanke-21/OPD.git" `
-  -TeamId "ZE26H31" `
-  -Branch "main"
+python -m FULL_CODE.h1_triage.train_portable --data-dir data
 ```
 
-The archive is `ZE26H31_H1.zip`. Review the printed file list before submitting. It excludes datasets, environment files, installed dependencies, build outputs, model artifacts, and scratch reports. Do not submit the archive until the fresh-clone and format checks pass.
+The model is written to `FULL_CODE/h1_triage/models/portable/`; test predictions go to `submission_candidate/H1_predictions_candidate.csv`. The default leaves the tracked submission unchanged. To intentionally replace it after review, set `$env:H1_WRITE_SUBMISSION='1'` before running the command. The current committed candidate was generated with that explicit approval and passed the official loader and exact test-ID-order check.
 
-## Tests
+`FULL_CODE/backend/requirements.txt` includes `FULL_CODE/web/requirements.txt`, which pins the H1 model dependencies. The launcher creates its own environment under `%LOCALAPPDATA%\ChandrapuriHospital\python`; it installs these same pinned runtime dependencies when creating that environment. The model directory itself is shared by the trainer and API.
+
+## H1 submission
+
+The required output file is `submission/H1_predictions.csv`. The expected columns are:
+
+```text
+visit_id,triage_level,department,red_flags,confidence
+```
+
+The official format loader is available in `FULL_CODE/h1_triage/official_evaluate.py`. For format checks, use the organizer's loader; do not score against hidden test labels. Candidate predictions are kept separate until reviewed and explicitly approved for submission.
+
+The current validation score is tied to the portable model, submission, source files and synthetic data hashes in [`current_run_manifest.json`](FULL_CODE/h1_triage/reports/current_run_manifest.json). On the 2026-08-23 to 2026-08-29 time split, primary score was 0.571363; strict emergency recall was 72.1%, while recall counting ABSTAIN was 82.8%. Explicit Level 1/2 precision was 16.0%, so the model still over-refers many non-emergency cases. This is a retrospective validation result, not clinical validation. [`H1_CURRENT_METRICS.md`](FULL_CODE/h1_triage/reports/H1_CURRENT_METRICS.md) contains the full comparison and limitations; prior score files are historical.
+
+See [`VALIDATION_AND_RUNTIME_STATUS.md`](FULL_CODE/docs/VALIDATION_AND_RUNTIME_STATUS.md) for current executed test results, blocked API/browser checks, and the validation-independence correction. The previously reported Aug 23–29 window has already been exposed in aggregate reports; Aug 27–29 cannot be presented as a fresh untouched holdout.
+
+The organizer's scoring components are safety (60%), emergency recall (20%), department accuracy (10%) and red-flag F1 (10%). The scorer penalizes missed emergencies much more heavily than over-triage.
+
+## Tests and checks
+
+From `FULL_CODE/web/`:
 
 ```powershell
-cd FULL_CODE/web
 npm run lint
 npm test
 npm run build
-cd ../..
+```
+
+From the repository root, after installing the H1 requirements:
+
+```powershell
 python -m pytest FULL_CODE/h1_triage/tests
 ```
 
-The web checks cover TypeScript, unit tests and the production bundle. Python tests require the packages in `FULL_CODE/h1_triage/requirements.txt` and `pytest`.
+These commands check code and test cases. They do not verify the app in a real hospital, the map's road routing, or clinical safety.
 
-To prepare the Python checks in a clean environment, install the H1 packages and pytest first:
+## Main staff pages
 
-```powershell
-python -m pip install -r FULL_CODE/h1_triage/requirements.txt
-python -m pip install pytest
-```
+- **Triage:** enter an intake and review the recommendation.
+- **Queue:** follow visits through the care stages and manage doctor capacity.
+- **Bed Board / Bed Setup:** view beds, hold a free bed and manage ward inventory.
+- **Ambulances:** create and view trip records. Road routes and live traffic estimates are unavailable.
+- **Transfers:** record and review hospital transfer requests; a clinician decides whether to transfer.
+- **Patients / Logs:** look up saved visits and review arrival and exit records.
+- **Rules / Metrics / Analytics:** view rule guidance and available project summaries.
+- **Audit Log / Settings:** staff administration pages with role restrictions.
 
-The full training, candidate prediction and evaluation notes are in `FULL_CODE/h1_triage/README.md`. Training and prediction use organizer data from `data/`; generated predictions go to `submission_candidate/` so they do not silently replace the committed entry.
+The current route list is in [`App.tsx`](FULL_CODE/web/src/App.tsx). See [`EVALUATION_READINESS.md`](FULL_CODE/docs/project/EVALUATION_READINESS.md) for the broader page guide and demo checklist.
 
-## How the code is organized
+## Technology and credits
 
-- `FULL_CODE/web/`: React and TypeScript user interface.
-- `FULL_CODE/backend/`: local FastAPI service and SQLite schema.
-- `FULL_CODE/h1_triage/`: Python training, inference and evaluation code for the challenge.
-- `submission/H1_predictions.csv`: the challenge output.
+The project uses React, TypeScript, Vite, Tailwind CSS, Python, FastAPI, SQLAlchemy, SQLite, pandas, scikit-learn, LightGBM, Vitest and Leaflet.
 
-The app sends local intake to the local API, stores visits on the same computer, and runs the triage model locally. Public arrival forms are for synthetic demonstration only. See [`FULL_CODE/docs/project/EVALUATION_READINESS.md`](FULL_CODE/docs/project/EVALUATION_READINESS.md) for the page map and final checklist.
-
-H1 model setup, the fixed time split, local prediction flow and score limitations are described in [`FULL_CODE/web/docs/H1_TRIAGE_INTEGRATION.md`](FULL_CODE/web/docs/H1_TRIAGE_INTEGRATION.md).
-
-## Tools, code and credits
-
-The project uses TypeScript, Python, SQLite and CSS/Tailwind. Coding and review assistance included Codex, Kiro, Kilo AI and Claude. The H1 data pack, primer, official evaluator and department/red-flag lists came from the organizers. Third-party libraries and assets are listed in `FULL_CODE/web/docs/ATTRIBUTIONS.md` and retain their own licenses.
-
-Only code written for this hackathon, declared open-source libraries/templates, and declared AI assistance should be included in the final entry. Do not include code copied from another team or application code from an earlier project. Confirm this declaration against your team’s actual contributions before submitting.
+Coding assistants used during development included Codex, Kiro, Kilo AI and Claude. The H1 data pack, triage primer, official scorer and department and red-flag lists come from the organizers. No external inspiration repository is documented in the attribution file; check and add any source or license details required by the team before submission.
 
 ## Limits
 
-This is a synthetic-data prototype, not a clinically validated product. It has no independent clinical or security audit. Do not enter real patient information or use its output to make care decisions. The local database is not shared across computers. Road routing and live traffic are not configured; map tiles may need internet access. In a life-threatening emergency, call 108 or 112 first.
+- Synthetic data only; no independent clinical validation or security audit has been completed.
+- The app requires a clinician to review and decide. It is not for clinical use.
+- The model-backed app requires local portable artifacts and matching Python packages. Missing artifacts result in the fallback described above.
+- SQLite is on one computer; records are not synchronized to another device.
+- Live road routing, traffic estimates and phone-based driver tracking are not configured for the loopback-only setup.
+- Validation reports disagree and the submitted model artifact cannot be reproduced exactly from the current checkout. No validation score is claimed here.
+- The passwordless Nurse/Admin role selector is for local synthetic demonstrations, not production security.
+
+Use fictional data only. In an emergency, call 108 or 112.

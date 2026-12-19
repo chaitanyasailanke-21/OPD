@@ -12,12 +12,21 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @lru_cache(maxsize=1)
 def triage_allowlists() -> tuple[set[str], set[str]]:
-    """Read only the official code lists; no patient data is loaded here."""
+    """Load organizer allowlists; use the bundled official scorer if data is absent."""
     data_dir = ROOT / "data"
-    with (data_dir / "departments.csv").open(encoding="utf-8", newline="") as source:
-        departments = {row["department"] for row in csv.DictReader(source) if row.get("department")}
-    with (data_dir / "red_flag_codes.csv").open(encoding="utf-8", newline="") as source:
-        red_flags = {row["code"] for row in csv.DictReader(source) if row.get("code")}
+    department_file = data_dir / "departments.csv"
+    red_flag_file = data_dir / "red_flag_codes.csv"
+    if department_file.is_file() and red_flag_file.is_file():
+        with department_file.open(encoding="utf-8", newline="") as source:
+            departments = {row["department"] for row in csv.DictReader(source) if row.get("department")}
+        with red_flag_file.open(encoding="utf-8", newline="") as source:
+            red_flags = {row["code"] for row in csv.DictReader(source) if row.get("code")}
+    else:
+        # The evaluator is part of FULL_CODE, so a packaged local API can
+        # validate labels without bundling any source or hidden-test data.
+        from FULL_CODE.h1_triage.official_evaluate import DEPARTMENTS, RED_FLAG_CODES
+        departments = set(DEPARTMENTS)
+        red_flags = set(RED_FLAG_CODES)
     if len(departments) != 13 or len(red_flags) != 30:
         raise RuntimeError("Organizer triage reference lists are incomplete.")
     return departments, red_flags

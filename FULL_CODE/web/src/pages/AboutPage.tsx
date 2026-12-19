@@ -9,7 +9,7 @@ const TRIAGE_STEPS = [
   },
   {
     title: 'Urgency is assessed',
-    body: 'Our system suggests a priority level based on your answers, symptoms, and vital signs.',
+    body: 'A trained machine-learning model analyzes reported symptoms and available intake details to suggest a triage priority and appropriate department.',
   },
   {
     title: 'A clinician decides',
@@ -21,6 +21,12 @@ const DATA_PROMISES = [
   { Icon: Shield, text: 'Your data is encrypted in transit and at rest.' },
   { Icon: Lock, text: 'We never share your information without your consent.' },
   { Icon: Eye, text: 'You can request deletion of your data at any time.' },
+];
+
+const DEPARTMENTS = [
+  'Emergency/Casualty', 'General Medicine', 'Paediatrics', 'Obstetrics & Gynaecology',
+  'General Surgery', 'Orthopaedics', 'ENT', 'Ophthalmology', 'Dermatology', 'Psychiatry',
+  'Dental', 'Cardiology', 'Pulmonology/Chest & TB',
 ];
 
 export function AboutPage() {
@@ -40,7 +46,7 @@ export function AboutPage() {
             <div className="border-t border-[#D1D5DB] pt-3 dark:border-[#2E3330]">
               <h2 className="text-sm font-semibold leading-5 text-[#111827] dark:text-[#F3F4F6]">Our Mission</h2>
               <p className="mt-1 text-sm leading-5 text-[#4B5563] dark:text-[#9CA3AF]">
-                Our mission is to provide timely, compassionate care by using smart triage to identify the most urgent cases first. Every patient receives attention proportionate to their clinical need, not their arrival order.
+                Our mission is to support timely, compassionate care. A trained model uses reported symptoms and available intake details to help staff prioritize patients and direct them to the appropriate department. A clinician reviews the recommendation and makes the final decision.
               </p>
             </div>
           </div>
@@ -58,8 +64,8 @@ export function AboutPage() {
 
       <section aria-labelledby="triage-heading" className="flex flex-col gap-3">
         <div>
-          <h2 id="triage-heading" style={{ fontFamily: 'Poppins, sans-serif' }} className="text-xl font-semibold leading-7 text-[#111827] dark:text-[#F3F4F6]">How Smart Triage Works</h2>
-          <p className="mt-1 text-sm leading-5 text-[#4B5563] dark:text-[#9CA3AF]">Structured intake and clinical decision support designed to keep every emergency visit transparent.</p>
+          <h2 id="triage-heading" style={{ fontFamily: 'Poppins, sans-serif' }} className="text-xl font-semibold leading-7 text-[#111827] dark:text-[#F3F4F6]">How Model-Assisted Triage Works</h2>
+          <p className="mt-1 text-sm leading-5 text-[#4B5563] dark:text-[#9CA3AF]">The model provides symptom-based decision support; a clinician verifies the information and determines care priority.</p>
         </div>
         <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
           {TRIAGE_STEPS.map((step, index) => (
@@ -72,9 +78,19 @@ export function AboutPage() {
         </div>
       </section>
 
+      <section aria-labelledby="departments-heading" className="rounded border border-[#D1D5DB] bg-white p-5 dark:border-[#2E3330] dark:bg-[#181B19]">
+        <h2 id="departments-heading" style={{ fontFamily: 'Poppins, sans-serif' }} className="text-xl font-semibold leading-7 text-[#111827] dark:text-[#F3F4F6]">Hospital Departments</h2>
+        <p className="mt-1 text-sm leading-5 text-[#4B5563] dark:text-[#9CA3AF]">Care teams across these departments coordinate patient assessment and treatment.</p>
+        <ul className="mt-3 grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3" aria-label="Hospital departments">
+          {DEPARTMENTS.map(department => (
+            <li key={department} className="border-b border-[#D1D5DB] py-3 text-sm text-[#111827] dark:border-[#2E3330] dark:text-[#F3F4F6]">{department}</li>
+          ))}
+        </ul>
+      </section>
+
       <aside className="flex items-center gap-2 rounded border border-[#D1D5DB] bg-white px-4 py-3 text-sm leading-5 text-[#111827] dark:border-[#2E3330] dark:bg-[#181B19] dark:text-[#F3F4F6]" aria-label="Clinical decision disclaimer">
         <ShieldCheck className="h-4 w-4 shrink-0 text-[#14532D] dark:text-[#4ADE80]" aria-hidden="true" />
-        <p>Decision support only. A clinician decides. The system does not diagnose or treat.</p>
+        <p>A clinician decides. The system does not diagnose or treat.</p>
       </aside>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

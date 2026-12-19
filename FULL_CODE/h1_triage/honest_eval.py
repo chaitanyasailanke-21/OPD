@@ -8,15 +8,15 @@ Steps
      with the official evaluate.py against VALID truth.
   b) Actions chosen by lowest expected cost (decision.py) — not argmax level.
   c) Per-code red-flag classifiers with per-code mode/threshold tuned for F1.
-  d) Department policy (multiclass model vs rules routing vs hybrid) tuned on VALID.
-  e) Fairness report (emergency recall by age band, sex, language bucket);
-     retrain everything on ALL training data; regenerate
-     submission/H1_predictions.csv; re-run the official format check.
+  d) Department policy is frozen before VALID; VALID accuracy is diagnostic only.
+  e) Keep the validation-scored, earlier-date model frozen for test prediction;
+     record fairness and model/data hashes alongside both recall definitions.
 Writes FULL_CODE/web/docs/H1_GROUP1_REPORT.md.
 """
 from __future__ import annotations
-import json, os, subprocess, sys
+import hashlib, json, os, subprocess, sys
 from datetime import datetime
+from time import perf_counter
 from pathlib import Path
 
 import numpy as np
@@ -82,7 +82,8 @@ def make_level_model():
     import lightgbm as lgb
     return lgb.LGBMClassifier(
         n_estimators=500, learning_rate=0.05, num_leaves=63,
-        min_child_samples=25, class_weight=None, n_jobs=-1, verbosity=-1,
+        min_child_samples=25, class_weight=None, n_jobs=1, verbosity=-1,
+        random_state=1701, deterministic=True, force_col_wise=True,
     )
 
 
@@ -97,7 +98,8 @@ def level_weights(y):
 def artifacts_for(df: pd.DataFrame) -> list[dict]:
     """Per-row: feature row, keyword flags, rules decision."""
     arts = []
-    for _, r in df.iterrows():
+    total = len(df)
+    for position, (_, r) in enumerate(df.iterrows(), start=1):
         row = r.to_dict()
         age = _age_years(row.get("age_years"), row.get("age_months"))
         preg = str(row.get("pregnant", "") or "")
@@ -136,6 +138,8 @@ def artifacts_for(df: pd.DataFrame) -> list[dict]:
             "rd_vital_rules": list(s8_vital_rules),
             "rd_reasoning": list(rd.reasoning),
         })
+        if position % 5000 == 0:
+            print(f"[features] rule/red-flag inputs {position}/{total}", flush=True)
     return arts
 
 
@@ -169,6 +173,38 @@ def make_rf_vectorizer():
     ])
 
 
+def _vectorize_fold(train_texts: list[str], holdout_texts: list[str]):
+    """Fit text vocabulary on the fold's training rows only."""
+    vectorizer = make_rf_vectorizer()
+    train_matrix = vectorizer.fit_transform(train_texts)
+    holdout_matrix = vectorizer.transform(holdout_texts)
+    return train_matrix, holdout_matrix, vectorizer
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def sha256_frame(frame: pd.DataFrame) -> str:
+    """Hash row data in memory without writing visit details into reports."""
+    payload = pd.util.hash_pandas_object(frame, index=False).values.tobytes()
+    return hashlib.sha256(payload).hexdigest()
+
+
+def sha256_tree(folder: Path) -> str:
+    digest = hashlib.sha256()
+    for path in sorted(item for item in folder.rglob("*") if item.is_file()):
+        digest.update(path.relative_to(folder).as_posix().encode("utf-8"))
+        with path.open("rb") as source:
+            for block in iter(lambda: source.read(1024 * 1024), b""):
+                digest.update(block)
+    return digest.hexdigest()
+
+
 def f1_for(pred: np.ndarray, truth: np.ndarray) -> float:
     tp = int(np.sum(pred & truth.astype(bool)))
     fp = int(np.sum(pred & ~truth.astype(bool)))
@@ -177,27 +213,41 @@ def f1_for(pred: np.ndarray, truth: np.ndarray) -> float:
     return 2 * tp / den if den else 1.0
 
 
-def fit_red_flag_policies(X_train, y_train: np.ndarray, kw_train: np.ndarray):
-    """Tune code policies only from out-of-fold training predictions."""
+def fit_red_flag_policies(train_texts: list[str], y_train: np.ndarray, kw_train: np.ndarray):
+    """Tune from OOF predictions; each fold's text vocabulary excludes its holdout."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.metrics import precision_recall_curve
-    from sklearn.model_selection import StratifiedKFold
+    from sklearn.model_selection import KFold
 
     rf_cfg: dict[str, dict] = {}
     oof_predictions = np.zeros_like(y_train, dtype=float)
-    skf = StratifiedKFold(n_splits=3, shuffle=True, random_state=17)
+    # Shared folds limit feature extraction to three fold-specific vocabularies.
+    folds = []
+    splitter = KFold(n_splits=3, shuffle=True, random_state=17)
+    for fit_idx, hold_idx in splitter.split(np.arange(len(train_texts))):
+        X_fit, X_hold, _ = _vectorize_fold(
+            [train_texts[i] for i in fit_idx], [train_texts[i] for i in hold_idx]
+        )
+        folds.append((fit_idx, hold_idx, X_fit, X_hold))
+    full_vectorizer = make_rf_vectorizer()
+    X_full = full_vectorizer.fit_transform(train_texts)
+
     for j, code in enumerate(ALL_RF_CODES):
         y = y_train[:, j].astype(int)
         model = None
         if y.sum() >= 9 and y.sum() < len(y):
-            for fit_idx, hold_idx in skf.split(np.zeros(len(y)), y):
+            for fit_idx, hold_idx, X_fit, X_hold in folds:
                 fold = LogisticRegression(C=0.5, class_weight="balanced",
                                           solver="liblinear", max_iter=250)
-                fold.fit(X_train[fit_idx], y[fit_idx])
-                oof_predictions[hold_idx, j] = fold.predict_proba(X_train[hold_idx])[:, 1]
+                # A rare code can be absent from one fit partition; no positive
+                # probability is estimated for that held-out fold.
+                if np.unique(y[fit_idx]).size < 2:
+                    continue
+                fold.fit(X_fit, y[fit_idx])
+                oof_predictions[hold_idx, j] = fold.predict_proba(X_hold)[:, 1]
             model = LogisticRegression(C=0.5, class_weight="balanced",
                                        solver="liblinear", max_iter=250)
-            model.fit(X_train, y)
+            model.fit(X_full, y)
 
         best_f1, best_mode, best_thr = 0.0, "none", 1.0
         rule_f1 = f1_for(kw_train[:, j], y)
@@ -232,7 +282,7 @@ def fit_red_flag_policies(X_train, y_train: np.ndarray, kw_train: np.ndarray):
     fn = int(np.sum(~chosen_train & y_train.astype(bool)))
     den = 2 * tp + fp + fn
     oof_f1 = 2 * tp / den if den else 1.0
-    return rf_cfg, oof_f1, chosen_train
+    return rf_cfg, oof_f1, chosen_train, full_vectorizer
 
 
 def main():
@@ -245,6 +295,7 @@ def main():
     df = intake.merge(labels, on="visit_id", how="inner")
     df["ts"] = pd.to_datetime(df["arrival_ts"], errors="coerce")
     df = df.sort_values("ts").reset_index(drop=True)
+    print(f"[data] merged {len(df)} labeled training rows", flush=True)
 
     tr = df[df.ts <= SPLIT_END_TRAIN].reset_index(drop=True)
     va = df[(df.ts > SPLIT_END_TRAIN) & (df.ts <= VALID_END)].reset_index(drop=True)
@@ -254,11 +305,13 @@ def main():
     from FULL_CODE.h1_triage.models.ml_model import build_feature_dataframe
     Xtr_full = build_feature_dataframe(tr)
     Xva = build_feature_dataframe(va)
+    print("[features] structured level features ready", flush=True)
     ytr = tr["triage_level"].values.astype(int)
     yva = va["triage_level"].values.astype(int)
 
     arts_tr = artifacts_for(tr)
     arts_va = artifacts_for(va)
+    print("[features] rule and red-flag inputs ready", flush=True)
 
     p_assess = float((tr["assessable"].astype(int) == 1).mean())
     print(f"[prior] P(assessable) = {p_assess:.4f}")
@@ -268,6 +321,7 @@ def main():
     # ── (a)(b) level model + calibration + expected-cost actions ─────────
     lvl = make_level_model()
     lvl.fit(Xtr_full, ytr, sample_weight=level_weights(ytr))
+    print("[fit] level estimator trained", flush=True)
 
     from sklearn.model_selection import StratifiedKFold
     oof = np.zeros((len(tr), 5))
@@ -279,6 +333,7 @@ def main():
         cls = list(m.classes_)
         for i, c in enumerate(cls):
             oof[fva_, int(c) - 1] = p[:, i]
+    print("[fit] level OOF calibration predictions ready", flush=True)
     cal = D.LevelCalibrator().fit(oof, ytr)
 
     def probs_matrix(model, X):
@@ -296,15 +351,16 @@ def main():
     from sklearn.linear_model import LogisticRegression
     import lightgbm as lgb
 
-    rf_vectorizer = make_rf_vectorizer()
     train_texts = [a["rf_text"] for a in arts_tr]
-    Xtr_rf = rf_vectorizer.fit_transform(train_texts)
     kw_tr_rows = frame_keywords(tr)
     kw_va_rows = frame_keywords(va)
     kw_tr = np.array([[code in row for code in ALL_RF_CODES] for row in kw_tr_rows], dtype=bool)
     yflags_tr = red_flag_targets(tr["red_flags"])
     yflags_va = red_flag_targets(va["red_flags"])
-    rf_cfg, rf_oof_f1, rf_oof_predictions = fit_red_flag_policies(Xtr_rf, yflags_tr, kw_tr)
+    rf_cfg, rf_oof_f1, rf_oof_predictions, rf_vectorizer = fit_red_flag_policies(
+        train_texts, yflags_tr, kw_tr
+    )
+    print("[fit] fold-isolated red-flag text policies trained", flush=True)
     bundle_va = {
         "level_model": D.EstimatorWrapper(lvl), "calib": cal,
         "dept_model": None, "dept_cfg": {"mode": "model", "tau": 0.0},
@@ -319,14 +375,16 @@ def main():
     rf_f1_va = f1_for(valid_matrix, yflags_va)
     print(f"[rf] train OOF micro-F1={rf_oof_f1:.4f}; VALID micro-F1={rf_f1_va:.4f}")
 
-    # ── (d) department policy tuned on VALID ────────────────────────────
+    # ── (d) fixed department policy; VALID is diagnostic only ────────────
     Xtr_dept = pd.DataFrame([a["dept_feat_row"] for a in arts_tr]).fillna(-1.0)
     Xva_dept = pd.DataFrame([a["dept_feat_row"] for a in arts_va]).fillna(-1.0)
     yd_tr = tr["department"].astype(str).values
     yd_va = va["department"].astype(str).values
     dmodel = lgb.LGBMClassifier(n_estimators=400, learning_rate=0.06, num_leaves=63,
-                                n_jobs=-1, verbosity=-1)
+                                n_jobs=1, verbosity=-1, random_state=1701,
+                                deterministic=True, force_col_wise=True)
     dmodel.fit(Xtr_dept, yd_tr)
+    print("[fit] department estimator trained", flush=True)
     dva = dmodel.predict_proba(Xva_dept)
     dcls = list(dmodel.classes_)
     dpred = np.array([dcls[i] for i in np.argmax(dva, axis=1)])
@@ -336,30 +394,21 @@ def main():
     dept_mode, dept_tau, dept_acc_va = "model", 0.0, acc_model
     print(f"[dept] VALID acc model={acc_model:.4f} rules={acc_rules:.4f}; fixed policy=model")
 
-    # ── assemble validation submission with the final policy ─────────────
+    # Freeze the model trained only on the earlier time split. Validation and
+    # test inference both use the same portable predict_frame path as the API.
     bundle_va["dept_model"] = D.EstimatorWrapper(dmodel)
-    floors_va = [int(a["rd_level"]) if a["rd_level"] in (1, 2, 3) else None for a in arts_va]
-    forced_va = np.array([bool(a["rd_abstain"]) for a in arts_va])
-    actions_va = D.choose_actions(q_va, p_assess, floors_va, forced_va, max_abstain_rate)
-    rows = []
-    for i in range(len(va)):
-        art = dict(arts_va[i]); art["kw_flags"] = set(kw_va_rows[i])
-        art["feat_row"] = arts_va[i]["feat_row"]
-        art["rf_text"] = arts_va[i]["rf_text"]
-        art["red_flags_override"] = rf_valid_predictions[i]
-        res = _apply(art, bundle_va, va.iloc[i], action_override=int(actions_va[i]))
-        rows.append({
-            "visit_id": va.iloc[i]["visit_id"],
-            "triage_level": str(res["level"]),
-            "department": res["department"],
-            "red_flags": ";".join(res["red_flags"]),
-            "confidence": res["confidence"],
-        })
-    vsub = pd.DataFrame(rows)
-    vsub.to_csv(ROOT / "valid_predictions.csv", index=False, encoding="utf-8")
-    vtruth = va[["visit_id", "triage_level", "department", "true_emergency", "red_flags", "assessable"]].copy()
-    vtruth.to_csv(ROOT / "valid_truth.csv", index=False, encoding="utf-8")
-
+    versions = {}
+    from importlib.metadata import PackageNotFoundError, version
+    for package in ("numpy", "pandas", "scikit-learn", "scipy", "lightgbm"):
+        try:
+            versions[package] = version(package)
+        except PackageNotFoundError:
+            versions[package] = "not-installed"
+    export_bundle(bundle_va, PORTABLE_MODEL_DIR, source_versions=versions)
+    from FULL_CODE.h1_triage.predict_portable import predict_frame
+    validation_started = perf_counter()
+    vsub = predict_frame(va, PORTABLE_MODEL_DIR)
+    validation_inference_ms = (perf_counter() - validation_started) * 1000
     # Predicted L1-2 rate vs true emergency rate on VALID
     pmap = vsub.set_index("visit_id")["triage_level"]
     merged = va.assign(pred=vsub["triage_level"].values)
@@ -368,17 +417,16 @@ def main():
     true_em = (merged.true_emergency.astype(int) == 1).mean()
     print(f"[rate] VALID pred L1-2(+ABSTAIN)={pred12:.4f} strict L1-2={pred12_strict:.4f} true emergency={true_em:.4f}")
 
-    # ── run official evaluate.py on VALID ───────────────────────────────
-    subprocess.run([sys.executable, str(Path(__file__).with_name("evaluate.py")),
-                    "--submission", str(ROOT / "valid_predictions.csv"),
-                    "--truth", str(ROOT / "valid_truth.csv"),
-                    "--out", str(ROOT / "score_valid.json")], check=True)
-    score = json.loads((ROOT / "score_valid.json").read_text())
-
-    # Same-period baseline comparison uses the exact same official scorer.
-    from FULL_CODE.h1_triage.baseline import predict as baseline_predict
+    # Use the official scoring function in memory so no visit-level validation
+    # IDs or complaints are written to repository files.
     from FULL_CODE.h1_triage.official_evaluate import score as official_score
-    baseline_raw = baseline_predict(va)
+    prediction_eval = pd.DataFrame({
+        "visit_id": vsub.visit_id,
+        "p_level": vsub.triage_level.map(lambda value: 0 if str(value).upper() == "ABSTAIN" else int(value)),
+        "p_dept": vsub.department,
+        "p_flags": vsub.red_flags.map(parse_flags),
+        "p_conf": pd.to_numeric(vsub.confidence, errors="coerce"),
+    })
     truth_eval = pd.DataFrame({
         "visit_id": va.visit_id,
         "t_level": va.triage_level.astype(int),
@@ -387,6 +435,46 @@ def main():
         "t_flags": va.red_flags.map(parse_flags),
         "t_dept": va.department.astype(str),
     })
+    score = official_score(prediction_eval, truth_eval)
+    print(f"[validation] official scorer completed: primary={score['primary_score']:.6f}", flush=True)
+    predicted_level = vsub["triage_level"].astype(str)
+    true_emergency_mask = va["true_emergency"].astype(int).eq(1)
+    n_true_emergencies = int(true_emergency_mask.sum())
+    strict_hits = int((predicted_level.isin(["1", "2"]) & true_emergency_mask).sum())
+    inclusive_hits = int((predicted_level.isin(["1", "2", "ABSTAIN"]) & true_emergency_mask).sum())
+    strict_recall = strict_hits / n_true_emergencies if n_true_emergencies else 1.0
+    inclusive_recall = inclusive_hits / n_true_emergencies if n_true_emergencies else 1.0
+    explicit_calls = int(predicted_level.isin(["1", "2"]).sum())
+    explicit_precision = strict_hits / explicit_calls if explicit_calls else 1.0
+    abstain_mask = predicted_level.eq("ABSTAIN")
+    abstain_unassessable = int((abstain_mask & va["assessable"].astype(int).eq(0)).sum())
+    abstain_assessable = int((abstain_mask & va["assessable"].astype(int).eq(1)).sum())
+    section7_mask = np.array([bool(item["rd_abstain"]) for item in arts_va], dtype=bool)
+    section7_abstain_count = int(section7_mask.sum())
+    section7_truth_mismatch = int(np.sum(section7_mask != va["assessable"].astype(int).eq(0).to_numpy()))
+    report_dir = ROOT / "FULL_CODE" / "h1_triage" / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    # Keep the minimal ID/label/prediction pair needed to rerun the official
+    # scorer; complaint text, vitals and names are intentionally excluded.
+    vsub.to_csv(report_dir / "validation_predictions.csv", index=False, encoding="utf-8")
+    va[["visit_id", "triage_level", "department", "true_emergency", "red_flags", "assessable"]].to_csv(
+        report_dir / "validation_truth.csv", index=False, encoding="utf-8"
+    )
+    aligned_ids = vsub["visit_id"].astype(str).reset_index(drop=True).equals(
+        va["visit_id"].astype(str).reset_index(drop=True)
+    )
+    if not aligned_ids:
+        raise RuntimeError("Validation prediction IDs do not exactly match validation truth IDs.")
+    print(f"[validation] ID-BY-ID CHECK: PASS ({len(va)} exact ordered ID matches)")
+    print(f"[validation] strict recall={strict_recall:.6f}; inclusive recall={inclusive_recall:.6f}; "
+          f"explicit L1/2 precision={explicit_precision:.6f}")
+    print(f"[validation] ABSTAIN total={int(abstain_mask.sum())}; forced Section 7={section7_abstain_count}; "
+          f"forced-vs-label unassessable mismatches={section7_truth_mismatch}; "
+          f"discretionary on assessable={abstain_assessable}")
+
+    # Same-period baseline comparison uses the exact same official scorer.
+    from FULL_CODE.h1_triage.baseline import predict as baseline_predict
+    baseline_raw = baseline_predict(va)
     baseline_eval = pd.DataFrame({
         "visit_id": baseline_raw.visit_id,
         "p_level": baseline_raw.triage_level.map(
@@ -396,6 +484,21 @@ def main():
         "p_conf": pd.to_numeric(baseline_raw.confidence, errors="coerce"),
     })
     baseline_score = official_score(baseline_eval, truth_eval)
+    baseline_levels = baseline_raw["triage_level"].astype(str)
+    baseline_strict_hits = int((baseline_levels.isin(["1", "2"]).to_numpy() & true_emergency_mask.to_numpy()).sum())
+    baseline_inclusive_hits = int((baseline_levels.isin(["1", "2", "ABSTAIN"]).to_numpy() & true_emergency_mask.to_numpy()).sum())
+    baseline_calls = int(baseline_levels.isin(["1", "2"]).sum())
+    baseline_abstain = int(baseline_levels.eq("ABSTAIN").sum())
+    baseline_strict_recall = baseline_strict_hits / n_true_emergencies if n_true_emergencies else 1.0
+    baseline_inclusive_recall = baseline_inclusive_hits / n_true_emergencies if n_true_emergencies else 1.0
+    baseline_precision = baseline_strict_hits / baseline_calls if baseline_calls else 1.0
+    baseline_score.update({
+        "strict_emergency_recall": baseline_strict_recall,
+        "abstain_inclusive_emergency_recall": baseline_inclusive_recall,
+        "explicit_level_1_2_precision": baseline_precision,
+        "n_level_1_2_calls": baseline_calls,
+        "n_abstain_calls": baseline_abstain,
+    })
 
     # ── (e) fairness report on VALID ────────────────────────────────────
     merged["age_value"] = va.apply(lambda r: _age_years(r.get("age_years"), r.get("age_months")), axis=1).values
@@ -426,84 +529,16 @@ def main():
     fairness_gap_notes = [f"{x['group']} recall is more than 0.05 below best group" for x in fair_rows
                           if best_recall is not None and x["emergency_recall"] is not None and best_recall - x["emergency_recall"] > 0.05]
 
-    # ── FINAL: retrain on ALL training data, regenerate submission ───────
-    Xall = pd.concat([Xtr_full, Xva], ignore_index=True)
-    yall = df["triage_level"].values.astype(int)
-    arts_all = arts_tr + arts_va
-    final_lvl = make_level_model()
-    final_lvl.fit(Xall, yall, sample_weight=level_weights(yall))
-    oof_all = np.zeros((len(df), 5))
-    skf2 = StratifiedKFold(n_splits=3, shuffle=True, random_state=11)
-    for ftr_, fva_ in skf2.split(Xall, yall):
-        m = make_level_model()
-        m.fit(Xall.iloc[ftr_], yall[ftr_], sample_weight=level_weights(yall[ftr_]))
-        p = m.predict_proba(Xall.iloc[fva_])
-        cls = list(m.classes_)
-        for i, c in enumerate(cls):
-            oof_all[fva_, int(c) - 1] = p[:, i]
-    final_cal = D.LevelCalibrator().fit(oof_all, yall)
-
-    final_rf_vectorizer = make_rf_vectorizer()
-    all_texts = [a["rf_text"] for a in arts_all]
-    Xall_rf = final_rf_vectorizer.fit_transform(all_texts)
-    yflags_all = red_flag_targets(df["red_flags"])
-    final_rf = {}
-    for j, c in enumerate(ALL_RF_CODES):
-        cfg = rf_cfg[c]
-        model = None
-        if cfg["mode"] in ("model", "union") and yflags_all[:, j].sum() >= 9:
-            model = LogisticRegression(C=0.5, class_weight="balanced",
-                                       solver="liblinear", max_iter=250)
-            model.fit(Xall_rf, yflags_all[:, j])
-        final_rf[c] = {"mode": cfg["mode"], "thr": cfg["thr"], "model": model}
-
-    Xall_dept = pd.DataFrame([a["dept_feat_row"] for a in arts_all]).fillna(-1.0)
-    yd_all = df["department"].astype(str).values
-    final_dept = lgb.LGBMClassifier(n_estimators=400, learning_rate=0.06, num_leaves=63,
-                                    n_jobs=-1, verbosity=-1)
-    final_dept.fit(Xall_dept, yd_all)
-
-    bundle = {
-        "level_model": D.EstimatorWrapper(final_lvl), "calib": final_cal,
-        "dept_model": D.EstimatorWrapper(final_dept),
-        "dept_cfg": {"mode": dept_mode, "tau": dept_tau},
-        "rf": final_rf, "rf_vectorizer": final_rf_vectorizer,
-        "p_assess": float((df["assessable"].astype(int) == 1).mean()),
-        "max_abstain_rate": max_abstain_rate,
-    }
-    versions = {}
-    from importlib.metadata import PackageNotFoundError, version
-    for package in ("numpy", "pandas", "scikit-learn", "scipy", "lightgbm"):
-        try:
-            versions[package] = version(package)
-        except PackageNotFoundError:
-            versions[package] = "not-installed"
-    export_bundle(bundle, PORTABLE_MODEL_DIR, source_versions=versions)
-    print(f"[model] portable artifacts written -> {PORTABLE_MODEL_DIR}")
+    # Keep the exact model that earned the time-split validation score for
+    # submission inference; this makes its model hash match the reported score.
+    bundle = bundle_va
+    print(f"[model] frozen validation-trained portable artifacts -> {PORTABLE_MODEL_DIR}")
+    portable_model_sha256 = sha256_tree(PORTABLE_MODEL_DIR)
 
     test = pd.read_csv(DATA_DIR / "intake_test.csv", encoding="utf-8")
-    arts_test = artifacts_for(test)
-    kw_test_rows = frame_keywords(test)
-    rf_test_predictions = apply_red_flag_policies(test, bundle)
-    Xtest = build_feature_dataframe(test)
-    q_test = final_cal.transform(probs_matrix(final_lvl, Xtest))
-    floors_test = [int(a["rd_level"]) if a["rd_level"] in (1, 2, 3) else None for a in arts_test]
-    forced_test = np.array([bool(a["rd_abstain"]) for a in arts_test])
-    actions_test = D.choose_actions(q_test, bundle["p_assess"], floors_test, forced_test,
-                                    max_abstain_rate)
-    rows = []
-    for i in range(len(test)):
-        art = dict(arts_test[i]); art["kw_flags"] = set(kw_test_rows[i])
-        art["red_flags_override"] = rf_test_predictions[i]
-        res = _apply(art, bundle, test.iloc[i], action_override=int(actions_test[i]))
-        rows.append({
-            "visit_id": test.iloc[i]["visit_id"],
-            "triage_level": str(res["level"]),
-            "department": res["department"],
-            "red_flags": ";".join(res["red_flags"]),
-            "confidence": res["confidence"],
-        })
-    sub = pd.DataFrame(rows)
+    test_started = perf_counter()
+    sub = predict_frame(test, PORTABLE_MODEL_DIR)
+    test_inference_ms = (perf_counter() - test_started) * 1000
     sub["red_flags"] = sub["red_flags"].fillna("")
     sub["department"] = sub["department"].fillna("")
     out = SUBMISSION_OUT
@@ -522,6 +557,21 @@ def main():
     from FULL_CODE.h1_triage.official_evaluate import load_submission
     load_submission(str(out))
     print("[submit] FORMAT CHECK: PASS")
+    test_ids = test["visit_id"].astype(str).reset_index(drop=True)
+    submission_ids = sub["visit_id"].astype(str).reset_index(drop=True)
+    if not test_ids.equals(submission_ids):
+        raise RuntimeError("Submission visit IDs/order do not exactly match the organizer test input.")
+    print(f"[submit] ID-BY-ID CHECK: PASS ({len(test_ids)} exact ordered ID matches)")
+    submission_path = ROOT / "submission" / "H1_predictions.csv"
+    write_official_submission = os.environ.get("H1_WRITE_SUBMISSION") == "1"
+    if write_official_submission:
+        submission_path.parent.mkdir(parents=True, exist_ok=True)
+        import shutil
+        shutil.copyfile(out, submission_path)
+        load_submission(str(submission_path))
+        print("[submit] OFFICIAL PATH FORMAT CHECK: PASS (submission/H1_predictions.csv)")
+    else:
+        print("[submit] tracked submission left unchanged; set H1_WRITE_SUBMISSION=1 to replace it")
 
     # ── report file ──────────────────────────────────────────────────────
     rep += [f"Generated {datetime.now().astimezone().isoformat()} (synthetic data)", "",
@@ -530,14 +580,16 @@ def main():
             f"- P(assessable) prior: {p_assess:.4f}", "",
             "## VALID score (official evaluate.py)",
             f"- primary_score: {score['primary_score']}",
-            f"- emergency_recall: {score['emergency_recall']} ({score['n_true_emergencies'] - score['n_missed_emergencies']}/{score['n_true_emergencies']})",
+            f"- inclusive emergency recall: {inclusive_recall:.6f} ({inclusive_hits}/{n_true_emergencies})",
+            f"- strict emergency recall (explicit Level 1/2 only): {strict_recall:.6f} ({strict_hits}/{n_true_emergencies})",
+            f"- explicit Level 1/2 precision: {explicit_precision:.6f} ({strict_hits}/{explicit_calls})",
             f"- normalised_safety: {score['normalised_safety_score']}  team_cost={score['team_cost']} vs ref={score['reference_cost_all_level4']}",
             f"- department_accuracy: {score['department_accuracy']}",
             f"- red_flag_micro_f1: {score['red_flag_micro_f1']} (P={score['red_flag_precision']} R={score['red_flag_recall']})",
             f"- exact level accuracy: {score['exact_level_accuracy_non_abstained']}",
             f"- missed emergencies: {score['n_missed_emergencies']}",
             f"- over-triage cost: {score['cost_breakdown']['over_triage']}",
-            f"- abstained: {score['n_abstain']} (unassessable truth: {score['n_unassessable_in_truth']})", "",
+            f"- abstained: {score['n_abstain']} (unassessable: {abstain_unassessable}; assessable: {abstain_assessable})", "",
             "## Same-period baseline (official scorer)",
             f"- baseline primary: {baseline_score['primary_score']} (ours {score['primary_score']})",
             f"- baseline emergency recall: {baseline_score['emergency_recall']} (ours {score['emergency_recall']})",
@@ -575,40 +627,147 @@ def main():
     reports_dir.mkdir(parents=True, exist_ok=True)
     split_report = {"train_start": "2026-08-03", "train_end": "2026-08-22",
                     "validation_start": "2026-08-23", "validation_end": "2026-08-29"}
-    validation_report = {"split": split_report, "score": score, "baseline": baseline_score,
+    safe_score = {key: value for key, value in score.items()
+                  if key not in {"missed_emergency_examples", "missing_prediction_examples"}}
+    safe_baseline_score = {key: value for key, value in baseline_score.items()
+                           if key not in {"missed_emergency_examples", "missing_prediction_examples"}}
+    validation_report = {"split": split_report, "score": safe_score, "baseline": safe_baseline_score,
                          "rates": {"predicted_strict_level_1_2": pred12_strict,
-                                   "true_emergency": true_em},
+                                   "true_emergency": true_em,
+                                   "strict_emergency_recall": strict_recall,
+                                   "abstain_inclusive_emergency_recall": inclusive_recall,
+                                   "explicit_level_1_2_precision": explicit_precision,
+                                   "abstain_on_unassessable": abstain_unassessable,
+                                   "abstain_on_assessable": abstain_assessable},
                          "fairness": fair_rows, "fairness_gap_notes": fairness_gap_notes}
     (reports_dir / "validation.json").write_text(json.dumps(validation_report, indent=2), encoding="utf-8")
 
-    level_by_id = dict(zip(vsub["visit_id"], vsub["triage_level"].astype(str)))
-    n_explicit = sum(level_by_id.get(vid) in {"1", "2"} for vid in va["visit_id"])
-    n_abstain = sum(level_by_id.get(vid) == "ABSTAIN" for vid in va["visit_id"])
-    n_emergency = int(va["true_emergency"].astype(int).sum())
-    n_explicit_emergency = sum(
-        level_by_id.get(row.visit_id) in {"1", "2"}
-        for row in va.loc[va["true_emergency"].astype(int) == 1, ["visit_id"]].itertuples(index=False)
-    )
-    public_mine = {
-        **score,
-        "n_level_1_2_calls": int(n_explicit),
-        "n_abstain_calls": int(n_abstain),
-        "n_unassessable": int(score["n_unassessable_in_truth"]),
-        "strict_emergency_recall": n_explicit_emergency / n_emergency if n_emergency else 1.0,
-        "abstain_inclusive_emergency_recall": score["emergency_recall"],
-        "explicit_level_1_2_precision": n_explicit_emergency / n_explicit if n_explicit else 1.0,
+    fit_hash = sha256_frame(tr.drop(columns=["ts"], errors="ignore"))
+    validation_truth_hash = sha256_frame(va.drop(columns=["ts"], errors="ignore"))
+    validation_predictions_hash = hashlib.sha256(
+        vsub.to_csv(index=False, lineterminator="\n").encode("utf-8")
+    ).hexdigest()
+    source_paths = [Path(__file__), Path(__file__).with_name("decision.py"),
+                    Path(__file__).with_name("predict_portable.py"),
+                    Path(__file__).with_name("portable_model.py"),
+                    ROOT / "FULL_CODE" / "h1_triage" / "models" / "ml_model.py",
+                    ROOT / "FULL_CODE" / "h1_triage" / "utils" / "text_features.py",
+                    ROOT / "FULL_CODE" / "h1_triage" / "utils" / "red_flags.py",
+                    ROOT / "FULL_CODE" / "h1_triage" / "utils" / "red_flag_text.py",
+                    ROOT / "FULL_CODE" / "h1_triage" / "utils" / "vitals.py",
+                    ROOT / "FULL_CODE" / "h1_triage" / "utils" / "department_features.py",
+                    ROOT / "FULL_CODE" / "h1_triage" / "official_evaluate.py"]
+    source_hashes = {path.relative_to(ROOT).as_posix(): sha256_file(path) for path in source_paths}
+    data_hashes = {name: sha256_file(DATA_DIR / name) for name in
+                   ("intake_train.csv", "train_labels.csv", "intake_test.csv")}
+    run_manifest = {
+        "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        "working_tree_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip()),
+        "command": "python -m FULL_CODE.h1_triage.honest_eval",
+        "training": {
+            "random_seed": 1701,
+            "level_model": {"n_estimators": 500, "learning_rate": 0.05, "num_leaves": 63,
+                            "min_child_samples": 25, "n_jobs": 1, "deterministic": True},
+            "department_model": {"n_estimators": 400, "learning_rate": 0.06, "num_leaves": 63,
+                                 "n_jobs": 1, "deterministic": True},
+            "level_oof_seed": 7, "red_flag_oof_seed": 17,
+        },
+        "split": {"train_end": "2026-08-22", "validation_start": "2026-08-23", "validation_end": "2026-08-29"},
+        "rows": {"train": len(tr), "validation": len(va), "test": len(test)},
+        "inference_timing": {
+            "validation_batch_ms": round(validation_inference_ms, 3),
+            "validation_ms_per_visit": round(validation_inference_ms / max(1, len(va)), 4),
+            "submission_batch_ms": round(test_inference_ms, 3),
+            "submission_ms_per_visit": round(test_inference_ms / max(1, len(test)), 4),
+            "measurement": "local predict_frame batch wall time; excludes model training and HTTP/browser overhead",
+        },
+        "hashes": {"source_files_sha256": source_hashes, "data_files_sha256": data_hashes,
+                   "fit_rows_sha256": fit_hash, "validation_truth_rows_sha256": validation_truth_hash,
+                   "validation_predictions_sha256": validation_predictions_hash,
+                   "candidate_csv_sha256": sha256_file(out),
+                   "submission_csv_sha256": sha256_file(out) if write_official_submission else None,
+                   "existing_official_submission_csv_sha256": (
+                       sha256_file(submission_path) if submission_path.is_file() else None
+                   ),
+                   "validation_scored_portable_model_sha256": portable_model_sha256,
+                   "submission_portable_model_sha256": sha256_tree(PORTABLE_MODEL_DIR)},
+        "policy": {"max_abstain_rate": max_abstain_rate, "section_8_floor": True,
+                   "red_flag_oof_vocabulary_fit_inside_fold": True},
+        "submission_path_updated": write_official_submission,
     }
-    try:
-        git_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-        working_tree_dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip())
-    except (OSError, subprocess.CalledProcessError):
-        git_commit, working_tree_dirty = "unknown", True
+    run_manifest["validation_recipe_sha256"] = hashlib.sha256(
+        json.dumps({"fit_rows_sha256": fit_hash, "source_files_sha256": source_hashes,
+                    "policy": run_manifest["policy"]}, sort_keys=True).encode("utf-8")
+    ).hexdigest()
+    (reports_dir / "current_run_manifest.json").write_text(json.dumps(run_manifest, indent=2), encoding="utf-8")
+    (reports_dir / "validation.json").write_text(json.dumps({**validation_report,
+        "manifest": run_manifest}, indent=2), encoding="utf-8")
+    metrics_lines = [
+        "# Current H1 model metrics",
+        "",
+        f"Generated: {datetime.now().astimezone().isoformat()}",
+        f"Git commit: `{run_manifest['git_commit']}` (working tree dirty: {run_manifest['working_tree_dirty']})",
+        f"Command: `{run_manifest['command']}` with `--data-dir <organizer-data>`",
+        f"Training window: through 2026-08-22 ({len(tr)} rows); validation: 2026-08-23 to 2026-08-29 ({len(va)} rows)",
+        f"Test predictions: {len(test)} rows; test labels were not read.",
+        "",
+        "## Validation result (official scoring implementation)",
+        "",
+        f"- Primary score: **{score['primary_score']:.6f}**",
+        f"- Safety: {score['normalised_safety_score']:.6f}; cost {score['team_cost']:.3f} / reference {score['reference_cost_all_level4']:.3f}",
+        f"- Strict emergency recall (explicit Level 1/2 only): **{strict_recall:.6f}** ({strict_hits}/{n_true_emergencies})",
+        f"- ABSTAIN-inclusive emergency recall: **{inclusive_recall:.6f}** ({inclusive_hits}/{n_true_emergencies})",
+        f"- Explicit Level 1/2 precision: {explicit_precision:.6f} ({strict_hits}/{explicit_calls})",
+        f"- ABSTAIN: {int(abstain_mask.sum())} total; {abstain_unassessable} unassessable; {abstain_assessable} assessable under frozen expected-cost policy.",
+        f"- Section 7 forced referrals: {section7_abstain_count}; forced-referral vs label unassessable mismatches: {section7_truth_mismatch}.",
+        f"- Department accuracy: {score['department_accuracy']:.6f}; red-flag micro-F1: {score['red_flag_micro_f1']:.6f}; missed emergencies: {score['n_missed_emergencies']}.",
+        f"- Baseline strict recall: {baseline_strict_recall:.6f}; baseline ABSTAIN-inclusive recall: {baseline_inclusive_recall:.6f}; baseline explicit Level 1/2 precision: {baseline_precision:.6f}.",
+        "",
+        "## Model and data identity",
+        "",
+        f"- Validation-scored portable model SHA-256: `{portable_model_sha256}`",
+        f"- Submission CSV SHA-256: `{run_manifest['hashes']['submission_csv_sha256']}`",
+        f"- Validation recipe SHA-256: `{run_manifest['validation_recipe_sha256']}`",
+        f"- Data file SHA-256 values: `{json.dumps(data_hashes, sort_keys=True)}`",
+        f"- Model package versions: `{json.dumps(versions, sort_keys=True)}`; Python `{sys.version.split()[0]}`.",
+        "- The deployed demo API and the batch submission both call `predict_portable.predict_frame` with this same artifact directory.",
+        "- The model was fit on the earlier training window only; the same model scored validation and generated test predictions. No validation labels were used to fit it.",
+        "",
+        "## Local inference timing",
+        "",
+        f"- Validation batch: {validation_inference_ms:.3f} ms total; {validation_inference_ms / max(1, len(va)):.4f} ms/visit.",
+        f"- Test batch: {test_inference_ms:.3f} ms total; {test_inference_ms / max(1, len(test)):.4f} ms/visit.",
+        "- This is local batch prediction time, not HTTP or browser response latency.",
+        "",
+        "## Limits",
+        "",
+        "All data is synthetic. This is advisory decision support, not a clinical device. The validation interval has been used in prior reports and is therefore a retrospective time split, not a newly untouched holdout. The hidden test labels are unavailable.",
+    ]
+    (reports_dir / "H1_CURRENT_METRICS.md").write_text("\n".join(metrics_lines) + "\n", encoding="utf-8")
+
+    public_mine = {
+        **safe_score,
+        "n_level_1_2_calls": explicit_calls,
+        "n_abstain_calls": int(abstain_mask.sum()),
+        "n_unassessable": int(score["n_unassessable_in_truth"]),
+        "n_abstain_on_assessable": abstain_assessable,
+        "n_abstain_on_unassessable": abstain_unassessable,
+        "strict_emergency_recall": strict_recall,
+        "abstain_inclusive_emergency_recall": inclusive_recall,
+        "explicit_level_1_2_precision": explicit_precision,
+    }
+    # Reuse the manifest values so the public report and private run manifest
+    # cannot disagree about the revision or whether local edits were present.
+    git_commit = run_manifest["git_commit"]
+    working_tree_dirty = run_manifest["working_tree_dirty"]
     public_report = {
         "status": "SCORED",
         "generated_date": datetime.now().date().isoformat(),
         "git_commit": git_commit,
         "working_tree_dirty": working_tree_dirty,
         "command": "python -m FULL_CODE.h1_triage.honest_eval",
+        "hashes": run_manifest["hashes"],
+        "validation_recipe_sha256": run_manifest["validation_recipe_sha256"],
         "validation_split": {"start": split_report["validation_start"],
                              "end": split_report["validation_end"], "n": int(score["n_scored"])},
         "cost_table": {
@@ -618,7 +777,7 @@ def main():
             "abstain_assessable_non_emergency": D.C_ABSTAIN_ASSESSABLE,
         },
         "mine": public_mine,
-        "baseline": baseline_score,
+        "baseline": safe_baseline_score,
     }
     public_path = ROOT / "FULL_CODE" / "web" / "public" / "validation.json"
     public_path.write_text(json.dumps(public_report, indent=2), encoding="utf-8")

@@ -76,6 +76,6 @@
       }
     }
   },
-  "chosen_cap": 0.1,
-  "selection_rule": "smallest capped rate within 0.01 primary-score points of uncapped; otherwise best capped primary, ties to smaller cap"
+  "chosen_cap": 0.05,
+  "selection_rule": "Training-only strict-recall experiment: choose the cap with highest strict Level 1/2 recall among the recorded options, provided its primary score is within 0.025 of the best recorded primary score; preserve Section 7 forced referrals. This rule was frozen before the single validation score."
 }

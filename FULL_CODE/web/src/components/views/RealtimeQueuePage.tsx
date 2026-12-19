@@ -255,8 +255,8 @@ export const RealtimeQueuePage: React.FC = () => {
         </div>
         <Link to="/staff/triage" className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-primary px-3 text-xs font-semibold text-primary"><UserPlus size={14}/>New intake</Link>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
-        {summary.map(item => <div key={item.label} className="rounded-lg border border-border bg-surface-muted p-2">
+      <div className="mt-3 grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        {summary.map(item => <div key={item.label} className="min-w-0 rounded-lg border border-border bg-surface-muted p-2">
           <p className="flex items-center justify-between gap-1 text-[11px] text-text-muted"><span>{item.label}</span><span>{item.note}</span></p>
           <p className="mt-0.5 text-lg font-semibold leading-5 text-text">{item.count}</p>
         </div>)}
@@ -284,8 +284,8 @@ export const RealtimeQueuePage: React.FC = () => {
 
     {error && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
     {preArrivalError && <p role="status" className="text-xs text-text-muted">{preArrivalError}</p>}
-    <section aria-label="Visit stages" className="overflow-x-auto pb-2">
-      {loading ? <p className="flex items-center gap-2 rounded-lg border border-border bg-surface p-5 text-sm"><Loader2 className="animate-spin" size={16}/>Loading visits…</p> : <div className="grid min-w-[790px] grid-cols-6 gap-2">
+    <section aria-label="Visit stages" className="min-w-0 pb-2">
+      {loading ? <p className="flex items-center gap-2 rounded-lg border border-border bg-surface p-5 text-sm"><Loader2 className="animate-spin" size={16}/>Loading visits…</p> : <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {BOARD_COLUMNS.map(column => {
           const rows = sortFairQueue(visibleVisits.filter(visit => column.stages.includes(visit.stage)), now, caps);
           const preArrivalColumn = column.id === 'on_the_way' ? visibleArrivals : [];
@@ -324,6 +324,6 @@ export const RealtimeQueuePage: React.FC = () => {
         })}
       </div>}
     </section>
-    <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-[10px] text-text-muted"><span>Decision support only. A clinician decides.</span><span>Chandrapuri Government Hospital</span></footer>
+    <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-[10px] text-text-muted"><span>A clinician decides.</span><span>Chandrapuri Government Hospital</span></footer>
   </main>;
 };

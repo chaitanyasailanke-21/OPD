@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS visits (
   display_name TEXT, age_years INTEGER, age_months INTEGER, sex TEXT, pregnant TEXT,
   arrival_mode TEXT, vitals TEXT NOT NULL DEFAULT '{}', complaint TEXT NOT NULL DEFAULT '',
   known_conditions TEXT NOT NULL DEFAULT '', current_medications TEXT NOT NULL DEFAULT '[]',
+  tags TEXT NOT NULL DEFAULT '[]',
   level TEXT, department TEXT, red_flags TEXT NOT NULL DEFAULT '[]', reasons TEXT NOT NULL DEFAULT '[]',
   rule_ids TEXT NOT NULL DEFAULT '[]', stage TEXT NOT NULL DEFAULT 'waiting',
   stage_changed_at TEXT NOT NULL, stage_changed_by_name TEXT, visit_notes TEXT NOT NULL DEFAULT '',
@@ -83,16 +84,52 @@ CREATE INDEX IF NOT EXISTS prearrival_created ON pre_arrival(arrived,created_at)
 CREATE INDEX IF NOT EXISTS transfers_priority_created ON transfer_requests(triage_level,created_at);
 """
 
+STANDARD_WARDS = (
+    ("Ward A", "A", "general"),
+    ("Ward B", "B", "general"),
+    ("ICU", "ICU", "icu"),
+    ("Emergency Ward", "EW", "emergency"),
+)
+
+
+def ensure_standard_beds(connection: sqlite3.Connection) -> None:
+    """Create 25 assignable slots per requested ward without disturbing active care."""
+    for ward, prefix, care_level in STANDARD_WARDS:
+        for number in range(1, 26):
+            row_label = chr(ord("A") + (number - 1) // 5)
+            label = f"{prefix}-{number:02d}"
+            bed_id = f"standard-{prefix.lower()}-{number:02d}"
+            connection.execute(
+                """INSERT INTO beds(id,ward,row_label,label,care_level,equipment,enabled,status)
+                   VALUES(?,?,?,?,?,'[]',1,'free')
+                   ON CONFLICT(ward,label) DO UPDATE SET
+                     id=CASE WHEN beds.id IS NULL OR trim(beds.id)='' THEN excluded.id ELSE beds.id END,
+                     enabled=1,status='free'
+                   WHERE beds.enabled=0 AND beds.status='cleaning'
+                     AND beds.visit_id IS NULL AND beds.held_by IS NULL""",
+                (bed_id, ward, row_label, label, care_level),
+            )
+
 
 def initialize() -> Path:
     path = database_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(path) as connection:
         connection.executescript(SCHEMA)
-        # Existing local databases predate doctor assignment; add the nullable slot in place.
+        # Older bed setup inserts could omit IDs; those rows cannot be held or assigned.
+        connection.execute("UPDATE beds SET id='bed-' || lower(hex(randomblob(16))) WHERE id IS NULL OR trim(id)=''")
+        # Add fields required by the current app without discarding existing visits.
         visit_columns = {row[1] for row in connection.execute("PRAGMA table_info(visits)")}
+        if "tags" not in visit_columns:
+            connection.execute("ALTER TABLE visits ADD COLUMN tags TEXT NOT NULL DEFAULT '[]'")
+        if "visit_code" not in visit_columns:
+            connection.execute("ALTER TABLE visits ADD COLUMN visit_code TEXT")
+            # Use the opaque row ID; this migration does not read patient content.
+            connection.execute("UPDATE visits SET visit_code='OPD-' || upper(replace(id, '-', '')) WHERE visit_code IS NULL OR trim(visit_code)=''")
+            connection.execute("CREATE UNIQUE INDEX IF NOT EXISTS visits_visit_code_unique ON visits(visit_code)")
         if "doctor_slot_id" not in visit_columns:
             connection.execute("ALTER TABLE visits ADD COLUMN doctor_slot_id INTEGER")
+        ensure_standard_beds(connection)
     return path
 
 

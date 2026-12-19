@@ -119,7 +119,7 @@ export const LandingPage: React.FC = () => (
     <footer className="mt-auto border-t border-border dark:border-border bg-surface dark:bg-surface">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
         <p className="font-label text-label-sm text-text-muted dark:text-text-muted">
-          Chandrapuri Government Hospital TriageIQ &bull; Decision support only. A clinician decides.
+          Chandrapuri Government Hospital TriageIQ &bull; A clinician decides.
         </p>
         <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-4">
           {FOOTER_LINKS.map(link => (

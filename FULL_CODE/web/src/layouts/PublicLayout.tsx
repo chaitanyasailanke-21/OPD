@@ -1,4 +1,4 @@
-﻿/**
+/**
  * PublicLayout — W5.2 full nav, W7.1 green brand colour.
  */
 import React, { useState } from "react";
@@ -12,7 +12,6 @@ const NAV_LINKS = [
   { label: "About",       to: "/about"       },
   { label: "FAQs",        to: "/faqs"        },
   { label: "Contact",     to: "/contact"     },
-  { label: "Emergency",   to: "/arriving"    },
 ];
 
 const FOOTER_LINKS = [
@@ -22,7 +21,6 @@ const FOOTER_LINKS = [
   { label: "Terms", to: "/terms" },
   { label: "Privacy", to: "/privacy" },
   { label: "Disclaimer", to: "/disclaimer" },
-  { label: "Waiting Display", to: "/display" },
 ];
 
 export const PublicLayout: React.FC = () => {
@@ -115,7 +113,7 @@ export const PublicLayout: React.FC = () => {
       {!isLanding && (
         <footer className="border-t border-[#D1D5DB] bg-white dark:border-[#2E3330] dark:bg-[#181B19]">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
-            <p className="text-xs leading-4 text-[#4B5563] dark:text-[#9CA3AF]">Chandrapuri Government Hospital TriageIQ · Decision support only. A clinician decides.</p>
+            <p className="text-xs leading-4 text-[#4B5563] dark:text-[#9CA3AF]">Chandrapuri Government Hospital TriageIQ · A clinician decides.</p>
             <nav className="flex flex-wrap items-center gap-4" aria-label="Footer navigation">
               {FOOTER_LINKS.map(link => (
                 <Link key={link.to} to={link.to} className="text-xs leading-4 text-[#14532D] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] dark:text-[#4ADE80] dark:focus-visible:ring-[#4ADE80]">{link.label}</Link>

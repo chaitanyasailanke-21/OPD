@@ -83,6 +83,16 @@ export const localApi = {
       if (!result.error) { localStorage.setItem(TOKEN_KEY, result.data.access_token); listeners.forEach(listener => listener('SIGNED_IN', result.data)); }
       return { data: { session: result.error ? null : result.data }, error: result.error };
     },
+    async signInAsDemo(role: 'nurse' | 'admin') {
+      const result = await request<LocalSession>('/api/auth/demo-role', {
+        method: 'POST', body: JSON.stringify({ role }),
+      });
+      if (!result.error) {
+        localStorage.setItem(TOKEN_KEY, result.data.access_token);
+        listeners.forEach(listener => listener('SIGNED_IN', result.data));
+      }
+      return { data: { session: result.error ? null : result.data }, error: result.error };
+    },
     async signOut() {
       await request('/api/auth/logout', { method: 'POST', body: '{}' });
       localStorage.removeItem(TOKEN_KEY); listeners.forEach(listener => listener('SIGNED_OUT', null));

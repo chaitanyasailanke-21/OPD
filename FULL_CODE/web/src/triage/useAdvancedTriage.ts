@@ -5,21 +5,33 @@ import { evaluateSection8 } from './section8';
 
 export type AdvancedModelStatus = 'loading' | 'ready' | 'unavailable';
 
-/** Fail-safe offline mode: only primer vital floors can assign a level. */
+/** Offline mode uses Section 8 vital floors and explicit urgent symptom rules; otherwise it refers to a nurse. */
 export function section8OnlyFallback(preview: TriageRawResult): TriageRawResult {
-  if (preview.abstained) return preview;
   const vital = evaluateSection8(preview.vitals, preview.ageYears, preview.pregnant, preview.respiratoryDistress);
   if (vital.levelFloor === 1 || vital.levelFloor === 2) {
     return {
       ...preview,
       level: vital.levelFloor,
       department: 'Emergency/Casualty',
-      redFlags: [],
+      redFlags: [...preview.redFlags],
       rulesFired: vital.ruleIds,
       reasons: [`Offline Section 8 safety fallback applied vital rule(s): ${vital.ruleIds.join(', ')}.`, 'The canonical model is unavailable; a clinician must review this case.'],
+      abstained: false,
+      abstentionMessage: undefined,
       modelDecision: undefined,
     };
   }
+
+  if (preview.abstained) return preview;
+
+  if (typeof preview.level === 'number' && preview.level <= 2) {
+    return {
+      ...preview,
+      reasons: [...preview.reasons, 'The canonical model is unavailable; this urgency is based on explicit safety rules and requires clinician review.'],
+      modelDecision: undefined,
+    };
+  }
+
   const floorNote = vital.levelFloor === 3
     ? ` Section 8 amber rule(s) fired: ${vital.ruleIds.join(', ')}.`
     : '';

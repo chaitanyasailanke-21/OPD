@@ -22,7 +22,6 @@ import { PublicLayout }    from './layouts/PublicLayout';
 import { StaffLayout }     from './layouts/StaffLayout';
 
 // Public pages
-import { LandingPage } from './pages/LandingPage';
 import {
   TermsPage,
   PrivacyPage,
@@ -32,7 +31,6 @@ import { StaffLoginPage } from './pages/StaffLoginPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { FAQsPage } from './pages/FAQsPage';
-import { PreArrivalPage, PreArrivalStatusPage } from './pages/PreArrivalPage';
 import { DriverPage } from './pages/DriverPage';
 import { AmbulancesPage } from './pages/AmbulancesPage';
 import { PatientDetailPage } from './pages/PatientDetailPage';
@@ -67,15 +65,13 @@ export default function App() {
                   <Routes>
                     {/* ── Public routes ──────────────────────────────── */}
                     <Route element={<PublicLayout />}>
-                      <Route index                      element={<LandingPage />} />
+                      <Route index                      element={<Navigate to="/about" replace />} />
                       <Route path="terms"               element={<TermsPage />} />
                       <Route path="privacy"             element={<PrivacyPage />} />
                       <Route path="disclaimer"          element={<DisclaimerPage />} />
                       <Route path="about"               element={<AboutPage />} />
                       <Route path="contact"             element={<ContactPage />} />
                       <Route path="faqs"                element={<FAQsPage />} />
-                      <Route path="arriving"             element={<PreArrivalPage />} />
-                      <Route path="arriving/status/:code" element={<PreArrivalStatusPage />} />
                     </Route>
 
                     {/* ── Standalone (no layout) ─────────────────────── */}

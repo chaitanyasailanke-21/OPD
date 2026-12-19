@@ -49,7 +49,16 @@ def _any_unnegated(text: str, kws: list[str]) -> bool:
         start = 0
         while needle and (index := text.find(needle, start)) >= 0:
             prefix = text[:index]
-            if not re.search(r"(?:^|\b)(?:not|no|never|denies|deny|without)(?:\s+\w+){0,2}\s*$", prefix):
+            denied = re.search(
+                r"(?:^|\b)(?:not|no|never|denies|deny|without)(?:\s+\w+){0,2}\s*$",
+                prefix,
+            )
+            historical = re.search(
+                r"(?:^|\b)(?:history of|past history of|previous history of|"
+                r"previously|remote history of)(?:\s+\w+){0,4}\s*$",
+                prefix,
+            )
+            if not denied and not historical:
                 return True
             start = index + len(needle)
     return False
@@ -121,6 +130,9 @@ FEATURES: list[tuple[str, list[str]]] = [
         "convulsing now", "currently convulsing", "still convulsing",
         "active convulsion", "active seizure", "convulsions ongoing",
         "seizure in progress", "seizing now", "fit ongoing", "fit is ongoing",
+        "having a seizure now", "having seizure now", "seizure happening now",
+        "convulsion happening now", "fits happening now", "fit happening now",
+        "actively having a fit", "currently having a fit",
         "still having a fit", "abhi daura chal raha", "abhi daura pad raha",
         "abhi fits aa rahe", "अभी दौरा चल रहा", "अभी दौरा पड़ रहा", "फिट अभी चल रहा",
     ]),
@@ -155,7 +167,13 @@ FEATURES: list[tuple[str, list[str]]] = [
         "bleeding in pregnancy", "pregnancy mein bleeding", "garbh mein khoon",
         "vaginal bleeding pregnancy", "pregnancy bleeding",
         "after delivery bleeding", "postpartum bleeding", "heavy bleeding after delivery",
-        "spotting pregnancy",
+        "spotting pregnancy", "vaginal bleeding", "bleeding while pregnant",
+        "pregnant and bleeding", "bleeding when pregnant", "spotting while pregnant",
+        "spotting during pregnancy", "bleeding after birth", "heavy bleeding after birth",
+        "bleeding after childbirth", "heavy bleeding after childbirth",
+        "bleeding after giving birth", "delivery ke baad khoon",
+        "pregnancy mein khoon aa raha", "garbhavastha mein khoon",
+        "गर्भावस्था में रक्तस्राव", "गर्भवती होने पर खून", "बच्चा होने के बाद खून बहना",
     ]),
 
     # ── RF_ECLAMPSIA_SIGNS ────────────────────────────────────────────────
@@ -489,24 +507,30 @@ def extract(
         matcher = _any_unnegated if current_symptom else _any
         feats[name] = 1.0 if matcher(source_text, kws) else 0.0
 
+    # Do not treat text that says "pregnant" as pregnancy context on a male intake.
+    if str(sex).strip().upper() in {"M", "MALE"}:
+        feats["ctx_pregnancy"] = 0.0
+
     # Shared aliases live in one JSON file also imported by the TypeScript engine.
     shared = SHARED_RED_FLAG_LEXICON
     feats["rf_chest_pain_cardiac"] = float(
         feats.get("rf_chest_pain_cardiac", 0.0)
-        or _any(t, shared["chestPain"]["patterns"])
+        or _any_unnegated(complaint_text, shared["chestPain"]["patterns"])
     )
     feats["rf_resp_distress"] = float(
         feats.get("rf_resp_distress", 0.0)
-        or _any(t, shared["respiratoryDistress"]["patterns"])
+        or _any_unnegated(complaint_text, shared["respiratoryDistress"]["patterns"])
     )
 
-    explicit_eclampsia = _any(t, shared["eclampsia"]["explicitPatterns"])
+    explicit_eclampsia = _any_unnegated(complaint_text, shared["eclampsia"]["explicitPatterns"])
     pregnant_patient = str(pregnant).strip().upper() == "Y"
-    pregnancy_danger_symptom = _any(t, shared["eclampsia"]["dangerSymptoms"])
+    sex_male = str(sex).strip().upper() in {"M", "MALE"}
+    pregnancy_context = not sex_male and (pregnant_patient or bool(feats.get("ctx_pregnancy", 0.0)))
+    pregnancy_danger_symptom = _any_unnegated(complaint_text, shared["eclampsia"]["dangerSymptoms"])
     # Registration has a pregnant yes/no field but no gestational-week/postpartum field;
     # treat a recorded pregnancy plus a primer danger symptom as the conservative proxy.
     feats["rf_eclampsia_signs"] = float(
-        explicit_eclampsia or (pregnant_patient and pregnancy_danger_symptom)
+        explicit_eclampsia or (pregnancy_context and pregnancy_danger_symptom)
     )
 
     dengue = shared["dengue"]

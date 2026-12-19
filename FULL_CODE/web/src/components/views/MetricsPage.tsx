@@ -110,7 +110,7 @@ export const MetricsPage: React.FC = () => {
         <h2 className="flex items-center gap-2 font-semibold"><AlertTriangle size={18} />Limits</h2>
         <p className="mt-2">These results use synthetic data and a simplified implementation of the hackathon primer, not a clinically validated protocol. ABSTAIN was {percent(abstained / Math.max(1, score.n_scored))} of validation visits. Over-triage cost was {money(score.cost_breakdown.over_triage)}. Small subgroups make fairness estimates uncertain. This prototype is not for clinical use; a clinician decides.</p>
       </section>
-      <p className="text-sm font-medium text-slate-700 dark:text-slate-200">Decision support only. A clinician decides.</p>
+      <p className="text-sm font-medium text-slate-700 dark:text-slate-200">A clinician decides.</p>
     </main>
   );
 };

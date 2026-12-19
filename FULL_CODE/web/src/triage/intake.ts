@@ -101,8 +101,9 @@ function computeRedFlags(features: Record<string, number | boolean>, vitals: Cle
   for (const feature of lexiconFeatures) {
     if (feature.name.startsWith('rf_') && !contextGated.has(feature.name) && has(feature.name)) fire(flag(feature.name));
   }
-  if (has('rf_pregnancy_bleeding') && (pregnant || has('ctx_pregnancy'))) fire('RF_PREGNANCY_BLEEDING');
-  if (has('rf_reduced_fetal_movement') && (pregnant || has('ctx_pregnancy'))) fire('RF_REDUCED_FETAL_MOVEMENT');
+  const pregnancyContext = !sex.trim().toUpperCase().startsWith('M') && (pregnant || has('ctx_pregnancy'));
+  if (has('rf_pregnancy_bleeding') && pregnancyContext) fire('RF_PREGNANCY_BLEEDING');
+  if (has('rf_reduced_fetal_movement') && pregnancyContext) fire('RF_REDUCED_FETAL_MOVEMENT');
   if (has('rf_eclampsia_signs')) fire('RF_ECLAMPSIA_SIGNS');
   if (has('rf_dengue_warning')) fire('RF_DENGUE_WARNING');
   if (age < 0.25 && (has('rf_high_fever_infant') || (vitals.tempC !== undefined && vitals.tempC >= 38))) fire('RF_HIGH_FEVER_INFANT');
@@ -151,15 +152,19 @@ export function buildFeatures(rawIntake: RawTriageIntake): BuiltTriageFeatures {
     || hasUnnegatedPattern(complaint, specials.chestPain.patterns);
   values.rf_resp_distress = Boolean(values.rf_resp_distress)
     || hasUnnegatedPattern(complaint, specials.respiratoryDistress.patterns);
+  values.rf_pregnancy_bleeding = Boolean(values.rf_pregnancy_bleeding)
+    || hasUnnegatedPattern(complaint, specials.pregnancyBleeding.patterns);
   const eclampsiaSymptom = hasUnnegatedPattern(complaint, specials.eclampsia.dangerSymptoms);
-  values.rf_eclampsia_signs = hasUnnegatedPattern(complaint, specials.eclampsia.explicitPatterns) || (pregnant && eclampsiaSymptom);
+  const pregnancyContext = !isMale && (pregnant || Boolean(values.ctx_pregnancy));
+  values.rf_eclampsia_signs = hasUnnegatedPattern(complaint, specials.eclampsia.explicitPatterns)
+    || (pregnancyContext && eclampsiaSymptom);
   values.rf_dengue_warning = hasUnnegatedPattern(complaint, specials.dengue.feverPatterns)
     && hasUnnegatedPattern(complaint, specials.dengue.durationPatterns)
     && hasUnnegatedPattern(complaint, specials.dengue.warningPatterns)
     && !hasPattern(complaint, specials.dengue.alternateSourcePatterns);
 
   values.dept_obs_gynaec = Boolean(values.dept_obs_gynaec);
-  values.ctx_pregnancy = Boolean(values.ctx_pregnancy) || pregnant;
+  values.ctx_pregnancy = pregnancyContext;
   values.is_pregnant = pregnant;
   values.is_empty = complaint.length === 0;
   values.complaint_len = complaint.length;
