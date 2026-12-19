@@ -1,8 +1,39 @@
 {
   "status": "SCORED",
-  "generated_date": "2026-12-15",
-  "git_commit": "3428e81ff9241222829d3e1792fc8753a3764321",
-  "command": "python scripts/reproduce.py baseline-valid && python scripts/reproduce.py mine-valid",
+  "generated_date": "2026-12-19",
+  "git_commit": "0ba49111d4f48088f862baf72934873dd9a124b7",
+  "working_tree_dirty": true,
+  "command": "H1_DATA_DIR=<temporary organizer data> H1_CANDIDATE_OUT=submission_candidate/H1_predictions_candidate.csv python -m FULL_CODE.h1_triage.honest_eval",
+  "hashes": {
+    "source_files_sha256": {
+      "FULL_CODE/h1_triage/honest_eval.py": "07175318b2214ea19357d7e8370ddc02d92756833181cd3cb7d67ae00f3b610d",
+      "FULL_CODE/h1_triage/decision.py": "60fe7f1708040c841bb270064bf222bd62d25bd2c7ea19e6bcb6f78ad91d1522",
+      "FULL_CODE/h1_triage/predict_portable.py": "91601e7db8ed829550af1813450676a48f9531cb03ef188aabeb03b4c7140e25",
+      "FULL_CODE/h1_triage/portable_model.py": "d31a8fbb613112a6acbada678045799c456b7f62fe4b522915d27ea9dadeb451",
+      "FULL_CODE/h1_triage/models/ml_model.py": "4333a9cb11471ca70df579f897e2d63b61c970fb882913d4a26dea542592d5da",
+      "FULL_CODE/h1_triage/utils/text_features.py": "722450bd04bf78dc84dcaf78f8ad5fbc51f0c7b2a72cad57d1a94de55f179562",
+      "FULL_CODE/h1_triage/utils/red_flags.py": "4db1d46f3c1e2c1a395f746f16849b0308364a9df8f0639d1401c088cc9e2601",
+      "FULL_CODE/h1_triage/utils/red_flag_text.py": "2decb2e300a42c3c8790c7c63fbf8ebc2c017a1aadee6a2fa2eb7701a096b2b7",
+      "FULL_CODE/h1_triage/utils/vitals.py": "9a20b1cc69ce8bb1bd27a5f1078b716c8499f34cdbd0c4d86299f7c0d33962ac",
+      "FULL_CODE/h1_triage/utils/department_features.py": "544da420c69fad0c2e083b2a82f46ba290fcffc406729629b5020394c4b67980",
+      "FULL_CODE/h1_triage/official_evaluate.py": "f7cace2866c4a96ea2b51bb81ed4c149df780eb99d23dea78d30d1341ce33532"
+    },
+    "data_files_sha256": {
+      "intake_train.csv": "6e7e8c0bdcc94d7ce9b3418e4a0d3aa4c1dc02e2aabc927c4a9cf05d68d4f40a",
+      "train_labels.csv": "76931d1a4bad04783d726774206185d3025411b51dc519d753ed17f361d560a8",
+      "intake_test.csv": "b870b1711fddfc82d22935d8c131d4aec834f28719e5cacbf288cf7f4d91071d"
+    },
+    "fit_rows_sha256": "863dba818aa0b22f7a5fb4ea6dccbac8fb8e1b24786897c5a10425ead7e068c0",
+    "validation_truth_rows_sha256": "a1e6fff375f1d5690598a01359dccf56e91da5f4172ae818e8973675259d0a09",
+    "validation_predictions_sha256": "cb2652f7eb30fd3448942acedc625bebd5d30f48cb59e715d6c211bfc9635615",
+    "candidate_csv_sha256": "2bcd050eac2feaa0dae00b0b1d4588285f4e20f87db0801721a3d9ffddcaa872",
+    "submission_csv_sha256": "2bcd050eac2feaa0dae00b0b1d4588285f4e20f87db0801721a3d9ffddcaa872",
+    "validation_scored_portable_model_sha256": "915a62a61f9729bbf6eaeb2baa4b12f277c1bc82a36f583394cff977aee2197b",
+    "submission_portable_model_sha256": "915a62a61f9729bbf6eaeb2baa4b12f277c1bc82a36f583394cff977aee2197b",
+    "validation_id_order_sha256": "a0e18332dfe805a74d5845f2a7f1bda6976bf1407c4088cac4bb875b4d177672",
+    "test_id_order_sha256": "4856b4de033e21444d309299b879fa5df4c287576ccb50747bc09e129623c3f5"
+  },
+  "validation_recipe_sha256": "4cf79b8178a2dba3a42ed11b8713e18f57d1cd6eb8fea3336eb7bc99e023a26d",
   "validation_split": {
     "start": "2026-08-23",
     "end": "2026-08-29",
@@ -15,86 +46,73 @@
     "abstain_assessable_non_emergency": 1.5
   },
   "mine": {
-    "primary_score": 0.550157,
+    "primary_score": 0.571363,
     "primary_score_range": "[-0.6, 1.0], higher is better",
-    "emergency_recall": 0.846512,
+    "emergency_recall": 0.827907,
     "n_true_emergencies": 215,
-    "n_missed_emergencies": 33,
-    "missed_emergency_examples": [
-      "OPD-HK7FZKA9",
-      "OPD-GOAR0V3X",
-      "OPD-8PC0HW5K",
-      "OPD-DKLNSN6Y",
-      "OPD-ZKOZVPHJ",
-      "OPD-VKQ5CFHK",
-      "OPD-D0FY0WO7",
-      "OPD-TQUJ65QN",
-      "OPD-OTGDQS7V",
-      "OPD-GZ8T2MV0"
-    ],
-    "normalised_safety_score": 0.41957,
-    "team_cost": 4748.5,
+    "n_missed_emergencies": 37,
+    "normalised_safety_score": 0.464246,
+    "team_cost": 4383.0,
     "reference_cost_all_level4": 8181.0,
-    "mean_cost_per_case": 0.858214,
-    "department_accuracy": 0.6806,
-    "red_flag_micro_f1": 0.610526,
-    "red_flag_precision": 0.656109,
-    "red_flag_recall": 0.570866,
-    "exact_level_accuracy_non_abstained": 0.560518,
+    "mean_cost_per_case": 0.792156,
+    "department_accuracy": 0.668252,
+    "red_flag_micro_f1": 0.604082,
+    "red_flag_precision": 0.627119,
+    "red_flag_recall": 0.582677,
+    "exact_level_accuracy_non_abstained": 0.537189,
     "n_scored": 5533,
     "n_missing_predictions": 0,
-    "missing_prediction_examples": [],
-    "n_abstain": 1055,
-    "n_abstain_on_unassessable": 23,
+    "n_abstain": 276,
+    "n_abstain_on_unassessable": 99,
     "n_unassessable_in_truth": 99,
-    "n_under_triage_non_emergency": 265,
-    "n_over_triage": 1665,
+    "n_under_triage_non_emergency": 332,
+    "n_over_triage": 2056,
     "cost_breakdown": {
-      "missed_emergencies": 660.0,
-      "under_triage_non_emergency": 534.0,
-      "over_triage": 2176.0,
-      "abstain": 1378.5
+      "missed_emergencies": 740.0,
+      "under_triage_non_emergency": 678.0,
+      "over_triage": 2728.0,
+      "abstain": 237.0
     },
     "confusion_true_by_pred": {
       "1": {
-        "1": 1,
-        "2": 5,
-        "3": 1,
+        "1": 9,
+        "2": 8,
+        "3": 0,
         "4": 0,
         "5": 0,
-        "ABSTAIN": 13
+        "ABSTAIN": 3
       },
       "2": {
-        "1": 0,
-        "2": 61,
-        "3": 9,
-        "4": 22,
+        "1": 1,
+        "2": 137,
+        "3": 10,
+        "4": 26,
         "5": 1,
-        "ABSTAIN": 102
+        "ABSTAIN": 20
       },
       "3": {
-        "1": 1,
-        "2": 212,
-        "3": 425,
-        "4": 221,
-        "5": 2,
-        "ABSTAIN": 185
+        "1": 2,
+        "2": 321,
+        "3": 418,
+        "4": 274,
+        "5": 7,
+        "ABSTAIN": 24
       },
       "4": {
-        "1": 4,
-        "2": 244,
-        "3": 175,
-        "4": 1609,
-        "5": 42,
-        "ABSTAIN": 409
+        "1": 1,
+        "2": 405,
+        "3": 148,
+        "4": 1795,
+        "5": 51,
+        "ABSTAIN": 83
       },
       "5": {
-        "1": 1,
-        "2": 88,
-        "3": 79,
-        "4": 861,
-        "5": 414,
-        "ABSTAIN": 346
+        "1": 0,
+        "2": 85,
+        "3": 94,
+        "4": 999,
+        "5": 465,
+        "ABSTAIN": 146
       }
     },
     "weights": {
@@ -103,12 +121,12 @@
       "department_accuracy": 0.1,
       "red_flag_f1": 0.1
     },
-    "n_level_1_2_calls": 617,
-    "n_abstain_calls": 1055,
+    "n_level_1_2_calls": 969,
+    "n_abstain_calls": 276,
     "n_unassessable": 99,
-    "strict_emergency_recall": 0.3116279069767442,
-    "abstain_inclusive_emergency_recall": 0.8465116279069768,
-    "explicit_level_1_2_precision": 0.1085899513776337
+    "strict_emergency_recall": 0.7209302325581395,
+    "abstain_inclusive_emergency_recall": 0.827906976744186,
+    "explicit_level_1_2_precision": 0.15995872033023736
   },
   "baseline": {
     "primary_score": 0.456895,
@@ -116,18 +134,6 @@
     "emergency_recall": 0.539535,
     "n_true_emergencies": 215,
     "n_missed_emergencies": 99,
-    "missed_emergency_examples": [
-      "OPD-XX0SWJBD",
-      "OPD-TL8KT6TZ",
-      "OPD-CRYX2M7V",
-      "OPD-GOAR0V3X",
-      "OPD-3MZ7ZW00",
-      "OPD-WVWGHK7G",
-      "OPD-9TBF4D9A",
-      "OPD-RGCT5R5Q",
-      "OPD-8PC0HW5K",
-      "OPD-07YUF2I7"
-    ],
     "normalised_safety_score": 0.416208,
     "team_cost": 4776.0,
     "reference_cost_all_level4": 8181.0,
@@ -139,7 +145,6 @@
     "exact_level_accuracy_non_abstained": 0.630586,
     "n_scored": 5533,
     "n_missing_predictions": 0,
-    "missing_prediction_examples": [],
     "n_abstain": 73,
     "n_abstain_on_unassessable": 73,
     "n_unassessable_in_truth": 99,
@@ -199,11 +204,10 @@
       "department_accuracy": 0.1,
       "red_flag_f1": 0.1
     },
-    "n_level_1_2_calls": 199,
-    "n_abstain_calls": 73,
-    "n_unassessable": 99,
     "strict_emergency_recall": 0.5255813953488372,
     "abstain_inclusive_emergency_recall": 0.5395348837209303,
-    "explicit_level_1_2_precision": 0.5678391959798995
+    "explicit_level_1_2_precision": 0.5678391959798995,
+    "n_level_1_2_calls": 199,
+    "n_abstain_calls": 73
   }
 }

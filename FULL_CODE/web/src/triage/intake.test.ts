@@ -40,6 +40,21 @@ describe('raw intake rules adapter', () => {
     expect(notPregnant.redFlags).not.toContain('RF_ECLAMPSIA_SIGNS');
   });
 
+  it('recognizes pregnancy context stated in the complaint for eclampsia signs', () => {
+    const result = triageRaw({ ageYears: 28, sex: 'Female', pregnant: 'no', complaint: 'pregnant with severe headache and blurry vision', vitals: {} });
+    expect(result.redFlags).toContain('RF_ECLAMPSIA_SIGNS');
+    expect(result.level).toBe(2);
+  });
+
+  it('detects pregnancy bleeding aliases only with pregnancy context', () => {
+    const pregnant = triageRaw({ ageYears: 28, sex: 'Female', pregnant: 'yes', complaint: 'vaginal bleeding', vitals: {} });
+    const nonPregnant = triageRaw({ ageYears: 28, sex: 'Female', pregnant: 'no', complaint: 'vaginal bleeding', vitals: {} });
+    const male = triageRaw({ ageYears: 28, sex: 'Male', pregnant: 'yes', complaint: 'pregnant with vaginal bleeding', vitals: {} });
+    expect(pregnant.redFlags).toContain('RF_PREGNANCY_BLEEDING');
+    expect(nonPregnant.redFlags).not.toContain('RF_PREGNANCY_BLEEDING');
+    expect(male.redFlags).not.toContain('RF_PREGNANCY_BLEEDING');
+  });
+
   it('does not treat male patients as pregnant, even if the field is set accidentally', () => {
     const result = triageRaw({ ageYears: 30, sex: 'Male', pregnant: 'yes', complaint: 'headache and blurred vision', vitals: { bloodPressureSys: 165, bloodPressureDia: 110 } });
     expect(result.pregnant).toBe(false);
@@ -106,8 +121,17 @@ describe('primer-based synthetic intake checks', () => {
     expect(result.features.l1_active_convulsions).toBe(false);
   });
 
+  it.each(['having a seizure now', 'seizure happening now', 'fits happening now'])('treats current seizure phrase as active: %s', complaint => {
+    const result = triageRaw({ ageYears: 30, complaint, vitals: {} });
+    expect(result.redFlags).toContain('RF_SEIZURE');
+    expect(result.features.l1_active_convulsions).toBe(true);
+    expect(result.level).toBe(1);
+  });
+
   it.each([
     ['Hinglish breathing difficulty', { ageYears: 30, complaint: 'saans phool rahi hai', vitals: {} }, 'RF_RESP_DISTRESS'],
+    ['shortness of breath', { ageYears: 30, complaint: 'shortness of breath', vitals: {} }, 'RF_RESP_DISTRESS'],
+    ['Devanagari breathing difficulty', { ageYears: 30, complaint: 'सांस लेने में दिक्कत', vitals: {} }, 'RF_RESP_DISTRESS'],
     ['pregnancy danger symptoms', { ageYears: 30, sex: 'Female', pregnant: 'yes', complaint: 'severe headache and blurred vision', vitals: {} }, 'RF_ECLAMPSIA_SIGNS'],
     ['dengue warning signs', { ageYears: 30, complaint: 'fever for 3 days, nose bleeding', vitals: {} }, 'RF_DENGUE_WARNING'],
     ['SMS chest-pain shorthand', { ageYears: 30, complaint: 'c/o chest pn x2h with sweating', vitals: {} }, 'RF_CHEST_PAIN_CARDIAC'],

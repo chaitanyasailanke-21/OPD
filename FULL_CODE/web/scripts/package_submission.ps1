@@ -74,6 +74,34 @@ try {
 
   $submissionSource = Join-Path $cloneRoot 'submission\H1_predictions.csv'
   if (-not (Test-Path -LiteralPath $submissionSource)) { throw 'Required submission/H1_predictions.csv is missing from the fresh clone.' }
+  $submissionRows = @(Import-Csv -LiteralPath $submissionSource)
+  $requiredColumns = @('visit_id', 'triage_level', 'department', 'red_flags', 'confidence')
+  if ($submissionRows.Count -eq 0) { throw 'Submission CSV has no prediction rows.' }
+  $actualColumns = @($submissionRows[0].PSObject.Properties.Name)
+  if (($actualColumns -join ',') -cne ($requiredColumns -join ',')) {
+    throw "Submission CSV columns must be exactly: $($requiredColumns -join ',')"
+  }
+  if ($submissionRows.Count -ne 8872) { throw "Submission CSV must contain 8,872 rows; found $($submissionRows.Count)." }
+  $seenVisitIds = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+  foreach ($row in $submissionRows) {
+    if ([string]::IsNullOrWhiteSpace($row.visit_id) -or -not $seenVisitIds.Add($row.visit_id)) {
+      throw 'Submission CSV contains an empty or duplicate visit_id.'
+    }
+    if ($row.triage_level -cnotin @('1', '2', '3', '4', '5', 'ABSTAIN')) {
+      throw "Submission CSV has an invalid triage_level for visit_id $($row.visit_id)."
+    }
+    if ($row.triage_level -ceq 'ABSTAIN') {
+      if (-not [string]::IsNullOrEmpty($row.department)) { throw 'ABSTAIN rows must have an empty department.' }
+    } elseif ([string]::IsNullOrWhiteSpace($row.department)) {
+      throw "Non-ABSTAIN row has an empty department for visit_id $($row.visit_id)."
+    }
+    if (-not [string]::IsNullOrWhiteSpace($row.confidence)) {
+      $confidence = 0.0
+      if (-not [double]::TryParse($row.confidence, [ref]$confidence) -or $confidence -lt 0 -or $confidence -gt 1) {
+        throw "Submission CSV has invalid confidence for visit_id $($row.visit_id)."
+      }
+    }
+  }
   $submissionStage = Join-Path $stageRoot 'submission'
   New-Item -ItemType Directory -Path $submissionStage -Force | Out-Null
   Copy-Item -LiteralPath $submissionSource -Destination (Join-Path $submissionStage 'H1_predictions.csv')

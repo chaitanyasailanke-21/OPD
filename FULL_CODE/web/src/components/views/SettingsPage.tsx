@@ -56,6 +56,6 @@ export const SettingsPage: React.FC = () => {
       {message && <p role="status" className="mt-3 text-sm text-text-muted">{message}</p>}
     </section>
 
-    <p className="text-sm text-text-muted">Decision support only. A clinician decides.</p>
+    <p className="text-sm text-text-muted">A clinician decides.</p>
   </main>;
 };

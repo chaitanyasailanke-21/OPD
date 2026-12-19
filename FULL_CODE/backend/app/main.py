@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import ipaddress
 import json
 import re
 import secrets
 import sys
+from functools import lru_cache
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -95,6 +97,10 @@ class LoginBody(BaseModel):
     password: str
 
 
+class DemoRoleBody(BaseModel):
+    role: str
+
+
 class DbBody(BaseModel):
     action: str
     rows: list[dict[str, Any]] | dict[str, Any] | None = None
@@ -151,6 +157,43 @@ def login(body: LoginBody):
     if failure:
         raise HTTPException(401, "Wrong ID or password")
     user = {"id": row["id"], "email": f"{row['staff_id']}@local.hospital", "user_metadata": {"staff_id": row["staff_id"]}, "app_metadata": {"role": row["role"]}}
+    return {"access_token": token, "expires_at": expires, "user": user}
+
+
+@app.post("/api/auth/demo-role")
+def demo_role(body: DemoRoleBody, request: Request):
+    """Passwordless roles are for synthetic demos on the same computer only."""
+    try:
+        client_ip = ipaddress.ip_address(request.client.host if request.client else "")
+    except ValueError:
+        raise HTTPException(403, "Local demo access only.")
+    if not client_ip.is_loopback or body.role not in {"nurse", "admin"}:
+        raise HTTPException(403, "Local demo access only.")
+
+    staff_id = f"demo-{body.role}"
+    token = secrets.token_urlsafe(32)
+    stamp = now()
+    expires = (datetime.now(timezone.utc) + timedelta(hours=10)).isoformat()
+    with ENGINE.begin() as conn:
+        row = conn.execute(text("SELECT id FROM staff WHERE staff_id=:staff_id"), {"staff_id": staff_id}).first()
+        if row:
+            staff_uuid = row[0]
+        else:
+            staff_uuid = str(uuid4())
+            conn.execute(text("INSERT INTO staff(id,staff_id,password_hash,role,created_at) VALUES(:id,:staff_id,:password_hash,:role,:created_at)"), {
+                "id": staff_uuid, "staff_id": staff_id,
+                "password_hash": _hash_password(secrets.token_urlsafe(32)),
+                "role": body.role, "created_at": stamp,
+            })
+        conn.execute(text("INSERT INTO staff_sessions(token_hash,staff_id,expires_at) VALUES(:token_hash,:staff_id,:expires_at)"), {
+            "token_hash": hashlib.sha256(token.encode()).hexdigest(),
+            "staff_id": staff_uuid, "expires_at": expires,
+        })
+        conn.execute(text("INSERT INTO audit_log(at,actor,actor_name,action,target) VALUES(:at,:actor,:name,'demo_login','local-demo')"), {
+            "at": stamp, "actor": staff_uuid, "name": staff_id,
+        })
+        role = body.role
+    user = {"id": staff_uuid, "email": f"{staff_id}@local.hospital", "user_metadata": {"staff_id": staff_id}, "app_metadata": {"role": role}}
     return {"access_token": token, "expires_at": expires, "user": user}
 
 
@@ -265,6 +308,7 @@ def db_operation(table: str, body: DbBody, request: Request, authorization: str 
                 if table == "audit_log": normalized.setdefault("at", now()); normalized.setdefault("actor", staff["id"])
                 if table == "contact_messages": normalized.setdefault("id", str(uuid4())); normalized.setdefault("created_at", now())
                 if table == "ambulance_trips": normalized.setdefault("id", str(uuid4())); normalized.setdefault("created_at", now()); normalized.setdefault("updated_at", now())
+                if table == "beds": normalized.setdefault("id", str(uuid4()))
                 if table == "visits":
                     normalized.setdefault("stage_changed_at", now())
                     reasons = normalized.get("reasons")
@@ -439,9 +483,6 @@ def rpc(body: RpcBody, request: Request, authorization: str | None = Header(defa
             result = conn.execute(text("UPDATE transfer_requests SET status=:status,updated_at=:at,updated_by_name=:actor WHERE id=:id"), {"status":args.get("p_status"),"at":now(),"actor":staff["staff_id"],"id":args.get("p_transfer")})
             return {"data": result.rowcount == 1}
     raise HTTPException(404, "This local operation is not implemented.")
-
-
-from functools import lru_cache
 
 
 @lru_cache(maxsize=1)

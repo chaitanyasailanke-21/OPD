@@ -79,6 +79,7 @@ export const AmbulancesPage: React.FC = () => {
   const [patientRef, setPatientRef] = useState("");
   const [driverLink, setDriverLink] = useState<string | null>(null);
   const [copied, setCopied]         = useState(false);
+  const [copyError, setCopyError] = useState('');
   const [createError, setCreateError] = useState("");
   const [creating, setCreating] = useState(false);
 
@@ -154,7 +155,8 @@ export const AmbulancesPage: React.FC = () => {
     setCreateError("");
     try {
       const trip = await createDriverTrip(ambNumber.trim(), ref);
-      setDriverLink(`${window.location.origin}/driver/${trip.token}`);
+      setDriverLink(new URL(`/driver/${trip.token}`, window.location.origin).href);
+      setCopyError('');
       setSelectedId(trip.id);
       if (ref === "Unknown patient") notify("Unknown-patient ambulance dispatched", `${ambNumber.trim()} has no patient ID. Register on arrival.`, "warning");
       setAmbNumber("");
@@ -164,11 +166,17 @@ export const AmbulancesPage: React.FC = () => {
     } finally { setCreating(false); }
   }
 
-  function copyLink() {
+  async function copyLink() {
     if (!driverLink) return;
-    navigator.clipboard.writeText(driverLink).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(driverLink);
+      setCopied(true);
+      setCopyError('');
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+      setCopyError('Copy was blocked. Select and copy the link above.');
+    }
   }
 
   async function markArrived(tripId: string) {
@@ -222,11 +230,13 @@ export const AmbulancesPage: React.FC = () => {
             <div className="bg-surface-muted border border-border rounded-lg p-3 space-y-2">
               <p className="text-xs font-semibold text-text">Driver link — share with the ambulance driver:</p>
               <div className="flex items-center gap-2 flex-wrap">
-                <code className="text-xs bg-surface border border-border rounded px-2 py-1 font-mono text-text-muted truncate max-w-xs">{driverLink}</code>
+                <a href={driverLink} target="_blank" rel="noreferrer" className="text-xs bg-surface border border-border rounded px-2 py-1 font-mono text-primary underline underline-offset-2 break-all max-w-full">{driverLink}</a>
                 <button onClick={copyLink} className="inline-flex items-center gap-1 text-xs font-medium text-[#1a4d35] dark:text-green-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4d35] rounded">
                   {copied ? <><Check className="w-3.5 h-3.5" /> Copied</> : <><Copy className="w-3.5 h-3.5" /> Copy</>}
                 </button>
               </div>
+              {copyError && <p role="alert" className="text-xs text-red-700">{copyError}</p>}
+              {['localhost', '127.0.0.1'].includes(window.location.hostname) && <p className="text-xs text-amber-700">A future deployment with secure phone access can enable real-time ambulance location and ETA estimates, helping staff prepare an appropriate bed or appointment before arrival.</p>}
               <p className="text-xs text-text-muted">The driver opens this link on their phone. Their location is shared in real time (requires browser location permission).</p>
             </div>
           )}

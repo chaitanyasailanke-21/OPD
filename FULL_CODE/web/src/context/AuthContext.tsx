@@ -7,19 +7,6 @@ import { localApi, type LocalSession } from '../lib/localApi';
 export type LogoutReason = 'manual' | 'idle';
 
 const IDLE_MS = 10 * 60 * 1000;
-const LOCKOUT_MS = 15 * 60 * 1000;
-const MAX_ATTEMPTS = 5;
-const FAILURE_KEY = 'gh-login-failures';
-
-function readLoginThrottle() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(FAILURE_KEY) ?? '{}') as { count?: number; until?: number };
-    if (saved.until && saved.until > Date.now()) return { failedAttempts: 0, lockoutUntil: saved.until };
-    return { failedAttempts: Math.max(0, Math.min(MAX_ATTEMPTS - 1, saved.count ?? 0)), lockoutUntil: null };
-  } catch {
-    return { failedAttempts: 0, lockoutUntil: null };
-  }
-}
 
 interface AuthContextType {
   user: AuthUser | null;
@@ -27,14 +14,10 @@ interface AuthContextType {
   isLoading: boolean;
   signedOutMessage: string | null;
   idleWarningSeconds: number | null;
-  lockoutUntil: number | null;
-  failedAttempts: number;
-  login: (staffId: string, password: string) => Promise<void>;
+  loginAsDemo: (role: 'nurse' | 'admin') => Promise<void>;
   logout: (reason?: LogoutReason) => void;
   staySignedIn: () => void;
   clearSignedOutMessage: () => void;
-  recordFailedAttempt: () => void;
-  clearLockout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -68,8 +51,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [isLoading, setIsLoading] = useState(true);
   const [signedOutMessage, setSignedOutMessage] = useState<string | null>(null);
   const [idleWarningSeconds, setIdleWarningSeconds] = useState<number | null>(null);
-  const [lockoutUntil, setLockoutUntil] = useState<number | null>(() => readLoginThrottle().lockoutUntil);
-  const [failedAttempts, setFailedAttempts] = useState(() => readLoginThrottle().failedAttempts);
   const idleRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const warnRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -142,52 +123,25 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
   }, [user, resetIdle, clearIdle]);
 
-  const login = useCallback(async (staffId: string, password: string) => {
-    if (lockoutUntil && Date.now() < lockoutUntil) throw new Error('LOCKED');
+  const loginAsDemo = useCallback(async (role: 'nurse' | 'admin') => {
     const client = localApi;
-    const normalizedId = staffId.trim().toLowerCase();
-    let data: Awaited<ReturnType<typeof client.auth.signInWithPassword>>['data'];
-    let error: Awaited<ReturnType<typeof client.auth.signInWithPassword>>['error'];
+    let data: Awaited<ReturnType<typeof client.auth.signInAsDemo>>['data'];
+    let error: Awaited<ReturnType<typeof client.auth.signInAsDemo>>['error'];
     try {
-      ({ data, error } = await client.auth.signInWithPassword({
-        email: `${normalizedId}@staff.triageiq.test`,
-        password,
-      }));
+      ({ data, error } = await client.auth.signInAsDemo(role));
     } catch {
-      throw new Error('WRONG_CREDENTIALS');
+      throw new Error('LOCAL_DEMO_UNAVAILABLE');
     }
     if (error || !data.session) {
-      throw new Error('WRONG_CREDENTIALS');
+      throw new Error('LOCAL_DEMO_UNAVAILABLE');
     }
     const signedIn = userFromSession(data.session);
     if (!signedIn) {
       await client.auth.signOut();
-      throw new Error('WRONG_CREDENTIALS');
+      throw new Error('LOCAL_DEMO_UNAVAILABLE');
     }
     setUser(signedIn);
-    setFailedAttempts(0);
-    setLockoutUntil(null);
     clearSignedOutMessage();
-    localStorage.removeItem(FAILURE_KEY);
-  }, [lockoutUntil]);
-
-  const recordFailedAttempt = useCallback(() => {
-    const next = failedAttempts + 1;
-    if (next >= MAX_ATTEMPTS) {
-      const until = Date.now() + LOCKOUT_MS;
-      setLockoutUntil(until);
-      setFailedAttempts(0);
-      localStorage.setItem(FAILURE_KEY, JSON.stringify({ count: 0, until }));
-      return;
-    }
-    setFailedAttempts(next);
-    localStorage.setItem(FAILURE_KEY, JSON.stringify({ count: next }));
-  }, [failedAttempts]);
-
-  const clearLockout = useCallback(() => {
-    setLockoutUntil(null);
-    setFailedAttempts(0);
-    localStorage.removeItem(FAILURE_KEY);
   }, []);
 
   const logout = useCallback((reason: LogoutReason = 'manual') => {
@@ -207,14 +161,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       isLoading,
       signedOutMessage,
       idleWarningSeconds,
-      lockoutUntil,
-      failedAttempts,
-      login,
+      loginAsDemo,
       logout,
       staySignedIn,
       clearSignedOutMessage,
-      recordFailedAttempt,
-      clearLockout,
     }}>
       {children}
     </AuthContext.Provider>

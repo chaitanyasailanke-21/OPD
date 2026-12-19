@@ -804,8 +804,8 @@ export const TriagePage: React.FC = () => {
                 </span>
               </div>
             </div>
-            <p className="text-sm font-medium text-text-muted">Decision support only. A clinician decides.</p>
-            {modelStatus === 'unavailable' && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">Offline fallback applies only primer Section 8 vital floors; all other cases are sent to nurse review. This visit cannot be saved until the canonical model is connected.{modelError && <span className="mt-1 block">Connection detail: {modelError}</span>}</p>}
+            <p className="text-sm font-medium text-text-muted">A clinician decides.</p>
+            {modelStatus === 'unavailable' && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">Offline fallback applies primer Section 8 vital floors and explicit urgent symptom rules; other cases are sent to nurse review. Rule-based results are provisional and cannot be saved until the canonical model is connected.{modelError && <span className="mt-1 block">Connection detail: {modelError}</span>}</p>}
             {evalResult.modelDecision && <p className="text-xs text-text-muted">{evalResult.modelDecision.name} advisory output · emergency score {(evalResult.modelDecision.emergencyScore * 100).toFixed(1)}%.</p>}
 
             {/* Step 6 Abstention vs Level Hero */}

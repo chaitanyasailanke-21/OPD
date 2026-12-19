@@ -1,0 +1,94 @@
+{
+  "git_commit": "0ba49111d4f48088f862baf72934873dd9a124b7",
+  "working_tree_dirty": true,
+  "command": "H1_DATA_DIR=<temporary organizer data> H1_CANDIDATE_OUT=submission_candidate/H1_predictions_candidate.csv python -m FULL_CODE.h1_triage.honest_eval",
+  "split": {
+    "train_end": "2026-08-22",
+    "validation_start": "2026-08-23",
+    "validation_end": "2026-08-29"
+  },
+  "rows": {
+    "train": 15922,
+    "validation": 5533,
+    "test": 8872
+  },
+  "inference_timing": {
+    "validation_batch_ms": 128654.438,
+    "validation_ms_per_visit": 23.2522,
+    "submission_batch_ms": 206500.526,
+    "submission_ms_per_visit": 23.2755,
+    "measurement": "local predict_frame batch wall time; excludes model training and HTTP/browser overhead"
+  },
+  "hashes": {
+    "source_files_sha256": {
+      "FULL_CODE/h1_triage/honest_eval.py": "07175318b2214ea19357d7e8370ddc02d92756833181cd3cb7d67ae00f3b610d",
+      "FULL_CODE/h1_triage/decision.py": "60fe7f1708040c841bb270064bf222bd62d25bd2c7ea19e6bcb6f78ad91d1522",
+      "FULL_CODE/h1_triage/predict_portable.py": "91601e7db8ed829550af1813450676a48f9531cb03ef188aabeb03b4c7140e25",
+      "FULL_CODE/h1_triage/portable_model.py": "d31a8fbb613112a6acbada678045799c456b7f62fe4b522915d27ea9dadeb451",
+      "FULL_CODE/h1_triage/models/ml_model.py": "4333a9cb11471ca70df579f897e2d63b61c970fb882913d4a26dea542592d5da",
+      "FULL_CODE/h1_triage/utils/text_features.py": "722450bd04bf78dc84dcaf78f8ad5fbc51f0c7b2a72cad57d1a94de55f179562",
+      "FULL_CODE/h1_triage/utils/red_flags.py": "4db1d46f3c1e2c1a395f746f16849b0308364a9df8f0639d1401c088cc9e2601",
+      "FULL_CODE/h1_triage/utils/red_flag_text.py": "2decb2e300a42c3c8790c7c63fbf8ebc2c017a1aadee6a2fa2eb7701a096b2b7",
+      "FULL_CODE/h1_triage/utils/vitals.py": "9a20b1cc69ce8bb1bd27a5f1078b716c8499f34cdbd0c4d86299f7c0d33962ac",
+      "FULL_CODE/h1_triage/utils/department_features.py": "544da420c69fad0c2e083b2a82f46ba290fcffc406729629b5020394c4b67980",
+      "FULL_CODE/h1_triage/official_evaluate.py": "f7cace2866c4a96ea2b51bb81ed4c149df780eb99d23dea78d30d1341ce33532"
+    },
+    "data_files_sha256": {
+      "intake_train.csv": "6e7e8c0bdcc94d7ce9b3418e4a0d3aa4c1dc02e2aabc927c4a9cf05d68d4f40a",
+      "train_labels.csv": "76931d1a4bad04783d726774206185d3025411b51dc519d753ed17f361d560a8",
+      "intake_test.csv": "b870b1711fddfc82d22935d8c131d4aec834f28719e5cacbf288cf7f4d91071d"
+    },
+    "fit_rows_sha256": "863dba818aa0b22f7a5fb4ea6dccbac8fb8e1b24786897c5a10425ead7e068c0",
+    "validation_truth_rows_sha256": "a1e6fff375f1d5690598a01359dccf56e91da5f4172ae818e8973675259d0a09",
+    "validation_predictions_sha256": "cb2652f7eb30fd3448942acedc625bebd5d30f48cb59e715d6c211bfc9635615",
+    "candidate_csv_sha256": "2bcd050eac2feaa0dae00b0b1d4588285f4e20f87db0801721a3d9ffddcaa872",
+    "submission_csv_sha256": "2bcd050eac2feaa0dae00b0b1d4588285f4e20f87db0801721a3d9ffddcaa872",
+    "validation_scored_portable_model_sha256": "915a62a61f9729bbf6eaeb2baa4b12f277c1bc82a36f583394cff977aee2197b",
+    "submission_portable_model_sha256": "915a62a61f9729bbf6eaeb2baa4b12f277c1bc82a36f583394cff977aee2197b",
+    "validation_id_order_sha256": "a0e18332dfe805a74d5845f2a7f1bda6976bf1407c4088cac4bb875b4d177672",
+    "test_id_order_sha256": "4856b4de033e21444d309299b879fa5df4c287576ccb50747bc09e129623c3f5"
+  },
+  "policy": {
+    "max_abstain_rate": 0.05,
+    "section_8_floor": true,
+    "red_flag_oof_vocabulary_fit_inside_fold": true
+  },
+  "validation_recipe_sha256": "4cf79b8178a2dba3a42ed11b8713e18f57d1cd6eb8fea3336eb7bc99e023a26d",
+  "training": {
+    "random_seed": 1701,
+    "level_model": {
+      "n_estimators": 500,
+      "learning_rate": 0.05,
+      "num_leaves": 63,
+      "min_child_samples": 25,
+      "n_jobs": 1,
+      "deterministic": true
+    },
+    "department_model": {
+      "n_estimators": 400,
+      "learning_rate": 0.06,
+      "num_leaves": 63,
+      "n_jobs": 1,
+      "deterministic": true
+    },
+    "level_oof_seed": 7,
+    "red_flag_oof_seed": 17
+  },
+  "submission_path_updated": true,
+  "runtime": {
+    "python": "3.13.17",
+    "packages": {
+      "numpy": "2.5.2",
+      "pandas": "3.0.5",
+      "scikit-learn": "1.9.0",
+      "scipy": "1.18.1",
+      "lightgbm": "4.7.0",
+      "narwhals": "2.25.0",
+      "python-dateutil": "2.9.0.post0",
+      "threadpoolctl": "3.6.0",
+      "tzdata": "2026.3",
+      "joblib": "1.6.0",
+      "cloudpickle": "3.1.2"
+    }
+  }
+}

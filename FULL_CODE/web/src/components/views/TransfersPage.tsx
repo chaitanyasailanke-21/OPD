@@ -99,7 +99,7 @@ export const TransfersPage: React.FC = () => {
       && row.target_hospital.trim().toLocaleLowerCase() !== LOCAL_HOSPITAL.toLocaleLowerCase());
 
   return <main className="space-y-5">
-    <header><h1 className="text-2xl font-semibold text-text">Hospital transfers</h1><p className="mt-1 text-sm text-text-muted">From Chandrapuri District Hospital · requests are ordered by saved triage level, with Level 1 first. A clinician decides whether and when to transfer.</p><p className="mt-1 text-xs text-text-muted">Decision support only. A clinician decides.</p></header>
+    <header><h1 className="text-2xl font-semibold text-text">Hospital transfers</h1><p className="mt-1 text-sm text-text-muted">From Chandrapuri District Hospital · requests are ordered by saved triage level, with Level 1 first. A clinician decides whether and when to transfer.</p><p className="mt-1 text-xs text-text-muted">A clinician decides.</p></header>
     <section className="space-y-4 rounded-lg border border-border bg-surface p-4">
       <h2 className="font-semibold">Create a transfer request</h2>
       <form onSubmit={lookupVisit} className="flex flex-wrap items-end gap-2">

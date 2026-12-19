@@ -613,6 +613,8 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       const code = (insertError as { code?: string }).code;
       if (code === '403') throw new Error('Your local staff role cannot save this visit.');
       if (code === '400') throw new Error('The local database rejected one or more visit fields.');
+      if (code === '401') throw new Error('Your local staff session expired. Choose Nurse or Admin again, then retry.');
+      if (code === '500') throw new Error('The local database could not save this visit. Restart the local app to apply database updates, then retry.');
       throw new Error('Could not save the visit to the local database. Check that the local service is running.');
     }
     const { error: auditError } = await client.from('audit_log').insert({

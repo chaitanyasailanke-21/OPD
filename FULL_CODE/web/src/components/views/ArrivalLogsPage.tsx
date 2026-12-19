@@ -98,6 +98,6 @@ export const ArrivalLogsPage: React.FC = () => {
       </table>
     </div>
     {view === 'exits' && exitMessage && <p role="status" className="text-xs text-text-muted">{exitMessage}</p>}
-    <p className="text-xs text-text-muted">Visits marked Completed or Left are recorded in Exit logs with triage priority and exit time. Live consultation duration appears after a visit enters the “With doctor” stage. Decision support only. A clinician decides.</p>
+    <p className="text-xs text-text-muted">Visits marked Completed or Left are recorded in Exit logs with triage priority and exit time. Live consultation duration appears after a visit enters the “With doctor” stage. A clinician decides.</p>
   </main>;
 };

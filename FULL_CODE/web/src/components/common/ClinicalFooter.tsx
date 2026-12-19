@@ -14,7 +14,7 @@ export const ClinicalFooter: React.FC<ClinicalFooterProps> = ({
   const isDarkTone = tone === 'dark';
   return (
     <footer
-      aria-label="Clinical decision support notice"
+      aria-label="Clinical responsibility notice"
       className={[
         'border-t px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2',
         isDarkTone
@@ -29,7 +29,7 @@ export const ClinicalFooter: React.FC<ClinicalFooterProps> = ({
           aria-hidden="true"
         />
         <span className={isDarkTone ? 'text-white' : 'text-text'}>
-          Decision support only. A clinician decides.
+          A clinician decides.
         </span>
       </span>
       <span className={isDarkTone ? 'text-slate-300' : 'text-text-muted'}>

@@ -118,7 +118,7 @@ const Sidebar: React.FC = () => {
       <div aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-green-300 bg-white font-bold text-green-900">CH</div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <h1 className="font-bold text-white text-sm tracking-tight leading-tight truncate">Chandrapuri Government Hospital</h1>
+              <h1 title={BRAND.hospitalName} className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap font-bold text-white text-sm tracking-tight leading-tight">Chandrapuri Government Hospital</h1>
             </div>
             <p className="text-xs text-green-400 font-medium truncate">Staff Portal</p>
           </div>
@@ -171,7 +171,7 @@ const Sidebar: React.FC = () => {
 
   return (
     <>
-      <aside className="relative z-20 hidden w-64 shrink-0 border-r border-neutral-700 lg:flex">{content}</aside>
+      <aside className="relative z-20 hidden w-[var(--sidebar-width)] min-w-0 border-r border-neutral-700 lg:flex">{content}</aside>
       {mobileSidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-neutral-900/60 backdrop-blur-sm" onClick={() => setMobileSidebarOpen(false)} aria-hidden="true" />
@@ -196,10 +196,12 @@ const StaffHeader: React.FC<{ onQuickTriage: () => void }> = ({ onQuickTriage })
 
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem('gh-recent-searches') ?? '[]').slice(0, 5); } catch { return []; }
   });
   const searchRef = useRef<HTMLInputElement>(null);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
 
@@ -244,6 +246,7 @@ const StaffHeader: React.FC<{ onQuickTriage: () => void }> = ({ onQuickTriage })
         searchRef.current?.focus();
       } else if (event.key === 'Escape' && document.activeElement === searchRef.current) {
         setGlobalSearch('');
+        setIsSearchOpen(false);
         searchRef.current?.blur();
       }
     };
@@ -263,7 +266,7 @@ const StaffHeader: React.FC<{ onQuickTriage: () => void }> = ({ onQuickTriage })
 
   return (
     <header className="bg-surface border-b border-border sticky top-0 z-30 shadow-xs">
-      <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2.5 px-6 py-2.5">
         {/* Left: hamburger + search */}
         <div className="flex items-center gap-2.5 flex-1 min-w-[200px] max-w-xl">
           <button onClick={() => setMobileSidebarOpen(true)}
@@ -272,13 +275,16 @@ const StaffHeader: React.FC<{ onQuickTriage: () => void }> = ({ onQuickTriage })
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
           </button>
 
-          <div className="relative flex-1 min-w-0">
+          <div ref={searchContainerRef} className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input ref={searchRef} type="search" value={globalSearch} onChange={e => setGlobalSearch(e.target.value)} onKeyDown={event => { if (event.key === 'Enter') rememberSearch(); }}
+            <input ref={searchRef} type="search" value={globalSearch} onFocus={() => setIsSearchOpen(true)} onBlur={event => {
+              const nextTarget = event.relatedTarget as Node | null;
+              if (!nextTarget || !searchContainerRef.current?.contains(nextTarget)) setIsSearchOpen(false);
+            }} onChange={e => setGlobalSearch(e.target.value)} onKeyDown={event => { if (event.key === 'Enter') rememberSearch(); }}
               placeholder="Search patients, beds, conditions… (Ctrl+K)"
               className="w-full min-h-[44px] pl-9 pr-10 py-2 bg-surface-muted border border-border rounded-lg text-sm text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all" />
             {globalSearch && (
-              <button onClick={() => setGlobalSearch('')}
+              <button onClick={() => { setGlobalSearch(''); setIsSearchOpen(false); searchRef.current?.blur(); }}
                 className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] flex items-center justify-center text-text-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                 aria-label="Clear search">
                 <X className="w-4 h-4" />
@@ -286,7 +292,7 @@ const StaffHeader: React.FC<{ onQuickTriage: () => void }> = ({ onQuickTriage })
             )}
 
             {/* Search popover */}
-            {hasMatches && (
+            {isSearchOpen && hasMatches && (
               <div className="absolute left-0 right-0 top-full mt-1.5 bg-surface border border-border rounded-xl shadow-xl py-1.5 z-40 text-xs divide-y divide-border max-h-80 overflow-y-auto">
                 {matchPatients.length > 0 && (
                   <div>
@@ -343,7 +349,7 @@ const StaffHeader: React.FC<{ onQuickTriage: () => void }> = ({ onQuickTriage })
                 )}
               </div>
             )}
-            {!query && recentSearches.length > 0 && (
+            {isSearchOpen && !query && recentSearches.length > 0 && (
               <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-lg border border-border bg-surface p-2 shadow-lg">
                 <p className="px-2 py-1 text-xs font-semibold text-text-muted">Recent searches</p>
                 <div className="flex flex-wrap gap-2">{recentSearches.map(term => <button key={term} type="button" onClick={() => setGlobalSearch(term)} className="min-h-9 rounded-full border border-border px-3 text-xs text-text hover:bg-surface-muted">{term}</button>)}</div>
@@ -461,13 +467,15 @@ export const StaffLayout: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative isolate flex min-h-screen bg-background text-text antialiased">
+    <div style={{ '--sidebar-width': '16rem' } as React.CSSProperties} className="relative isolate grid min-h-screen grid-cols-1 bg-background text-text antialiased lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
       <Sidebar />
 
-      <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+      <div className="flex min-w-0 flex-col">
         <StaffHeader onQuickTriage={() => setQuickTriageOpen(true)} />
-        <main className="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto">
-          <Outlet />
+        <main className="min-w-0 w-full flex-1 py-4">
+          <div className="mx-auto w-full max-w-7xl min-w-0 px-6">
+            <Outlet />
+          </div>
         </main>
         <ClinicalFooter />
       </div>
